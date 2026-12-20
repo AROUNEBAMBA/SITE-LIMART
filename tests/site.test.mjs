@@ -2,11 +2,12 @@
 // Les e-mails sont capturés par un faux serveur local : rien n'est envoyé à Gmail.
 import { test, before, after, beforeEach } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { SMTPServer } from "smtp-server";
 import { simpleParser } from "mailparser";
 import { chromium } from "playwright-core";
-import { demarrer, sql, SITE, reinitialiserCollection } from "../outils/environnement.mjs";
+import { demarrer, sql, SITE, reinitialiserCollection, RACINE_SITE } from "../outils/environnement.mjs";
 
 const URL_CONTACT = SITE + "contact.php";
 let env, smtp, navigateur;
@@ -241,6 +242,45 @@ test("le navigateur bloque un envoi sans nom ni e-mail", async () => {
   assert.equal(await page.$eval("#nom", (e) => e.validity.valid), false);
   assert.equal(recus.length, 0);
   await page.close();
+});
+
+test("vitrine GitHub Pages : collection complète sans PHP, formulaire vers la messagerie, pas d'espace artiste", async () => {
+  const ctxV = await navigateur.newContext();
+  const page = await ctxV.newPage();
+  const demandes = [];
+  // Simule https://compte.github.io/SITE-LIMART/ : seuls index.html et img/*.jpg existent (comme publier-vitrine).
+  await page.route("https://limart-essai.github.io/**", (route) => {
+    const chemin = new URL(route.request().url()).pathname.replace(/^\/SITE-LIMART\//, "") || "index.html";
+    demandes.push(chemin);
+    if (chemin === "index.html" || /^img\/[a-z-]+\.jpg$/.test(chemin)) {
+      return route.fulfill({ body: readFileSync(join(RACINE_SITE, chemin)), contentType: chemin.endsWith(".html") ? "text/html; charset=utf-8" : "image/jpeg" });
+    }
+    return route.fulfill({ status: 404, body: "introuvable" });
+  });
+  const erreurs = [];
+  page.on("pageerror", (e) => erreurs.push(e.message));
+  await page.goto("https://limart-essai.github.io/SITE-LIMART/");
+  await page.waitForSelector("article.work");
+  assert.equal(await page.locator("article.work").count(), 8);
+  assert.equal(await page.locator("#souverain .vente").textContent(), "Vendu");
+  assert.equal(await page.locator("footer .admin-link").count(), 0, "pas de lien vers l'espace artiste");
+  assert.ok(!demandes.some((d) => d.endsWith(".php")), "aucun appel PHP : " + demandes.join(", "));
+  const statuts = await page.$$eval("article.work img", (l) => Promise.all(l.map((i) => fetch(i.src).then((r) => r.status))));
+  assert.deepEqual(statuts, Array(8).fill(200), "chaque photo est publiée");
+  await page.fill("#nom", "Claire Martin");
+  await page.fill("#email", "claire@example.com");
+  await page.selectOption("#oeuvre", "Libertas");
+  await page.fill("#msg", "Bonjour");
+  const mailto = page.waitForEvent("request", { predicate: (r) => r.url().startsWith("mailto:") }).catch(() => null);
+  await page.click("#f button[type=submit]");
+  assert.match(await page.textContent("#note"), /Votre messagerie s'ouvre avec la demande déjà rédigée/);
+  const href = await page.evaluate(() => location.href);
+  const vu = (await Promise.race([mailto, new Promise((r) => setTimeout(r, 1000))]))?.url() || href;
+  if (vu.startsWith("mailto:")) {
+    assert.match(decodeURIComponent(vu), /contactlimart@gmail\.com\?subject=Demande LIMART : Libertas&body=Nom : Claire Martin/);
+  }
+  assert.deepEqual(erreurs, []);
+  await ctxV.close();
 });
 
 test("téléphone et e-mail bien visibles en haut, même en descendant ; pied de page « Espace artiste »", async () => {

@@ -251,6 +251,10 @@ footer b{font-family:"Cormorant Garamond",serif;font-weight:400;font-size:20px;l
 
 <script>
 {
+// Version vitrine (GitHub Pages) : pages fixes, sans PHP ni base de données.
+// La collection ci-dessous est affichée, le formulaire ouvre la messagerie, l'espace artiste n'existe pas.
+const STATIQUE=location.hostname.endsWith('github.io');
+if(STATIQUE)document.querySelectorAll('footer .admin-link').forEach(a=>a.remove());
 const W=[
 {id:'souverain',t:'Souverain',d:'',time:'',p:'56 000 €',v:'vendu',x:"Une figure frontale réduite à sa masse essentielle : un buste vert profond, un ovale rouge vif à la place du visage et une auréole d'or épaisse qui tranche net entre le rouge incandescent et le bleu nuit. L'épaule blanche vient casser la symétrie, comme un rappel brut de matière, tandis que la touche noire qui contourne le buste ancre l'ensemble. Pas de détail superflu, juste la tension des aplats, la densité de la pâte et une présence silencieuse qui tient la pièce sans demander la permission.",a:"buste vert au visage ovale rouge sous une auréole d'or, fond rouge à gauche et bleu nuit à droite",w:1050,h:1400},
 {id:'dame-soul',t:'Dame Soul',d:'50 × 60 cm',time:'7 mois de peinture',p:'190 000 €',x:"Elle n'a pas de visage, parce qu'elle n'en a plus besoin. Elle est âme avant d'être personne. Tout ce qui l'entoure a brûlé, tourbillonné, traversé, et elle est restée debout. Dame Soul ne cherche plus à ressembler : elle est ce qui demeure quand le monde cesse de te définir.",a:'silhouette verte à tête grise sur fond de tourbillons rouges, orange et bleus',w:1050,h:1400},
@@ -297,7 +301,7 @@ function afficher(liste){
 }
 
 // Les œuvres viennent de la base (espace de gestion). Sans serveur, on affiche la collection d'origine.
-fetch('oeuvres.php',{cache:'no-cache'})
+(STATIQUE?Promise.reject('vitrine'):fetch('oeuvres.php',{cache:'no-cache'}))
   .then(r=>r.ok?r.json():Promise.reject(r.status))
   .then(l=>Array.isArray(l)?afficher(l):Promise.reject('format'))
   .catch(()=>afficher(W));
@@ -310,7 +314,7 @@ document.addEventListener('click',e=>{
 });
 
 // Publicité (texte, photo ou vidéo) choisie dans l'espace artiste.
-fetch('publicite.php',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(p=>{
+if(!STATIQUE)fetch('publicite.php',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(p=>{
   if(!p||!p.actif)return;
   const box=document.getElementById('pub'), el=(t,c,txt)=>{const e=document.createElement(t);if(c)e.className=c;if(txt)e.textContent=txt;return e};
   if(p.type==='photo'&&p.media){const i=el('img','pub-media');i.src=p.media;i.alt=p.titre||'Publicité';if(p.w&&p.h){i.width=p.w;i.height=p.h}box.append(i)}
@@ -337,6 +341,14 @@ const echec="L'envoi n'a pas pu se faire. Écrivez-nous directement à <a href=\
 form.addEventListener('submit', async e => {
   e.preventDefault();
   note.textContent='';
+  if(location.hostname.endsWith('github.io')){
+    // Version vitrine : la demande s'ouvre, déjà rédigée, dans la messagerie du visiteur.
+    const v=n=>(form.elements[n]?.value||'').trim(), o=v('oeuvre')==='Choisir une œuvre'?'':v('oeuvre');
+    const corps=[`Nom : ${v('nom')}`,`E-mail : ${v('email')}`,v('tel')?`Téléphone : ${v('tel')}`:'',o?`Œuvre concernée : ${o}`:'','',v('msg')].filter((l,i)=>l||i===4).join('\n');
+    location.href=`mailto:contactlimart@gmail.com?subject=${encodeURIComponent('Demande LIMART'+(o?' : '+o:''))}&body=${encodeURIComponent(corps)}`;
+    note.innerHTML="Votre messagerie s'ouvre avec la demande déjà rédigée : il ne reste qu'à l'envoyer. Rien ne s'ouvre ? Écrivez à <a href=\"mailto:contactlimart@gmail.com\">contactlimart@gmail.com</a> ou appelez le <a href=\"tel:+33617860212\">06 17 86 02 12</a>.";
+    return;
+  }
   sub.disabled=true; sub.textContent='Envoi en cours…';
   try {
     const ctrl=new AbortController(), t=setTimeout(()=>ctrl.abort(),20000);
