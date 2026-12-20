@@ -89,7 +89,7 @@ Sur le site en ligne, envoyer une demande, puis vérifier :
 - l'e-mail arrive dans contactlimart@gmail.com (regarder aussi « Spam » la première fois et marquer « Non spam ») ;
 - dans phpMyAdmin, table `demandes` : la ligne est là avec `statut = envoyee`.
 - si `statut = erreur`, la colonne `erreur` donne la raison (le plus souvent un mot de passe de boîte mail incorrect dans `config.php`).
-- en ouvrant `https://votre-domaine/config.php` dans le navigateur, l'accès doit être refusé (page d'erreur 403) ; de même pour `https://votre-domaine/lib/commun.php` (erreur 404).
+- en ouvrant `https://votre-domaine/config.php` dans le navigateur, l'accès doit être refusé (page d'erreur 403) ; de même pour `https://votre-domaine/lib/commun.php` et `https://votre-domaine/prive/.htaccess` (erreur 403 ou 404 : les certificats et la signature restent privés).
 - sur `https://votre-domaine/admin/`, se connecter (mot de passe puis code du téléphone), ajouter une œuvre d'essai avec une photo, vérifier qu'elle apparaît sur le site, puis la supprimer.
 
 ## Tests sur l'ordinateur

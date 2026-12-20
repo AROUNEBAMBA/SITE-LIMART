@@ -280,7 +280,7 @@ function certificat_emettre(PDO $db, int $registreId, string $motif = ''): array
         $pdf = certificat_pdf($donnees, (string)$f['photo'], $signature, $empreinteDonnees);
         $empreinte = hash('sha256', $pdf);
 
-        $nom = $f['matricule'] . '-v' . $version . '-' . bin2hex(random_bytes(4)) . '.pdf';
+        $nom = $f['matricule'] . '-v' . $version . '-' . bin2hex(random_bytes(12)) . '.pdf';
         $fichier = $dossier . '/' . $nom;
         if (file_put_contents($fichier, $pdf) !== strlen($pdf)) throw new RuntimeException('Impossible d\'enregistrer le certificat.');
 
