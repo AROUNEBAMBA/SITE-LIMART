@@ -252,9 +252,10 @@ footer b{font-family:"Cormorant Garamond",serif;font-weight:400;font-size:20px;l
 <script>
 {
 // Version vitrine (GitHub Pages) : pages fixes, sans PHP ni base de données.
-// La collection ci-dessous est affichée, le formulaire ouvre la messagerie, l'espace artiste n'existe pas.
+// La collection ci-dessous est affichée et le formulaire ouvre la messagerie. Les liens du bas restent à leur place :
+// ils mènent à une page qui explique que l'espace artiste et la vérification fonctionnent sur l'hébergement complet.
 const STATIQUE=location.hostname.endsWith('github.io');
-if(STATIQUE)document.querySelectorAll('footer .admin-link').forEach(a=>a.remove());
+if(STATIQUE)document.querySelector('footer .admin-link[href="verifier.php"]')?.setAttribute('href','verifier.html');
 const W=[
 {id:'souverain',t:'Souverain',d:'',time:'',p:'56 000 €',v:'vendu',x:"Une figure frontale réduite à sa masse essentielle : un buste vert profond, un ovale rouge vif à la place du visage et une auréole d'or épaisse qui tranche net entre le rouge incandescent et le bleu nuit. L'épaule blanche vient casser la symétrie, comme un rappel brut de matière, tandis que la touche noire qui contourne le buste ancre l'ensemble. Pas de détail superflu, juste la tension des aplats, la densité de la pâte et une présence silencieuse qui tient la pièce sans demander la permission.",a:"buste vert au visage ovale rouge sous une auréole d'or, fond rouge à gauche et bleu nuit à droite",w:1050,h:1400},
 {id:'dame-soul',t:'Dame Soul',d:'50 × 60 cm',time:'7 mois de peinture',p:'190 000 €',x:"Elle n'a pas de visage, parce qu'elle n'en a plus besoin. Elle est âme avant d'être personne. Tout ce qui l'entoure a brûlé, tourbillonné, traversé, et elle est restée debout. Dame Soul ne cherche plus à ressembler : elle est ce qui demeure quand le monde cesse de te définir.",a:'silhouette verte à tête grise sur fond de tourbillons rouges, orange et bleus',w:1050,h:1400},

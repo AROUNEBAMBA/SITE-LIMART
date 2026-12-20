@@ -244,7 +244,7 @@ test("le navigateur bloque un envoi sans nom ni e-mail", async () => {
   await page.close();
 });
 
-test("vitrine GitHub Pages : collection complète sans PHP, formulaire vers la messagerie, pas d'espace artiste", async () => {
+test("vitrine GitHub Pages : collection complète sans PHP, formulaire vers la messagerie, liens du bas conservés", async () => {
   const ctxV = await navigateur.newContext();
   const page = await ctxV.newPage();
   const demandes = [];
@@ -263,7 +263,8 @@ test("vitrine GitHub Pages : collection complète sans PHP, formulaire vers la m
   await page.waitForSelector("article.work");
   assert.equal(await page.locator("article.work").count(), 8);
   assert.equal(await page.locator("#souverain .vente").textContent(), "Vendu");
-  assert.equal(await page.locator("footer .admin-link").count(), 0, "pas de lien vers l'espace artiste");
+  assert.equal(await page.getAttribute("footer .admin-link >> text=Espace artiste", "href"), "admin/", "le lien Espace artiste reste en bas");
+  assert.equal(await page.getAttribute("footer .admin-link >> text=Vérifier une œuvre", "href"), "verifier.html");
   assert.ok(!demandes.some((d) => d.endsWith(".php")), "aucun appel PHP : " + demandes.join(", "));
   const statuts = await page.$$eval("article.work img", (l) => Promise.all(l.map((i) => fetch(i.src).then((r) => r.status))));
   assert.deepEqual(statuts, Array(8).fill(200), "chaque photo est publiée");
