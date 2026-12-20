@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LIMART — Œuvres de Lima Bamba</title>
+<meta name="description" content="LIMART : galerie d'art présentant les peintures originales et pièces uniques de Lima Bamba. Acquisitions sur demande privée et commandes.">
+<meta property="og:title" content="LIMART — Œuvres de Lima Bamba">
+<meta property="og:description" content="Peintures originales et pièces uniques de Lima Bamba. Chaque toile est une métamorphose.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="img/dame-soul.jpg">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230a0a0a'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23ffffff' font-family='Georgia,serif' font-size='40'%3EL%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#0a0a0a;--soft:#6b6b6b;--line:#e6e6e6}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:118px}
+body{margin:0;background:var(--bg);color:var(--ink);font:300 16px/1.7 Inter,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;line-height:1.05;margin:0}
+a{color:inherit}
+img{display:block;max-width:100%;height:auto}
+.wrap{max-width:1240px;margin:0 auto;padding:0 24px}
+@media(max-width:575.98px){.wrap{padding:0 16px}}
+@media(min-width:1400px){.wrap{max-width:1320px}}
+.btn{display:inline-block;border:1px solid var(--ink);padding:14px 30px;text-decoration:none;font-size:14px;letter-spacing:.04em;background:none;color:var(--ink);cursor:pointer;font-family:inherit;transition:background .25s,color .25s}
+.btn:hover,.btn:focus-visible{background:var(--ink);color:#fff}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+
+header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.contact-haut{background:var(--ink);color:#fff}
+.contact-haut .wrap{display:flex;justify-content:center;align-items:center;gap:10px 36px;flex-wrap:wrap;min-height:44px;padding-block:6px}
+.contact-haut a{display:inline-flex;align-items:center;gap:9px;color:#fff;text-decoration:none;font-size:16px;font-weight:500;letter-spacing:.03em;padding:4px 0;border-bottom:1px solid transparent}
+.contact-haut a:hover,.contact-haut a:focus-visible{border-bottom-color:#fff}
+.contact-haut a:focus-visible{outline-color:#fff}
+.contact-haut svg{width:18px;height:18px;fill:currentColor;flex:none}
+@media(max-width:767.98px){.contact-haut .wrap{gap:2px 18px;min-height:0;padding-block:5px}.contact-haut a{font-size:14px;gap:7px}.contact-haut svg{width:15px;height:15px}}
+@media(max-width:375.98px){.contact-haut a{font-size:13px}.contact-haut .wrap{gap:0 12px}nav{gap:12px}nav a{font-size:13px}}
+@media(max-width:575.98px){html{scroll-padding-top:140px}}
+@media(max-width:359.98px){html{scroll-padding-top:170px}}
+header > .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:68px;flex-wrap:wrap}
+.logo{font-family:"Cormorant Garamond",serif;font-size:28px;letter-spacing:.18em;text-decoration:none}
+nav{display:flex;gap:26px;flex-wrap:wrap}
+nav a{text-decoration:none;font-size:14px;color:var(--soft);padding:6px 0}
+nav a:hover{color:var(--ink)}
+@media(max-width:575.98px){header > .wrap{justify-content:center;gap:2px;min-height:0;padding-block:8px 2px}.logo{font-size:24px}nav{width:100%;gap:18px;flex-wrap:nowrap;justify-content:safe center;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}nav::-webkit-scrollbar{display:none}nav a{white-space:nowrap;font-size:13.5px}}
+
+#accueil{padding:110px 0 90px;text-align:center}
+#accueil h1{font-size:clamp(64px,12vw,160px);letter-spacing:.08em}
+#accueil .sub{font-family:"Cormorant Garamond",serif;font-style:italic;font-size:clamp(22px,2.8vw,32px);margin:14px 0 26px}
+#accueil p{max-width:520px;margin:0 auto 40px;font-size:17px}
+@media(max-width:767.98px){#accueil{padding:56px 0 48px}}
+
+#artiste{border-top:1px solid var(--line);padding:90px 0 110px}
+.art{max-width:820px;margin:0 auto}
+.art .portrait{margin:0 auto 64px;max-width:560px}
+.art .portrait figcaption{margin-top:12px;font-size:13px;color:var(--soft);text-align:center}
+.art h2{font-size:clamp(40px,5vw,60px);margin-bottom:28px;text-align:center}
+.lead{font-family:"Cormorant Garamond",serif;font-size:clamp(22px,2.4vw,27px);line-height:1.4;margin:0 0 56px;text-align:center}
+.art h3{font-size:28px;margin:48px 0 14px}
+.art p{margin:0 0 16px}
+@media(max-width:767.98px){#artiste{padding:56px 0 72px}.art .portrait{margin-bottom:40px}}
+
+#collection{border-top:1px solid var(--line);padding:110px 0 40px}
+.col-head{text-align:center;margin-bottom:90px}
+.col-head h2{font-size:clamp(44px,6vw,72px)}
+.col-head p{color:var(--soft);margin:14px 0 0}
+.work{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:72px;align-items:center;padding:0 0 130px}
+.work:nth-child(even) figure{order:2}
+.work figure{margin:0}
+.zoom-btn{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in}
+.work img{width:100%;box-shadow:none}
+.num{font-family:"Cormorant Garamond",serif;font-style:italic;color:var(--soft);font-size:20px}
+.work h3{font-size:clamp(40px,5vw,62px);margin:6px 0 26px}
+.work .txt{font-family:"Cormorant Garamond",serif;font-size:21px;line-height:1.5;margin:0 0 30px;white-space:pre-line}
+.specs{border-top:1px solid var(--line);margin:0 0 30px;padding:0}
+.specs div{display:flex;justify-content:space-between;gap:16px;border-bottom:1px solid var(--line);padding:11px 0;font-size:14px}
+.specs dt{color:var(--soft)}.specs dd{margin:0;text-align:right}
+.price{font-family:"Cormorant Garamond",serif;font-size:34px;margin:0 0 6px}
+.vente{display:flex;align-items:center;gap:8px;font:500 12px/1.4 Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#275c2c;margin:0 0 10px}
+.vente span{width:8px;height:8px;border-radius:50%;background:#2e7d32}
+.vente.vendu{color:var(--ink)}.vente.vendu span{background:#c62828}
+.work:has(.vente.vendu) .price{color:var(--soft)}
+.uniq{font-size:13px;color:var(--soft);margin:0 0 28px}
+@media(max-width:991.98px){.work{grid-template-columns:minmax(0,1fr);gap:32px;padding-bottom:96px}.work:nth-child(even) figure{order:0}.col-head{margin-bottom:56px}}
+
+#commandes{background:var(--ink);color:#fff;padding:120px 0}
+.cmd{max-width:780px;margin:0 auto;text-align:center}
+.cmd h2{font-size:clamp(44px,6vw,72px);margin-bottom:34px}
+.cmd p{font-family:"Cormorant Garamond",serif;font-size:clamp(22px,2.6vw,28px);line-height:1.5;margin:0 0 22px}
+.cmd ul{list-style:none;padding:0;margin:44px 0;display:flex;justify-content:center;gap:12px 40px;flex-wrap:wrap;font-size:14px;color:#bdbdbd}
+.cmd .btn{border-color:#fff;color:#fff}
+.cmd .btn:hover,.cmd .btn:focus-visible{background:#fff;color:var(--ink)}
+
+#contact{padding:110px 0}
+.ct{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:72px}
+.ct h2{font-size:clamp(44px,6vw,72px);margin-bottom:20px}
+.ct .intro p{margin:0 0 14px;max-width:380px}
+form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:26px 24px}
+label{display:block;font-size:13px;color:var(--soft);margin-bottom:6px}
+input,select,textarea{width:100%;font:400 16px Inter,sans-serif;color:var(--ink);background:#fff;border:0;border-bottom:1px solid #bdbdbd;padding:10px 0;border-radius:0;min-height:44px}
+input:focus,select:focus,textarea:focus{outline:none;border-bottom-color:var(--ink)}
+textarea{min-height:130px;resize:vertical}
+.full{grid-column:1/-1}
+#note{font-size:14px;margin:0}
+@media(max-width:991.98px){.ct{grid-template-columns:minmax(0,1fr);gap:40px}form{grid-template-columns:minmax(0,1fr)}}
+
+footer{border-top:1px solid var(--line);padding:40px 0;font-size:13px;color:var(--soft)}
+footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px 24px;flex-wrap:wrap}
+footer b{font-family:"Cormorant Garamond",serif;font-weight:400;font-size:20px;letter-spacing:.16em;color:var(--ink)}
+.matricule-oeuvre{font:500 12.5px/1.5 Inter,sans-serif;letter-spacing:.03em;color:var(--soft);margin:-6px 0 18px}
+.matricule-oeuvre a{color:var(--ink)}
+.admin-link{color:var(--soft);text-decoration:none;border-bottom:1px solid transparent;transition:color .2s,border-color .2s}
+.admin-link:hover,.admin-link:focus-visible{color:var(--ink);border-bottom-color:var(--ink)}
+
+.affiche{max-width:760px;margin:6px auto 34px;border:1px solid var(--ink);background:#fff;padding:26px 28px;text-align:center;position:relative}
+.affiche::before{content:"À l'affiche";position:absolute;top:-11px;left:50%;transform:translateX(-50%);background:#fff;padding:0 12px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--soft)}
+.affiche .pub-media{display:block;width:100%;height:auto;max-height:min(62vh,600px);object-fit:contain;margin:0 auto;background:#000}
+.affiche img.pub-media{background:none}
+.affiche h2{font-size:clamp(28px,3.6vw,42px);margin:0}
+.affiche .pub-media + h2,#accueil .affiche .pub-media + p{margin-top:18px}
+#accueil .affiche p{max-width:none;margin:10px 0 0;font-size:17px;white-space:pre-line}
+@media(max-width:767.98px){.affiche{padding:20px 16px;margin-bottom:28px}}
+.bouton-message{position:fixed;right:18px;bottom:18px;z-index:30;display:inline-flex;align-items:center;gap:7px;background:#c1121f;color:#fff;text-decoration:none;font-size:14px;font-weight:500;letter-spacing:.01em;padding:9px 16px;border-radius:999px;box-shadow:0 3px 10px rgba(0,0,0,.18);transition:background .2s,transform .2s,opacity .25s}
+.bouton-message:hover,.bouton-message:focus-visible{background:#9b0e18;transform:translateY(-2px)}
+.bouton-message:focus-visible{outline:3px solid #fff;outline-offset:-6px}
+.bouton-message svg{width:16px;height:16px;fill:currentColor;flex:none}
+.bouton-message.cache{opacity:0;pointer-events:none}
+@media(max-width:575.98px){.bouton-message{right:12px;bottom:12px;padding:8px 13px;font-size:13px;gap:6px}.bouton-message svg{width:14px;height:14px}}
+@media print{.bouton-message{display:none}}
+
+#lb{width:100vw;height:100vh;max-width:none;max-height:none;margin:0;border:0;background:#fff;padding:56px 20px 20px;cursor:zoom-out}
+#lb[open]{display:flex;align-items:center;justify-content:center}
+#lb:modal{overscroll-behavior:contain}
+#lb::backdrop{background:#fff;overflow:hidden;overscroll-behavior:contain}
+#lb img{max-height:100%;max-width:100%;width:auto;object-fit:contain}
+#lb form{position:absolute;top:12px;right:16px;display:block;margin:0}
+#lb button{border:0;background:none;font-size:30px;line-height:1;width:44px;height:44px;cursor:pointer;color:var(--ink)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="contact-haut">
+    <div class="wrap">
+      <a href="tel:+33617860212" aria-label="Appeler le 06 17 86 02 12"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg>06 17 86 02 12</a>
+      <a href="mailto:contactlimart@gmail.com"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm1 2.3V17h16V7.3l-8 5.4zM5.4 7l6.6 4.4L18.6 7z"/></svg>contactlimart@gmail.com</a>
+    </div>
+  </div>
+  <div class="wrap">
+    <a class="logo" href="#accueil">LIMART</a>
+    <nav>
+      <a href="#artiste">L'artiste</a>
+      <a href="#collection">Collection</a>
+      <a href="#commandes">Commandes</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<section id="accueil">
+  <div class="wrap">
+    <h1>LIMART</h1>
+    <div class="sub">Œuvres de Lima Bamba, pièces uniques</div>
+    <aside id="pub" class="affiche" aria-label="À l'affiche" hidden></aside>
+    <p>Chaque toile est une métamorphose. Chaque œuvre n'existe qu'une seule fois.</p>
+    <a class="btn" href="#collection">Découvrir la collection</a>
+  </div>
+</section>
+
+<section id="artiste">
+  <div class="wrap art">
+    <figure class="portrait">
+      <img src="img/artiste.jpg" alt="Portrait de l'artiste Lima Bamba" width="832" height="1015">
+      <figcaption>Lima Bamba</figcaption>
+    </figure>
+    <div>
+      <h2>L'artiste</h2>
+      <p class="lead">Lima Bamba est une artiste peintre dont l'œuvre est née d'une nécessité intérieure. Hors de toute école et de toute tendance, elle construit une peinture d'abstraction expressive et spirituelle, où chaque toile est le témoin d'un passage : de l'absence à la présence, du vide à la renaissance.</p>
+
+      <h3>Démarche</h3>
+      <p>Je peins pour traduire une transformation intérieure. Mes tableaux naissent d'une longue période de désert : désert affectif, psychologique, social, émotionnel, artistique. Une absence de liens, de regards, de langage, une présence dans le néant, aux frontières de l'inexistence. De ce vide est sortie une individuation : le passage lent et irréversible vers ce que je suis vraiment, hors des formes et des attentes qu'on me donnait.</p>
+      <p>Je ne peins pas d'après un modèle et je ne cherche pas à reproduire quoi que ce soit. Chaque toile est travaillée sur la durée : des jours, des nuits, parfois des mois et des années. Je recouvre, je reprends, je transforme. Un tableau n'est jamais figé tant qu'il n'a pas dit ce qu'il avait à dire.</p>
+
+      <h3>Matière et geste</h3>
+      <p>Ma technique reste brute. Je travaille la matière à vif, par couches, par grattages, par élans. Il n'y a ni règle à respecter ni « juste » à atteindre : il y a un mouvement, une énergie, une nécessité. Les figures qui apparaissent n'ont pas de visage défini. Ce sont des présences, des âmes, des états de conscience plutôt que des portraits.</p>
+
+      <h3>Univers</h3>
+      <p>Mon travail est traversé par la spiritualité, l'introspection et la quête de soi. Les titres que je donne à mes œuvres (<em>Dame Soul</em>, <em>Éjecteur de conscience</em>, <em>Libertas</em>, <em>Trône Kemro</em>, <em>L'Ainsi et l'avant</em>, <em>Les totalités</em>) sont des portes d'entrée, mais pas des explications. Ils nomment des seuils : la renaissance de l'âme, le détachement de la conscience, la liberté arrachée, le silence sacré, le passage entre deux vies, la réconciliation de toutes les parts de soi.</p>
+
+      <h3>Pièces uniques</h3>
+      <p>Chaque œuvre est une pièce unique. Je ne la reproduis pas, je ne la décline pas : ce qui a été vécu dans la toile ne peut être vécu qu'une fois. J'espère que chacun de mes tableaux ne trouvera pas simplement un acquéreur, mais une maison où s'installer, vivre et hiberner, comme un foyer pour des ondes d'énergie puissantes et éternelles.</p>
+
+      <h3>Cadre et positionnement</h3>
+      <p>Mes peintures s'inscrivent dans une démarche d'abstraction expressive et spirituelle, proche par l'esprit de l'art brut : un art né d'une nécessité intérieure plutôt que d'un cadre académique ou d'une tendance. Je ne me rattache à aucune école. Mon travail est autonome, sincère et personnel, et il s'adresse à celles et ceux qui reconnaissent dans une toile un passage, une métamorphose, une renaissance.</p>
+    </div>
+  </div>
+</section>
+
+<section id="collection">
+  <div class="wrap">
+    <div class="col-head">
+      <h2>La collection</h2>
+      <p id="col-compte">Huit œuvres originales. Huit pièces uniques.</p>
+    </div>
+    <div id="works"></div>
+  </div>
+</section>
+
+<section id="commandes">
+  <div class="wrap cmd">
+    <h2>Œuvres sur commande</h2>
+    <p>Lima Bamba accepte de créer des œuvres sur commande. Mais une toile ne se commande pas comme un objet : elle se reçoit.</p>
+    <p>Aucun délai n'est imposé, aucune consigne n'est exigée. L'œuvre prendra le temps qu'il lui faut et dira ce qu'elle a à dire.</p>
+    <ul><li>Sans délai imposé</li><li>Sans consigne exigée</li><li>Pièce unique, jamais reproduite</li></ul>
+    <a class="btn" href="#contact" data-oeuvre="Commande">Faire une demande</a>
+  </div>
+</section>
+
+<section id="contact">
+  <div class="wrap ct">
+    <div class="intro">
+      <h2>Contact</h2>
+      <p>Toutes les acquisitions se font sur demande privée.</p>
+      <p>Pour acquérir une œuvre, ou pour une commande, laissez-nous vos coordonnées : nous revenons vers vous personnellement.</p>
+      <p>E-mail : <a href="mailto:contactlimart@gmail.com">contactlimart@gmail.com</a><br>Téléphone : <a href="tel:+33617860212">06 17 86 02 12</a></p>
+    </div>
+    <form id="f">
+      <div><label for="nom">Nom</label><input id="nom" name="nom" autocomplete="name" maxlength="120" required></div>
+      <div><label for="email">E-mail</label><input id="email" name="email" type="email" autocomplete="email" maxlength="160" required></div>
+      <div><label for="tel">Téléphone</label><input id="tel" name="tel" type="tel" autocomplete="tel" maxlength="40"></div>
+      <div><label for="oeuvre">Œuvre concernée</label><select id="oeuvre" name="oeuvre"></select></div>
+      <div class="full"><label for="msg">Message</label><textarea id="msg" name="msg" maxlength="5000"></textarea></div>
+      <div style="position:absolute;left:-9999px" aria-hidden="true"><label for="site_web">Ne pas remplir</label><input id="site_web" name="site_web" tabindex="-1" autocomplete="off"></div>
+      <div class="full"><button class="btn" type="submit">Envoyer la demande</button></div>
+      <p id="note" class="full" role="status"></p>
+    </form>
+  </div>
+</section>
+
+<a class="bouton-message" id="bouton-message" href="#contact" data-oeuvre="Simple message"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H8l-4 4V6a2 2 0 0 1 2-2zm2 4v2h12V8zm0 4v2h8v-2z"/></svg>Laisser un message</a>
+
+<footer>
+  <div class="wrap"><b>LIMART</b><span>06 17 86 02 12 · contactlimart@gmail.com · Œuvres de Lima Bamba · Pièces uniques · © 2026</span><a class="admin-link" href="verifier.php">Vérifier une œuvre</a><a class="admin-link" href="admin/">Espace artiste</a></div>
+</footer>
+<dialog id="lb" aria-label="Œuvre en plein écran" closedby="any">
+  <form method="dialog"><button aria-label="Fermer" autofocus>×</button></form>
+  <img alt="">
+</dialog>
+
+<script>
+{
+const W=[
+{id:'souverain',t:'Souverain',d:'',time:'',p:'56 000 €',v:'vendu',x:"Une figure frontale réduite à sa masse essentielle : un buste vert profond, un ovale rouge vif à la place du visage et une auréole d'or épaisse qui tranche net entre le rouge incandescent et le bleu nuit. L'épaule blanche vient casser la symétrie, comme un rappel brut de matière, tandis que la touche noire qui contourne le buste ancre l'ensemble. Pas de détail superflu, juste la tension des aplats, la densité de la pâte et une présence silencieuse qui tient la pièce sans demander la permission.",a:"buste vert au visage ovale rouge sous une auréole d'or, fond rouge à gauche et bleu nuit à droite",w:1050,h:1400},
+{id:'dame-soul',t:'Dame Soul',d:'50 × 60 cm',time:'7 mois de peinture',p:'190 000 €',x:"Elle n'a pas de visage, parce qu'elle n'en a plus besoin. Elle est âme avant d'être personne. Tout ce qui l'entoure a brûlé, tourbillonné, traversé, et elle est restée debout. Dame Soul ne cherche plus à ressembler : elle est ce qui demeure quand le monde cesse de te définir.",a:'silhouette verte à tête grise sur fond de tourbillons rouges, orange et bleus',w:1050,h:1400},
+{id:'ejecteur',t:'Éjecteur de conscience',d:'40 × 50 cm',time:'4 mois de peinture',p:'166 000 €',x:"La conscience quitte ses anciens murs. Elle est arrachée, projetée, tenue un instant en équilibre sur un fil avant de basculer vers un ailleurs qui n'a pas encore de nom. Il y a ce qui contient, ce qui libère, et ce qui monte lentement du fond. Ici, on n'habite plus sa conscience : on la regarde partir.",a:'cercle rouge sur fond jaune, arches noires, blanc et turquoise',w:1050,h:1400},
+{id:'libertas',t:'Libertas',d:'40 × 50 cm',time:'2 ans de peinture',p:'190 000 €',x:"Un corps lutte, les bras tendus vers le haut, sans rien pour s'appuyer. La matière est fébrile, striée, comme une armure qui se fissure. Une seule jambe touche le sol : c'est assez pour tenir. Libertas n'est pas une liberté tranquille. C'est celle qu'on arrache, geste après geste, jusqu'à pouvoir s'élever.",a:'figure blanche et argentée aux bras levés sur fond vert sombre',w:1050,h:1400},
+{id:'trone-kemro',t:'Trône Kemro',d:'40 × 50 cm',time:'1 an et 6 mois de travail',p:'137 000 €',x:"Un gouffre ouvert, un œil qui ne cligne pas, un siège sans roi. Autour, des boucles gravées comme des prières, des écritures anciennes, des cercles qui protègent et qui veillent. Le Trône Kemro est le siège du silence, le vide devenu sacré. On y est regardé autant qu'on regarde.",a:'gouffre noir cerclé de rose, boucles gravées sur fond bleu',w:1050,h:1400},
+{id:'ainsi-avant',t:"L'Ainsi et l'avant",d:'40 × 50 cm',time:'9 mois de peinture',p:'86 550 €',x:"Deux rives. D'un côté, ce qui a été : rugueux, stratifié, plein de mémoire. De l'autre, ce qui est, tel quel, un œil ouvert sur ce qui vient. Les traits qui montent en bas sont des cicatrices devenues lumière. Le tableau tient les deux ensemble, sans justification, sans excuse : l'ainsi, et l'avant.",a:'grande forme rouge avec un œil vert, traits blancs, paysage bleu à gauche',w:1050,h:1400},
+{id:'totalites',t:'Les totalités',d:'40 × 50 cm',time:'6 mois de peinture',p:'145 999 €',x:"Une figure entière avance. Sa pensée déborde de son corps, trop vaste pour être contenue. Autour d'elle, les ombres et les profondeurs sont assumées, rien n'est écarté. La lumière, la nuit, le fragment et l'entier : tout est gardé. C'est le tableau de la réconciliation, devenir tout ce qu'on est, d'un seul tenant.",a:'figure qui marche, grande tête bleue, fond jaune, formes violettes',w:1050,h:1400},
+{id:'solide-gloire',t:'Solide gloire',d:'60 × 60 cm',time:'8 mois de peinture',p:'201 000 €',x:"Une gloire qui ne demande plus d'être applaudie. Elle s'est faite or, matière dense, enroulée sur elle-même comme une couronne qui aurait appris à tenir sans tête. Au centre, une présence se dresse : une flamme, une tige, une fleur, un souffle vertical qui monte sans trembler. Des mains la soutiennent des deux côtés. Elles ne la retiennent pas, elles l'accompagnent.\n\nSolide gloire est la fin d'un cycle. Après le désert, après le passage, après les seuils, vient ce qui reste : une grandeur sans bruit, sans spectacle, bâtie dans le temps. Une gloire qui ne vient pas du regard des autres, mais de ce qui a tenu debout.",a:"forme jaune surgissant entre deux mains dorées, sous une arche d'or sur fond vert émeraude",w:1200,h:1200}
+];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const roman=n=>[[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']].reduce((r,[v,l])=>{while(n>=v){r+=l;n-=v}return r},'');
+const mots=['Aucune','Une','Deux','Trois','Quatre','Cinq','Six','Sept','Huit','Neuf','Dix','Onze','Douze','Treize','Quatorze','Quinze','Seize','Dix-sept','Dix-huit','Dix-neuf','Vingt'];
+const sel=document.getElementById('oeuvre');
+const vendu=o=>o.v==='vendu';
+
+function afficher(liste){
+  document.getElementById('works').innerHTML=liste.map((o,i)=>{
+    const img=o.img||`img/${o.id}.jpg`;
+    return `
+<article class="work" id="${esc(o.id)}">
+  <figure><button type="button" class="zoom-btn" data-zoom="${esc(img)}" data-title="${esc(o.t)}" aria-label="Agrandir « ${esc(o.t)} »"><img src="${esc(img)}" alt="${esc(o.t)}, peinture de Lima Bamba${o.a?' : '+esc(o.a):''}" width="${o.w||1050}" height="${o.h||1400}" loading="lazy"></button></figure>
+  <div>
+    <div class="num">${roman(i+1)}</div>
+    <h3>${esc(o.t)}</h3>
+    ${o.x?`<p class="txt">${esc(o.x)}</p>`:''}
+    <dl class="specs">
+      ${o.d?`<div><dt>Dimensions</dt><dd>${esc(o.d)}</dd></div>`:''}
+      ${o.time?`<div><dt>Création</dt><dd>${esc(o.time)}</dd></div>`:''}
+      <div><dt>Technique</dt><dd>${esc(o.tech||'Peinture sur toile')}</dd></div>
+    </dl>
+    ${o.p?`<p class="price">${esc(o.p)}</p>`:''}
+    ${vendu(o)?'<p class="vente vendu"><span></span>Vendu</p>':'<p class="vente"><span></span>En vente</p>'}
+    <p class="uniq">Pièce unique, non reproductible</p>
+    ${o.mat?`<p class="matricule-oeuvre">N° ${esc(o.mat)} · <a href="verifier.php?m=${encodeURIComponent(o.mat)}">Vérifier l'authenticité</a></p>`:''}
+    ${vendu(o)?'<a class="btn" href="#contact" data-oeuvre="Commande">Commander une œuvre sur mesure</a>':`<a class="btn" href="#contact" data-oeuvre="${esc(o.t)}">Acquérir cette œuvre</a>`}
+  </div>
+</article>`}).join('');
+  const n=liste.length, N=mots[n]||String(n), pl=n>1?'s':'';
+  document.getElementById('col-compte').textContent=n?`${N} œuvre${pl} originale${pl}. ${N} pièce${pl} unique${pl}.`:'De nouvelles œuvres arrivent bientôt.';
+  sel.innerHTML=['Choisir une œuvre',...liste.filter(o=>!vendu(o)).map(o=>o.t),'Commande','Simple message'].map(t=>`<option>${esc(t)}</option>`).join('');
+  // Lien direct vers une œuvre (ex. limart.fr/#libertas) : on y va une fois la collection affichée.
+  if(location.hash.length>1){const c=document.getElementById(decodeURIComponent(location.hash.slice(1)));if(c&&c.closest('#works'))requestAnimationFrame(()=>c.scrollIntoView({behavior:'instant'}))}
+}
+
+// Les œuvres viennent de la base (espace de gestion). Sans serveur, on affiche la collection d'origine.
+fetch('oeuvres.php',{cache:'no-cache'})
+  .then(r=>r.ok?r.json():Promise.reject(r.status))
+  .then(l=>Array.isArray(l)?afficher(l):Promise.reject('format'))
+  .catch(()=>afficher(W));
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-oeuvre]');
+  if(b){sel.value=b.dataset.oeuvre;if(b.id==='bouton-message')setTimeout(()=>document.getElementById('nom').focus({preventScroll:true}),400)}
+  const z=e.target.closest('[data-zoom]');
+  if(z)openLb(z.dataset.zoom,z.dataset.title);
+});
+
+// Publicité (texte, photo ou vidéo) choisie dans l'espace artiste.
+fetch('publicite.php',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(p=>{
+  if(!p||!p.actif)return;
+  const box=document.getElementById('pub'), el=(t,c,txt)=>{const e=document.createElement(t);if(c)e.className=c;if(txt)e.textContent=txt;return e};
+  if(p.type==='photo'&&p.media){const i=el('img','pub-media');i.src=p.media;i.alt=p.titre||'Publicité';if(p.w&&p.h){i.width=p.w;i.height=p.h}box.append(i)}
+  if(p.type==='video'&&p.media){const v=el('video','pub-media');Object.assign(v,{src:p.media,controls:true,muted:true,autoplay:true,loop:true,playsInline:true,preload:'metadata'});v.setAttribute('muted','');v.setAttribute('aria-label',p.titre||'Vidéo publicitaire');box.append(v)}
+  if(p.titre)box.append(el('h2','',p.titre));
+  if(p.texte)box.append(el('p','',p.texte));
+  if(box.childElementCount)box.hidden=false;
+}).catch(()=>{});
+
+// Le bouton rouge « Laisser un message » se retire quand le formulaire est à l'écran.
+const bm=document.getElementById('bouton-message');
+if('IntersectionObserver' in window)new IntersectionObserver(([e])=>bm.classList.toggle('cache',e.isIntersecting),{threshold:.25}).observe(document.getElementById('contact'));
+
+const lb=document.getElementById('lb'),li=lb.querySelector('img');
+function openLb(src,t){li.src=src;li.alt=t;lb.showModal()}
+lb.addEventListener('click',e=>{if(!e.target.closest('button'))lb.close()});
+}
+</script>
+
+<script>
+{
+const form=document.getElementById('f'), note=document.getElementById('note'), sub=form.querySelector('button[type=submit]');
+const echec="L'envoi n'a pas pu se faire. Écrivez-nous directement à <a href=\"mailto:contactlimart@gmail.com\">contactlimart@gmail.com</a> ou appelez le <a href=\"tel:+33617860212\">06 17 86 02 12</a>.";
+form.addEventListener('submit', async e => {
+  e.preventDefault();
+  note.textContent='';
+  sub.disabled=true; sub.textContent='Envoi en cours…';
+  try {
+    const ctrl=new AbortController(), t=setTimeout(()=>ctrl.abort(),20000);
+    const r=await fetch('contact.php',{method:'POST',body:new FormData(form),signal:ctrl.signal});
+    clearTimeout(t);
+    const d=await r.json();
+    note.textContent=d.message;
+    if(d.ok) form.reset();
+  } catch(err) {
+    note.innerHTML=echec;
+  } finally {
+    sub.disabled=false; sub.textContent='Envoyer la demande';
+  }
+});
+}
+</script>
+</body>
+</html>

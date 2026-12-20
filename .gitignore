@@ -1,0 +1,18 @@
+node_modules/
+*.log
+outils/double-authentification-LIMART.html
+
+# Secrets : jamais sur GitHub (mots de passe, clé de double authentification)
+config.php
+outils/config.local.php
+# Photos et vidéos ajoutées depuis l'espace artiste (données, pas du code)
+img/oeuvres/*
+!img/oeuvres/.htaccess
+img/pub/*
+!img/pub/.htaccess
+img/registre/*
+!img/registre/.htaccess
+# Registre : signature de l'artiste et certificats PDF (privés)
+prive/*
+!prive/.htaccess
+tests/dernier-certificat.pdf

@@ -1,0 +1,4 @@
+# Dossier privé LIMART (signature de l'artiste, certificats PDF) : jamais accessible depuis le navigateur.
+# Les certificats sont remis uniquement par l'espace artiste, après connexion.
+Require all denied
+Options -Indexes -ExecCGI

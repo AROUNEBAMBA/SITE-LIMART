@@ -1,0 +1,322 @@
+// Tests complets du site et du back-end PHP + MySQL, dans les mêmes conditions que chez Hostinger.
+// Les e-mails sont capturés par un faux serveur local : rien n'est envoyé à Gmail.
+import { test, before, after, beforeEach } from "node:test";
+import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
+import { SMTPServer } from "smtp-server";
+import { simpleParser } from "mailparser";
+import { chromium } from "playwright-core";
+import { demarrer, sql, SITE, reinitialiserCollection } from "../outils/environnement.mjs";
+
+const URL_CONTACT = SITE + "contact.php";
+let env, smtp, navigateur;
+const recus = [];
+
+function lancerSmtp() {
+  smtp = new SMTPServer({
+    authOptional: true,
+    disabledCommands: ["STARTTLS"],
+    onAuth: (a, s, cb) => cb(null, { user: a.username }),
+    async onData(stream, session, cb) {
+      const m = await simpleParser(stream);
+      recus.push({ m, de: session.envelope.mailFrom.address, a: session.envelope.rcptTo.map((r) => r.address), user: session.user });
+      cb();
+    },
+  });
+  return new Promise((ok) => smtp.listen(2526, "127.0.0.1", ok));
+}
+
+before(async () => {
+  await lancerSmtp();
+  env = await demarrer({ config: "config.test.php" });
+  reinitialiserCollection();
+  const exe = ["C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe", "C:/Program Files/Google/Chrome/Application/chrome.exe"].find(existsSync);
+  navigateur = await chromium.launch({ executablePath: exe, headless: true });
+});
+
+after(async () => {
+  await navigateur?.close();
+  env?.arreter();
+  await new Promise((ok) => (smtp ? smtp.close(ok) : ok()));
+});
+
+beforeEach(() => {
+  recus.length = 0;
+  try { sql("DELETE FROM demandes"); } catch { /* la table sera créée au premier envoi */ }
+});
+
+const envoyer = (champs, entetes = {}) =>
+  fetch(URL_CONTACT, { method: "POST", body: new URLSearchParams(champs), headers: entetes });
+
+const demande = (plus = {}) => ({
+  nom: "Claire Martin", email: "claire@example.com", tel: "06 11 22 33 44",
+  oeuvre: "Dame Soul", msg: "Bonjour,\nje souhaite acquérir Dame Soul.", site_web: "", ...plus,
+});
+
+const lignes = () => sql("SELECT id, nom, email, telephone, oeuvre, statut, IFNULL(erreur,'') FROM demandes ORDER BY id").replace(/\r?\n$/, "").split(/\r?\n/).filter(Boolean).map((l) => l.split("\t"));
+
+/* ---------- Back-end : cas normaux ---------- */
+
+test("une demande valide est enregistrée en base ET envoyée par e-mail", async () => {
+  const r = await envoyer(demande());
+  const d = await r.json();
+  assert.equal(r.status, 200);
+  assert.equal(d.ok, true);
+  assert.match(d.message, /bien été envoyée/);
+
+  const [l] = lignes();
+  assert.deepEqual(l.slice(1), ["Claire Martin", "claire@example.com", "06 11 22 33 44", "Dame Soul", "envoyee", ""]);
+
+  assert.equal(recus.length, 1);
+  const { m, de, a, user } = recus[0];
+  assert.deepEqual(a, ["contactlimart@gmail.com"]);
+  assert.equal(de, "contact@limart.test");
+  assert.equal(user, "contact@limart.test", "authentification SMTP faite");
+  assert.equal(m.subject, "Nouvelle demande LIMART : Dame Soul (Claire Martin)");
+  assert.equal(m.replyTo.value[0].address, "claire@example.com");
+  assert.equal(m.replyTo.value[0].name, "Claire Martin");
+  for (const v of ["Claire Martin", "claire@example.com", "06 11 22 33 44", "Dame Soul", "je souhaite acquérir Dame Soul.", `n° ${l[0]}`]) {
+    assert.ok(m.text.includes(v), `texte : ${v}`);
+    assert.ok(m.html.includes(v), `html : ${v}`);
+  }
+});
+
+test("téléphone, œuvre et message facultatifs", async () => {
+  const r = await envoyer(demande({ tel: "", oeuvre: "Choisir une œuvre", msg: "" }));
+  assert.equal(r.status, 200);
+  const { m } = recus[0];
+  assert.ok(m.text.includes("Téléphone : non indiqué"));
+  assert.ok(m.text.includes("(aucun message)"));
+  assert.equal(m.subject, "Nouvelle demande LIMART : Non précisée (Claire Martin)");
+});
+
+test("accents, émojis et caractères spéciaux conservés", async () => {
+  const nom = "Zoé Lefèvre-Ñúñez 🎨";
+  await envoyer(demande({ nom, msg: "Œuvre « Libertas » : 190 000 € ?" }));
+  assert.equal(lignes()[0][1], nom);
+  assert.ok(recus[0].m.subject.includes(nom));
+  assert.ok(recus[0].m.text.includes("Œuvre « Libertas » : 190 000 € ?"));
+});
+
+/* ---------- Back-end : refus ---------- */
+
+for (const [cas, champs, code] of [
+  ["nom manquant", { nom: "" }, 422],
+  ["e-mail manquant", { email: "" }, 422],
+  ["e-mail invalide", { email: "pas-un-email" }, 422],
+  ["téléphone invalide", { tel: "appelez-moi" }, 422],
+  ["message trop long", { msg: "x".repeat(5001) }, 422],
+  ["nom trop long", { nom: "x".repeat(121) }, 422],
+]) {
+  test(`refus : ${cas}`, async () => {
+    const r = await envoyer(demande(champs));
+    assert.equal(r.status, code);
+    assert.equal((await r.json()).ok, false);
+    assert.equal(recus.length, 0);
+    assert.equal(lignes().length, 0);
+  });
+}
+
+test("refus : accès direct sans formulaire (GET)", async () => {
+  assert.equal((await fetch(URL_CONTACT)).status, 405);
+});
+
+test("refus : envoi depuis un autre site", async () => {
+  const r = await envoyer(demande(), { Origin: "https://site-pirate.example" });
+  assert.equal(r.status, 403);
+  assert.equal(recus.length, 0);
+});
+
+test("piège à robots : réponse polie mais rien n'est enregistré ni envoyé", async () => {
+  const r = await envoyer(demande({ site_web: "http://spam.example" }));
+  assert.equal(r.status, 200);
+  assert.equal(recus.length, 0);
+  assert.equal(lignes().length, 0);
+});
+
+test("anti-spam : au-delà de 5 demandes en 10 minutes, refus", async () => {
+  for (let i = 0; i < 5; i++) assert.equal((await envoyer(demande())).status, 200);
+  const r = await envoyer(demande());
+  assert.equal(r.status, 429);
+  assert.equal(lignes().length, 5);
+});
+
+/* ---------- Back-end : sécurité ---------- */
+
+test("injection d'en-têtes e-mail impossible (Bcc caché)", async () => {
+  await envoyer(demande({ nom: "Claire\r\nBcc: pirate@example.com", oeuvre: "Libertas\nX-Pirate: 1" }));
+  const { m, a } = recus[0];
+  assert.deepEqual(a, ["contactlimart@gmail.com"]);
+  assert.equal(m.bcc, undefined);
+  assert.equal(m.headers.get("x-pirate"), undefined);
+});
+
+test("code HTML d'un visiteur neutralisé dans l'e-mail", async () => {
+  await envoyer(demande({ nom: "<script>alert(1)</script>", msg: '<img src=x onerror="alert(1)">' }));
+  const { html } = recus[0].m;
+  assert.ok(!html.includes("<script>"));
+  assert.ok(!html.includes("<img"));
+  assert.ok(html.includes("&lt;script&gt;"));
+});
+
+test("injection SQL impossible (texte enregistré tel quel)", async () => {
+  const nom = "Robert'); DROP TABLE demandes;--";
+  assert.equal((await envoyer(demande({ nom }))).status, 200);
+  assert.equal(lignes()[0][1], nom);
+});
+
+test("e-mail en panne : la demande est quand même gardée en base (statut erreur)", async () => {
+  await new Promise((ok) => smtp.close(ok));
+  try {
+    const r = await envoyer(demande());
+    assert.equal(r.status, 200);
+    const [l] = lignes();
+    assert.equal(l[5], "erreur");
+    assert.match(l[6], /SMTP/);
+  } finally {
+    await lancerSmtp();
+  }
+});
+
+/* ---------- Site dans un vrai navigateur ---------- */
+
+test("le site s'affiche : 8 œuvres, toutes les images, aucune erreur", async () => {
+  const page = await navigateur.newPage();
+  const erreurs = [];
+  page.on("pageerror", (e) => erreurs.push(e.message));
+  await page.goto(SITE);
+  await page.waitForSelector("article.work");
+  assert.equal(await page.locator("article.work").count(), 8);
+  assert.equal(await page.textContent("#col-compte"), "Huit œuvres originales. Huit pièces uniques.");
+  assert.equal(await page.locator("#oeuvre option").count(), 10, "choisir + 7 œuvres en vente (Souverain est vendu) + Commande + Simple message");
+  assert.ok(!(await page.$$eval("#oeuvre option", (l) => l.map((o) => o.textContent))).includes("Souverain"), "une œuvre vendue ne se commande plus");
+  const prix = await page.$$eval("article.work", (l) => l.map((a) => [a.querySelector("h3").textContent, a.querySelector(".price")?.textContent]));
+  assert.deepEqual(prix, [["Souverain", "56 000 €"], ["Dame Soul", "190 000 €"], ["Éjecteur de conscience", "166 000 €"], ["Libertas", "190 000 €"], ["Trône Kemro", "137 000 €"], ["L'Ainsi et l'avant", "86 550 €"], ["Les totalités", "145 999 €"], ["Solide gloire", "201 000 €"]], "chaque œuvre affiche son prix");
+  for (const src of await page.$$eval("img[src^='img/']", (l) => l.map((i) => i.getAttribute("src")))) {
+    assert.equal((await page.request.get(SITE + src)).status(), 200, src);
+  }
+  assert.deepEqual(erreurs, []);
+  await page.close();
+});
+
+test("Souverain est en tête et vendu ; les autres œuvres sont en vente", async () => {
+  const page = await navigateur.newPage();
+  await page.goto(SITE);
+  await page.waitForSelector("article.work");
+  const etats = await page.$$eval("article.work", (l) => l.map((a) => [a.id, a.querySelector(".vente").textContent, a.querySelector(".btn").textContent]));
+  assert.deepEqual(etats[0], ["souverain", "Vendu", "Commander une œuvre sur mesure"]);
+  for (const e of etats.slice(1)) assert.deepEqual(e.slice(1), ["En vente", "Acquérir cette œuvre"], e[0]);
+  assert.equal(await page.getAttribute("#souverain img", "src"), "img/souverain.jpg");
+  await page.locator('#souverain a[data-oeuvre="Commande"]').click();
+  assert.equal(await page.inputValue("#oeuvre"), "Commande");
+  await page.close();
+});
+
+test("la visionneuse plein écran (dialog) s'ouvre et se ferme proprement", async () => {
+  const page = await navigateur.newPage();
+  await page.goto(SITE);
+  await page.waitForSelector("article.work");
+  await page.locator('#solide-gloire button[data-zoom]').click();
+  assert.equal(await page.locator('#lb[open]').count(), 1);
+  assert.equal(await page.getAttribute('#lb img', 'src'), 'img/solide-gloire.jpg');
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('#lb[open]').count(), 0);
+  await page.close();
+});
+
+test("« Acquérir cette œuvre » pré-remplit l'œuvre ; « Faire une demande » choisit Commande", async () => {
+  const page = await navigateur.newPage();
+  await page.goto(SITE);
+  await page.locator('a[data-oeuvre="Trône Kemro"]').click();
+  assert.equal(await page.inputValue("#oeuvre"), "Trône Kemro");
+  await page.locator('#commandes a[data-oeuvre="Commande"]').click();
+  assert.equal(await page.inputValue("#oeuvre"), "Commande");
+  await page.close();
+});
+
+test("le navigateur bloque un envoi sans nom ni e-mail", async () => {
+  const page = await navigateur.newPage();
+  await page.goto(SITE + "#contact");
+  await page.click("button[type=submit]");
+  assert.equal(await page.$eval("#nom", (e) => e.validity.valid), false);
+  assert.equal(recus.length, 0);
+  await page.close();
+});
+
+test("téléphone et e-mail bien visibles en haut, même en descendant ; pied de page « Espace artiste »", async () => {
+  const page = await navigateur.newPage({ viewport: { width: 390, height: 800 } });
+  await page.goto(SITE);
+  const tel = page.locator('.contact-haut a[href="tel:+33617860212"]');
+  const mail = page.locator('.contact-haut a[href="mailto:contactlimart@gmail.com"]');
+  assert.equal((await tel.textContent()).trim(), "06 17 86 02 12");
+  assert.equal((await mail.textContent()).trim(), "contactlimart@gmail.com");
+  assert.ok((await tel.boundingBox()).y < 60, "tout en haut");
+  await page.evaluate(() => window.scrollTo(0, 3000));
+  await page.waitForTimeout(400);
+  assert.ok(await tel.isVisible() && (await tel.boundingBox()).y < 60, "reste visible en descendant");
+  assert.equal((await page.textContent("footer .admin-link[href='admin/']")).trim(), "Espace artiste");
+  assert.equal((await page.textContent("footer .admin-link[href='verifier.php']")).trim(), "Vérifier une œuvre");
+  await page.close();
+});
+
+test("bouton rouge « Laisser un message » : visible partout, mène au formulaire, le message est enregistré", async () => {
+  const page = await navigateur.newPage();
+  await page.goto(SITE);
+  const b = page.locator("#bouton-message");
+  assert.ok(await b.isVisible());
+  assert.equal((await b.textContent()).trim(), "Laisser un message");
+  assert.equal(await b.evaluate((e) => getComputedStyle(e).backgroundColor), "rgb(193, 18, 31)", "rouge");
+  await page.evaluate(() => window.scrollTo(0, 2500));
+  assert.ok(await b.isVisible(), "reste visible en descendant");
+  await b.click();
+  assert.equal(await page.inputValue("#oeuvre"), "Simple message");
+  await page.waitForFunction(() => document.getElementById("bouton-message").classList.contains("cache"), null, { timeout: 5000 }); // se retire quand le formulaire est à l'écran
+  assert.ok(await page.locator("#contact").isVisible());
+  await page.fill("#nom", "Sophie");
+  await page.fill("#email", "sophie@example.com");
+  await page.fill("#tel", "06 22 33 44 55");
+  await page.fill("#msg", "Bonjour, j'adore votre travail !");
+  await page.click("button[type=submit]");
+  await page.waitForFunction(() => document.querySelector("#note").textContent.length > 0, null, { timeout: 20000 });
+  assert.match(await page.textContent("#note"), /bien été envoyée/);
+  const [l] = lignes();
+  assert.deepEqual(l.slice(1, 5), ["Sophie", "sophie@example.com", "06 22 33 44 55", "Simple message"]);
+  await page.close();
+});
+
+test("parcours complet : un visiteur envoie une demande depuis le site", async () => {
+  const page = await navigateur.newPage();
+  const erreurs = [];
+  page.on("pageerror", (e) => erreurs.push(e.message));
+  await page.goto(SITE);
+  await page.locator('a[data-oeuvre="Libertas"]').click();
+  await page.fill("#nom", "Jean Dupont");
+  await page.fill("#email", "jean.dupont@example.com");
+  await page.fill("#tel", "+33 6 12 34 56 78");
+  await page.fill("#msg", "Bonjour,\nLibertas est-elle toujours disponible ?");
+  await page.click("button[type=submit]");
+  await page.waitForFunction(() => document.querySelector("#note").textContent.length > 0, null, { timeout: 20000 });
+  assert.match(await page.textContent("#note"), /bien été envoyée/);
+  assert.equal(await page.inputValue("#nom"), "", "formulaire vidé");
+  assert.deepEqual(erreurs, []);
+
+  assert.equal(recus.length, 1);
+  assert.equal(recus[0].m.subject, "Nouvelle demande LIMART : Libertas (Jean Dupont)");
+  assert.equal(recus[0].m.replyTo.value[0].address, "jean.dupont@example.com");
+  const [l] = lignes();
+  assert.deepEqual(l.slice(1, 6), ["Jean Dupont", "jean.dupont@example.com", "+33 6 12 34 56 78", "Libertas", "envoyee"]);
+  await page.close();
+});
+
+test("site sans serveur (problème réseau) : message de secours avec l'e-mail et le téléphone", async () => {
+  const page = await navigateur.newPage();
+  await page.route("**/contact.php", (r) => r.abort());
+  await page.goto(SITE);
+  await page.fill("#nom", "Test");
+  await page.fill("#email", "test@example.com");
+  await page.click("button[type=submit]");
+  await page.waitForFunction(() => document.querySelector("#note").textContent.length > 0);
+  assert.match(await page.textContent("#note"), /contactlimart@gmail\.com.*06 17 86 02 12/);
+  assert.equal(await page.inputValue("#nom"), "Test", "la saisie n'est pas perdue");
+  await page.close();
+});

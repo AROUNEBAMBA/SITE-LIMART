@@ -1,0 +1,16 @@
+{
+  "name": "limart",
+  "private": true,
+  "description": "LIMART : site de la galerie, back-end PHP + MySQL (Hostinger) et tests",
+  "scripts": {
+    "test": "node --test --test-concurrency=1 tests/",
+    "local": "node outils/local.mjs",
+    "activer-2fa": "node outils/activer-2fa.mjs"
+  },
+  "devDependencies": {
+    "mailparser": "^3.15.5",
+    "playwright-core": "^1.66.1",
+    "qrcode": "^1.5.4",
+    "smtp-server": "^3.22.0"
+  }
+}

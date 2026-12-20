@@ -1,0 +1,20 @@
+# LIMART : protections du site (Hostinger)
+
+Options -Indexes
+
+# Fichiers de réglages et de travail : jamais accessibles depuis le navigateur.
+<FilesMatch "^(config\.php|README\.md|package(-lock)?\.json|\.gitignore|.*\.log)$">
+    Require all denied
+</FilesMatch>
+RedirectMatch 404 ^/(outils|tests|node_modules|lib|prive)(/|$)
+
+# Sécurité et cache
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set X-Frame-Options "SAMEORIGIN"
+</IfModule>
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType image/jpeg "access plus 7 days"
+</IfModule>
