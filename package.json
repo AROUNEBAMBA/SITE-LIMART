@@ -6,7 +6,8 @@
     "test": "node --test --test-concurrency=1 tests/",
     "local": "node outils/local.mjs",
     "activer-2fa": "node outils/activer-2fa.mjs",
-    "publier-vitrine": "node outils/publier-vitrine.mjs"
+    "publier-vitrine": "node outils/publier-vitrine.mjs",
+    "preparer-hostinger": "node outils/preparer-hostinger.mjs"
   },
   "devDependencies": {
     "mailparser": "^3.15.5",

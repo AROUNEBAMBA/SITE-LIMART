@@ -72,14 +72,15 @@ hPanel > **Bases de données** > **Gestion** > créer une base :
 ### 2. Boîte mail d'envoi
 hPanel > **E-mails** > créer l'adresse `contact@votre-domaine` (incluse dans l'offre). C'est elle qui envoie les demandes vers contactlimart@gmail.com : les e-mails arrivent ainsi correctement dans Gmail (pas dans les spams).
 
-### 3. Remplir `config.php`
-Remplacer les `A_REMPLIR` :
-- `db` : nom de la base, utilisateur, mot de passe de l'étape 1 (`hote` reste `localhost`).
-- `smtp` : `utilisateur` = l'adresse de l'étape 2, `mot_de_passe` = son mot de passe.
-- `admin_mot_de_passe` : le mot de passe de l'espace de gestion (au moins 10 caractères, à garder pour vous).
+### 3. Fabriquer le paquet (sur l'ordinateur)
+```
+npm run preparer-hostinger -- --domaine votre-domaine --db-nom u123456789_limart --db-utilisateur u123456789_limart --db-mdp "mot de passe de la base" --smtp-utilisateur contact@votre-domaine --smtp-mdp "mot de passe de la boîte mail"
+```
+Cela crée `hostinger/limart-hostinger.zip` : le site complet et un `config.php` déjà rempli. Le mot de passe de l'espace artiste, la clé de double authentification (même application sur le téléphone) et les codes de secours restent **les mêmes** qu'en local. Ce dossier contient des mots de passe : ne jamais le partager ni l'envoyer par e-mail (il n'est pas sur GitHub).
 
 ### 4. Envoyer les fichiers
-hPanel > **Gestionnaire de fichiers** > `public_html` > envoyer les fichiers listés plus haut.
+hPanel > **Gestionnaire de fichiers** > `public_html` : supprimer `default.php` s'il existe, envoyer `limart-hostinger.zip`, clic droit > **Extraire** dans `public_html`, puis supprimer le fichier ZIP. Au premier affichage, les tables se créent toutes seules et les 8 œuvres sont en place.
+hPanel > **Sécurité > SSL** : vérifier que le certificat est actif et activer **Forcer HTTPS**.
 Version de PHP : 8.1 ou plus (hPanel > Avancé > Configuration PHP ; la version par défaut de Hostinger convient).
 Pour les vidéos de publicité : dans hPanel > Avancé > Configuration PHP > Options PHP, vérifier que `upload_max_filesize` et `post_max_size` valent au moins **128M** (sinon une vidéo lourde est refusée avec le message « trop lourd pour le serveur »).
 

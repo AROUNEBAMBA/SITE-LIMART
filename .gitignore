@@ -16,3 +16,6 @@ img/registre/*
 prive/*
 !prive/.htaccess
 tests/dernier-certificat.pdf
+
+# Paquet Hostinger (contient config.php avec les mots de passe)
+hostinger/
