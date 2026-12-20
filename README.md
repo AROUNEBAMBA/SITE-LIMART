@@ -42,6 +42,15 @@ Onglet **Registre** de l'espace artiste. Chaque œuvre de la collection, y compr
 
 **Vérification publique** : page **verifier.php** (lien « Vérifier une œuvre » en bas du site, et « Vérifier l'authenticité » sous chaque œuvre validée). On y tape un matricule, on scanne le QR code du certificat, ou on dépose le fichier PDF : un PDF modifié, même d'un seul octet, n'est pas reconnu. Les données privées (provenance, informations complémentaires, motifs de révocation des certificats) n'y apparaissent jamais. Les tentatives sont limitées pour empêcher l'énumération des matricules.
 
+## Vitrine en ligne sur GitHub Pages (gratuite)
+Lien à partager : **https://arounebamba.github.io/SITE-LIMART/**
+
+C'est la partie publique du site : la collection, les prix, les statuts En vente / Vendu, l'artiste, les commandes et le contact. GitHub ne fait pas tourner PHP, donc sur ce lien :
+- le formulaire de contact ouvre la messagerie du visiteur, avec la demande déjà rédigée pour contactlimart@gmail.com ;
+- il n'y a ni espace artiste, ni publicité, ni registre, ni vérification des certificats. Tout cela fonctionnera chez Hostinger.
+
+**Mettre la vitrine à jour** (après un changement d'œuvre, de prix ou de statut dans `index.html`, ou après l'ajout d'une photo dans `img/`) : `npm run publier-vitrine`. Le site en ligne est remplacé une à deux minutes plus tard. Les œuvres ajoutées seulement depuis l'espace artiste local n'y figurent pas tant qu'elles ne sont pas aussi dans la liste de `index.html`.
+
 ## Fichiers à envoyer sur Hostinger (dans `public_html`)
 - `index.html`, `contact.php`, `oeuvres.php`, `publicite.php`, `verifier.php`
 - `config.php` (après l'avoir rempli, voir ci-dessous)
