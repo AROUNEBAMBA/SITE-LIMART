@@ -6,7 +6,7 @@ Options -Indexes
 <FilesMatch "^(config\.php|README\.md|package(-lock)?\.json|\.gitignore|.*\.log)$">
     Require all denied
 </FilesMatch>
-RedirectMatch 404 ^/(outils|tests|node_modules|lib|prive)(/|$)
+RedirectMatch 404 ^/(outils|tests|node_modules|noyau|prive)(/|$)
 
 # Sécurité et cache
 <IfModule mod_headers.c>

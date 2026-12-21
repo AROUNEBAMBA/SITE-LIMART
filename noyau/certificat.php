@@ -1,7 +1,7 @@
 <?php
 /*
  * LIMART : certificats d'authenticité (PDF) et QR codes de vérification.
- * Bibliothèques libres embarquées dans lib/vendor (aucune installation sur l'hébergement) :
+ * Bibliothèques libres embarquées dans noyau/vendor (aucune installation sur l'hébergement) :
  *   - FPDF (licence libre FPDF) pour le PDF, avec les polices du site (Cormorant Garamond, Inter ; licence OFL) ;
  *   - chillerlan/php-qrcode (licence MIT) pour le QR code.
  */

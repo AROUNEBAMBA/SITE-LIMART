@@ -35,7 +35,7 @@ rmSync(SORTIE, { recursive: true, force: true });
 const SITE = join(SORTIE, "public_html");
 mkdirSync(SITE, { recursive: true });
 for (const f of ["index.html", "contact.php", "oeuvres.php", "publicite.php", "verifier.php", ".htaccess"]) cpSync(join(RACINE, f), join(SITE, f));
-for (const d of ["admin", "lib"]) cpSync(join(RACINE, d), join(SITE, d), { recursive: true });
+for (const d of ["admin", "noyau"]) cpSync(join(RACINE, d), join(SITE, d), { recursive: true });
 mkdirSync(join(SITE, "img"));
 for (const f of readdirSync(join(RACINE, "img"))) {
   const chemin = join(RACINE, "img", f);

@@ -4,7 +4,7 @@
  * N'affiche jamais de donnée privée (propriétaires, acheteurs, prix, notes).
  */
 declare(strict_types=1);
-require __DIR__ . '/lib/certificat.php';
+require __DIR__ . '/noyau/certificat.php';
 
 header('X-Content-Type-Options: nosniff');
 header('Referrer-Policy: strict-origin-when-cross-origin');

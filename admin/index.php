@@ -8,8 +8,8 @@
  * Mise en place de l'application : npm run activer-2fa (voir README).
  */
 declare(strict_types=1);
-require __DIR__ . '/../lib/commun.php';
-require __DIR__ . '/../lib/certificat.php';
+require __DIR__ . '/../noyau/commun.php';
+require __DIR__ . '/../noyau/certificat.php';
 const LIMART_ADMIN = true; // autorise l'inclusion des fichiers du registre
 
 header('X-Robots-Tag: noindex, nofollow');

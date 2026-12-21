@@ -15,8 +15,8 @@ const EMAIL = "contactlimart@gmail.com";
 const SECRET = "JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP";
 const PHOTO = join(RACINE_SITE, "img", "libertas.jpg");
 const PHP = join(process.env.LOCALAPPDATA || "", "limart-outils", "php", "php.exe");
-const OUTILS_CERTIFICAT = existsSync(join(RACINE_SITE, "lib", "vendor", "fpdf", "fpdf.php")) && existsSync(join(RACINE_SITE, "lib", "vendor", "php-qrcode", "src", "QRCode.php"));
-const SANS_OUTILS = OUTILS_CERTIFICAT ? false : "bibliothèques PDF et QR code pas encore installées dans lib/vendor";
+const OUTILS_CERTIFICAT = existsSync(join(RACINE_SITE, "noyau", "vendor", "fpdf", "fpdf.php")) && existsSync(join(RACINE_SITE, "noyau", "vendor", "php-qrcode", "src", "QRCode.php"));
+const SANS_OUTILS = OUTILS_CERTIFICAT ? false : "bibliothèques PDF et QR code pas encore installées dans noyau/vendor";
 const tmp = mkdtempSync(join(tmpdir(), "limart-reg-"));
 let env, navigateur, ctx, page;
 
@@ -191,7 +191,7 @@ test("unicité garantie même avec 8 validations au même instant (processus par
          VALUES ('Série ${i}', '', 'Acrylique', '20 × 20 cm', '2026-06-01', '2026-09-01', 3, 3, '', 'img/libertas.jpg', NOW(), NOW())`);
     ids.push(Number(val("SELECT MAX(id) FROM registre_oeuvres")));
   }
-  const code = 'require "lib/commun.php"; try { echo registre_attribuer_matricule(db(), (int)$argv[1]); } catch (Throwable $e) { echo "ERREUR ", $e->getMessage(); }';
+  const code = 'require "noyau/commun.php"; try { echo registre_attribuer_matricule(db(), (int)$argv[1]); } catch (Throwable $e) { echo "ERREUR ", $e->getMessage(); }';
   const lancer = (id) => new Promise((ok) => {
     const p = spawn(PHP, ["-c", join(process.env.LOCALAPPDATA, "limart-outils", "php", "php.ini"), "-r", code, String(id)], { cwd: RACINE_SITE, env: { ...process.env, LIMART_CONFIG: join(RACINE_SITE, "outils", "config.test.php") } });
     let s = ""; p.stdout.on("data", (d) => (s += d)); p.stderr.on("data", (d) => (s += d)); p.on("close", () => ok(s.trim()));
@@ -474,7 +474,7 @@ test("réédition : même matricule, version 2, l'ancienne est « remplacée » 
 
 test("QR code : il contient exactement l'adresse de vérification de l'œuvre", { skip: SANS_OUTILS }, async () => {
   const url = SITE + "verifier.php?m=LIM-2026-09-03-001";
-  const code = 'require "lib/certificat.php"; echo (new chillerlan\\QRCode\\QRCode())->readFromBlob(qr_png($argv[1]))->data;';
+  const code = 'require "noyau/certificat.php"; echo (new chillerlan\\QRCode\\QRCode())->readFromBlob(qr_png($argv[1]))->data;';
   const lu = await new Promise((ok) => {
     const p = spawn(PHP, ["-c", join(process.env.LOCALAPPDATA, "limart-outils", "php", "php.ini"), "-r", code, url], { cwd: RACINE_SITE, env: { ...process.env, LIMART_CONFIG: join(RACINE_SITE, "outils", "config.test.php") } });
     let s = ""; p.stdout.on("data", (d) => (s += d)); p.stderr.on("data", (d) => (s += d)); p.on("close", () => ok(s.trim()));
