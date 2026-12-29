@@ -270,6 +270,22 @@ footer .wrap{display:flex;flex-direction:column;align-items:center;gap:14px}
 .bouton-wa:focus-visible{outline:2px solid #fff;outline-offset:-5px}
 @media(max-width:575.98px){.bouton-wa{right:12px;bottom:62px;width:42px;height:42px}}
 @media print{.bouton-wa{display:none}}
+dialog.wa-fenetre{width:min(440px,calc(100vw - 32px));max-height:calc(100dvh - 32px);padding:0;border:0;background:var(--carte);color:var(--ink);box-shadow:0 30px 80px -30px rgba(0,0,0,.45);overscroll-behavior:contain}
+dialog.wa-fenetre::backdrop{background:rgba(17,17,16,.55);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+dialog.wa-fenetre[open]{animation:ouvre .5s var(--doux)}
+.wa-fenetre form{display:flex;flex-direction:column;gap:20px;max-width:none;padding:40px 36px 32px;text-align:center;position:relative}
+.wa-fenetre form > div{text-align:left}
+.wa-fenetre h2{font:500 30px/1.1 var(--serif);margin:0}
+.wa-fenetre .etiquette{margin:0}
+.wa-photo{width:96px;height:120px;object-fit:contain;margin:0 auto;background:var(--bg);padding:6px}
+.wa-sujet{margin:-8px 0 0;color:var(--soft);font-size:14px}
+.wa-fermer{position:absolute;top:10px;right:12px;width:40px;height:40px;border:0;background:none;font:300 26px/1 var(--sans);color:var(--ink);cursor:pointer}
+.btn.plein.wa-envoyer{background:#1fa855;border-color:#1fa855}
+.wa-envoyer .wa-icone{width:16px;height:16px;fill:#fff}
+.btn.plein.wa-envoyer:hover,.btn.plein.wa-envoyer:focus-visible{background:#178a45;border-color:#178a45}
+.wa-note{margin:0;color:var(--soft);font-size:12px;line-height:1.6}
+.wa-erreur{margin:-6px 0 0;color:var(--rouge);font-size:13px}
+@media(max-width:575.98px){.wa-fenetre form{padding:36px 22px 26px}}
 
 /* ============ Visionneuse d'une œuvre (clic sur un tableau) ============ */
 dialog.visionneuse{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:var(--bg);color:var(--ink);overscroll-behavior:contain}
@@ -439,7 +455,20 @@ dialog.visionneuse[open]{animation:ouvre .6s var(--doux)}
   </div>
 </section>
 
-<a class="bouton-wa" id="bouton-wa" href="https://wa.me/33617860212?text=Bonjour%2C%20je%20vous%20contacte%20depuis%20le%20site%20LIMART." target="_blank" rel="noopener" title="Écrire sur WhatsApp" aria-label="Écrire à la galerie sur WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 0 0 4.74 1.21c5.46 0 9.910-4.45 9.91-9.91A9.85 9.85 0 0 0 12.04 2zm5.8 14.06c-.24.68-1.42 1.3-1.95 1.35-.5.05-1.130.07-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.17-4.94-4.36-.14-.19-1.18-1.57-1.18-3s.75-2.13 1.02-2.42c.27-.29.58-.36.78-.36h.56c.18 0 .42-.07.66.5.24.58.82 2 .89 2.15.07.14.12.31.02.5-.1.19-.14.31-.29.48-.14.17-.3.37-.43.5-.14.14-.29.3-.13.59.17.29.74 1.22 1.59 1.97 1.09.97 2.01 1.27 2.3 1.41.29.14.45.12.62-.07.17-.19.72-.84.91-1.13.19-.29.38-.24.65-.14.26.1 1.68.79 1.97.94.29.14.48.22.55.34.07.12.07.7-.17 1.37z"/></svg></a>
+<dialog id="wa-fenetre" class="wa-fenetre" aria-labelledby="wa-titre" closedby="any">
+  <form id="wa-form" novalidate>
+    <button type="button" class="wa-fermer" data-wa-fermer aria-label="Fermer">×</button>
+    <img id="wa-photo" class="wa-photo" alt="" hidden>
+    <p class="etiquette">WhatsApp</p>
+    <h2 id="wa-titre">Écrire à la galerie</h2>
+    <p class="wa-sujet" id="wa-sujet"></p>
+    <div><label for="wa-nom">Votre nom</label><input id="wa-nom" name="nom" required maxlength="80" autocomplete="name"></div>
+    <div><label for="wa-email">Votre e-mail</label><input id="wa-email" name="email" type="email" required maxlength="120" autocomplete="email" inputmode="email"></div>
+    <p class="wa-erreur" id="wa-erreur" role="alert" hidden></p>
+    <button type="submit" class="btn plein wa-envoyer"><svg class="wa-icone" viewBox="0 0 24 24" aria-hidden="true"><use href="#wa-glyphe"/></svg><span>Continuer sur WhatsApp</span></button>
+    <p class="wa-note">WhatsApp s'ouvre avec votre message, votre nom et votre e-mail déjà écrits : il ne reste qu'à appuyer sur «&nbsp;Envoyer&nbsp;».</p>
+  </form>
+</dialog><a class="bouton-wa" id="bouton-wa" href="https://wa.me/33617860212?text=Bonjour%2C%20je%20vous%20contacte%20depuis%20le%20site%20LIMART." target="_blank" rel="noopener" title="Écrire sur WhatsApp" aria-label="Écrire à la galerie sur WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><symbol id="wa-glyphe" viewBox="0 0 24 24"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 0 0 4.74 1.21c5.46 0 9.91-4.45 9.91-9.91A9.85 9.85 0 0 0 12.04 2zm5.8 14.06c-.24.68-1.42 1.3-1.950 1.35-.5.05-1.13.07-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.17-4.94-4.36-.14-.19-1.18-1.57-1.18-3s.75-2.13 1.02-2.42c.27-.29.58-.36.78-.36h.56c.18 0 .42-.07.66.5.24.58.82 2 .89 2.15.07.14.12.31.02.5-.1.19-.14.31-.29.48-.14.17-.3.37-.43.5-.14.14-.29.3-.13.59.17.29.74 1.22 1.59 1.97 1.09.97 2.01 1.27 2.3 1.41.29.14.45.12.62-.07.17-.19.72-.84.91-1.13.19-.29.38-.24.65-.14.26.1 1.680.79 1.97.94.29.14.48.22.55.34.07.12.07.7-.17 1.37z"/></symbol><use href="#wa-glyphe"/></svg></a>
 <a class="bouton-message" id="bouton-message" href="#contact" data-oeuvre="Simple message" title="Laisser un message"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H8l-4 4V6a2 2 0 0 1 2-2zm2 4v2h12V8zm0 4v2h8v-2z"/></svg><span class="libelle">Laisser un message</span></a>
 
 <footer>
@@ -504,9 +533,13 @@ let LISTE=[];
 const WA_NUMERO='33617860212';
 const WA_ICONE='<svg class="wa-icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 0 0 4.74 1.21c5.46 0 9.91-4.45 9.91-9.91A9.85 9.85 0 0 0 12.04 2zm5.8 14.06c-.24.68-1.42 1.3-1.95 1.35-.5.05-1.13.07-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.17-4.94-4.36-.14-.19-1.18-1.57-1.18-3s.75-2.13 1.02-2.42c.27-.29.58-.36.78-.36h.56c.18 0 .42-.07.66.5.24.58.82 2 .89 2.15.07.14.12.31.02.5-.1.19-.14.31-.29.48-.14.17-.3.37-.43.5-.14.14-.29.3-.13.59.17.29.74 1.22 1.59 1.97 1.09.97 2.01 1.27 2.3 1.41.29.14.45.12.62-.07.17-.19.72-.84.91-1.13.19-.29.38-.24.65-.14.26.1 1.68.79 1.97.94.29.14.48.22.55.34.07.12.07.7-.17 1.37z"/></svg>';
 const waLien=texte=>`https://wa.me/${WA_NUMERO}?text=${encodeURIComponent(texte)}`;
-const waOeuvre=o=>waLien(vendu(o)
+// Lien de la page de partage d'une œuvre : WhatsApp y lit la photo du tableau et l'affiche en aperçu dans la conversation.
+const SITE_PUBLIC='https://limabamba-limart.com/';
+const lienOeuvre=o=>SITE_PUBLIC+'oeuvre.php?id='+encodeURIComponent(o.id);
+const waTexte=o=>(vendu(o)
   ?`Bonjour, j'ai vu l'œuvre « ${o.t} » de Lima Bamba sur le site LIMART. Elle est vendue : je souhaite commander une œuvre sur mesure.`
-  :`Bonjour, je souhaite acquérir l'œuvre « ${o.t} » de Lima Bamba${o.mat?` (N° ${o.mat})`:''}${o.p?`, au prix de ${o.p}`:''}, vue sur le site LIMART.`);
+  :`Bonjour, je souhaite acquérir l'œuvre « ${o.t} » de Lima Bamba${o.mat?` (N° ${o.mat})`:''}${o.p?`, au prix de ${o.p}`:''}, vue sur le site LIMART.`)+'\n'+lienOeuvre(o);
+const waOeuvre=o=>waLien(waTexte(o));
 const waBouton=(o,classe='btn wa')=>`<a class="${classe}" href="${esc(waOeuvre(o))}" target="_blank" rel="noopener" data-wa="${esc(o.t)}" aria-label="Écrire sur WhatsApp au sujet de « ${esc(o.t)} »">${WA_ICONE}${classe.includes('btn')?'<span>WhatsApp</span>':''}</a>`;
 const matricule=o=>o.mat?`<p class="matricule-oeuvre">N° ${esc(o.mat)} · <a href="${STATIQUE?'verifier.html':'verifier.php'}?m=${encodeURIComponent(o.mat)}">Vérifier l'authenticité</a></p>`:'';
 function fiche(o,avecMatricule=true){
@@ -732,6 +765,38 @@ if(!STATIQUE)fetch('publicite.php',{cache:'no-cache'}).then(r=>r.ok?r.json():nul
 // Le petit bouton rouge « Laisser un message » se retire quand le formulaire est à l'écran.
 const bm=$('bouton-message');
 if('IntersectionObserver' in window)new IntersectionObserver(([e])=>bm.classList.toggle('cache',e.isIntersecting),{threshold:.25}).observe($('contact'));
+
+// WhatsApp : avant d'ouvrir WhatsApp, une petite fenêtre demande le nom et l'e-mail,
+// qui sont ajoutés au message (avec le lien de l'œuvre, dont WhatsApp affiche la photo).
+const waF=$('wa-fenetre'), waForm=$('wa-form');
+let waTexteBase='';
+function ouvrirWa(a){
+  const o=LISTE.find(x=>x.t===a.dataset.wa);
+  waTexteBase=o?waTexte(o):(new URL(a.href).searchParams.get('text')||'Bonjour, je vous contacte depuis le site LIMART.');
+  $('wa-sujet').textContent=o?`Au sujet de « ${o.t} »`:'Votre message arrive directement sur le WhatsApp de la galerie.';
+  const ph=$('wa-photo'); ph.hidden=!o; if(o){ph.src=photo(o);ph.alt=o.t}
+  if(!$('wa-nom').value&&$('nom')?.value)$('wa-nom').value=$('nom').value;
+  if(!$('wa-email').value&&$('email')?.value)$('wa-email').value=$('email').value;
+  $('wa-erreur').hidden=true;
+  waF.showModal();
+  $(($('wa-nom').value?'wa-email':'wa-nom')).focus();
+}
+document.addEventListener('click',e=>{
+  const a=e.target.closest('a[href^="https://wa.me/"]');
+  if(!a||!waF.showModal)return;
+  e.preventDefault();e.stopPropagation();
+  ouvrirWa(a);
+},true);
+waF.addEventListener('click',e=>{if(e.target===waF||e.target.closest('[data-wa-fermer]'))waF.close()});
+waForm.addEventListener('submit',e=>{
+  e.preventDefault();
+  const nom=$('wa-nom').value.trim(), mail=$('wa-email').value.trim(), err=$('wa-erreur');
+  if(!nom){err.textContent='Indiquez votre nom.';err.hidden=false;$('wa-nom').focus();return}
+  if(!$('wa-email').checkValidity()||!mail){err.textContent='Indiquez une adresse e-mail valide.';err.hidden=false;$('wa-email').focus();return}
+  const url=waLien(`${waTexteBase}\n\nNom : ${nom}\nE-mail : ${mail}`);
+  waF.close();
+  window.open(url,'_blank','noopener');
+});
 
 // Menu du téléphone : s'ouvre et se ferme avec le bouton « Menu », un lien, ou la touche Échap.
 const mb=$('menu-btn'), menu=$('menu');

@@ -289,7 +289,61 @@ test("WhatsApp : un bouton par œuvre avec son nom, dans la visionneuse, sur l'a
   assert.match(await texte("#bouton-wa"), /site LIMART/);
   const [v, m] = await Promise.all([rond.boundingBox(), page.locator("#bouton-message").boundingBox()]);
   assert.ok(v.y + v.height <= m.y, "le rond vert est au-dessus du bouton rouge");
+  assert.match(await texte('#works .btn.wa[data-wa="Trône Kemro"]'), /https:\/\/limabamba-limart\.com\/oeuvre\.php\?id=trone-kemro/, "lien avec la photo");
   await page.close();
+});
+
+test("WhatsApp : la fenêtre demande nom et e-mail, puis le message part avec l'œuvre, le lien photo, le nom et l'e-mail", async () => {
+  const page = await navigateur.newPage();
+  await page.goto(SITE);
+  await page.waitForSelector("article.work");
+  await page.evaluate(() => { window.__wa = []; window.open = (u) => { window.__wa.push(u); return null; }; });
+  await page.locator('#works .btn.wa[data-wa="Trône Kemro"]').click();
+  await page.waitForSelector("#wa-fenetre[open]");
+  assert.match(await page.textContent("#wa-sujet"), /« Trône Kemro »/);
+  assert.match(await page.getAttribute("#wa-photo", "src"), /trone-kemro/);
+  await page.click("#wa-form button[type=submit]");
+  assert.equal(await page.isVisible("#wa-erreur"), true, "nom obligatoire");
+  await page.fill("#wa-nom", "Claire Martin");
+  await page.fill("#wa-email", "pas-un-mail");
+  await page.click("#wa-form button[type=submit]");
+  assert.match(await page.textContent("#wa-erreur"), /e-mail valide/);
+  assert.equal((await page.evaluate(() => window.__wa)).length, 0, "rien n'est ouvert tant que ce n'est pas rempli");
+  await page.fill("#wa-email", "claire@example.com");
+  await page.click("#wa-form button[type=submit]");
+  const [url] = await page.evaluate(() => window.__wa);
+  const u = new URL(url);
+  assert.equal(u.origin + u.pathname, "https://wa.me/33617860212");
+  const t = u.searchParams.get("text");
+  assert.match(t, /acquérir l'œuvre « Trône Kemro »/);
+  assert.match(t, /https:\/\/limabamba-limart\.com\/oeuvre\.php\?id=trone-kemro/);
+  assert.match(t, /Nom : Claire Martin\nE-mail : claire@example\.com$/);
+  assert.equal(await page.isVisible("#wa-fenetre"), false, "la fenêtre se referme");
+  // Le rond vert : même fenêtre, nom et e-mail gardés.
+  await page.click("#bouton-wa");
+  await page.waitForSelector("#wa-fenetre[open]");
+  assert.equal(await page.inputValue("#wa-nom"), "Claire Martin");
+  await page.click("#wa-form button[type=submit]");
+  const g = new URL((await page.evaluate(() => window.__wa))[1]).searchParams.get("text");
+  assert.match(g, /^Bonjour, je vous contacte depuis le site LIMART\.\n\nNom : Claire Martin\nE-mail : claire@example\.com$/);
+  await page.close();
+});
+
+test("page de partage d'une œuvre : aperçu WhatsApp avec la photo, puis retour à l'œuvre sur le site", async () => {
+  const r = await fetch(SITE + "oeuvre.php?id=trone-kemro", { redirect: "manual" });
+  assert.equal(r.status, 200);
+  const html = await r.text();
+  assert.match(html, /<meta property="og:title" content="Trône Kemro · Lima Bamba · LIMART Galerie">/);
+  assert.match(html, /<meta property="og:image" content="http:\/\/[^"]+\/img\/trone-kemro\.jpg">/);
+  assert.match(html, /url=http:\/\/[^"]+\/#trone-kemro/);
+  const page = await navigateur.newPage();
+  await page.goto(SITE + "oeuvre.php?id=trone-kemro");
+  await page.waitForURL(/#trone-kemro$/);
+  await page.waitForSelector("article.work");
+  await page.close();
+  const inconnu = await fetch(SITE + "oeuvre.php?id=%3Cscript%3E");
+  assert.equal(inconnu.status, 404);
+  assert.doesNotMatch(await inconnu.text(), /<script>alert|%3Cscript/i);
 });
 
 test("le navigateur bloque un envoi sans nom ni e-mail", async () => {
