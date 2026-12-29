@@ -129,6 +129,9 @@ nav a:hover::after,nav a:focus-visible::after,.haut-acquerir:hover::after,.haut-
 .carte-pied{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .plus{display:grid;place-items:center;width:36px;height:36px;border:1px solid var(--ink);border-radius:50%;text-decoration:none;font:300 18px/1 var(--sans);transition:background .4s var(--doux),color .4s,border-color .4s}
 .plus:hover,.plus:focus-visible{background:var(--rouge);border-color:var(--rouge);color:#fff}
+.carte-pied .statut,.carte-pied .vente{margin-right:auto}
+.wa-rond svg{width:16px;height:16px;fill:currentColor}
+.plus.wa-rond:hover,.plus.wa-rond:focus-visible{background:#1fa855;border-color:#1fa855}
 .carte-lien{display:inline-block;margin-top:14px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--soft);text-decoration:none;border-bottom:1px solid var(--line);padding-bottom:2px;transition:color .3s,border-color .3s}
 .carte-lien:hover,.carte-lien:focus-visible{color:var(--ink);border-color:var(--ink)}
 .suivante{display:flex;align-items:center;gap:14px;padding:0;border:0;background:none;text-align:right;cursor:pointer}
@@ -255,6 +258,18 @@ footer .wrap{display:flex;flex-direction:column;align-items:center;gap:14px}
 .bouton-message.cache{opacity:0;pointer-events:none;transform:translateY(10px)}
 @media(max-width:575.98px){.bouton-message{right:12px;bottom:12px;height:42px;min-width:42px;padding:0 13px}}
 @media print{.bouton-message{display:none}}
+/* ============ WhatsApp ============ */
+.actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.lb-panneau .actions{justify-content:flex-start}
+.btn.wa .wa-icone{width:15px;height:15px;fill:#1fa855;flex:none;transition:fill .3s}
+.btn.wa:hover,.btn.wa:focus-visible{background:#1fa855;border-color:#1fa855;color:#fff}
+.btn.wa:hover .wa-icone,.btn.wa:focus-visible .wa-icone{fill:#fff}
+.bouton-wa{position:fixed;right:18px;bottom:72px;z-index:30;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#1fa855;color:#fff;box-shadow:0 6px 18px -6px rgba(0,0,0,.35);transition:transform .4s var(--glisse),background .3s}
+.bouton-wa svg{width:22px;height:22px;fill:currentColor}
+.bouton-wa:hover,.bouton-wa:focus-visible{background:#178a45;transform:translateY(-2px)}
+.bouton-wa:focus-visible{outline:2px solid #fff;outline-offset:-5px}
+@media(max-width:575.98px){.bouton-wa{right:12px;bottom:62px;width:42px;height:42px}}
+@media print{.bouton-wa{display:none}}
 
 /* ============ Visionneuse d'une œuvre (clic sur un tableau) ============ */
 dialog.visionneuse{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:var(--bg);color:var(--ink);overscroll-behavior:contain}
@@ -424,6 +439,7 @@ dialog.visionneuse[open]{animation:ouvre .6s var(--doux)}
   </div>
 </section>
 
+<a class="bouton-wa" id="bouton-wa" href="https://wa.me/33617860212?text=Bonjour%2C%20je%20vous%20contacte%20depuis%20le%20site%20LIMART." target="_blank" rel="noopener" title="Écrire sur WhatsApp" aria-label="Écrire à la galerie sur WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 0 0 4.74 1.21c5.46 0 9.910-4.45 9.91-9.91A9.85 9.85 0 0 0 12.04 2zm5.8 14.06c-.24.68-1.42 1.3-1.95 1.35-.5.05-1.130.07-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.17-4.94-4.36-.14-.19-1.18-1.57-1.18-3s.75-2.13 1.02-2.42c.27-.29.58-.36.78-.36h.56c.18 0 .42-.07.66.5.24.58.82 2 .89 2.15.07.14.12.31.02.5-.1.19-.14.31-.29.48-.14.17-.3.37-.43.5-.14.14-.29.3-.13.59.17.29.74 1.22 1.59 1.97 1.09.97 2.01 1.27 2.3 1.41.29.14.45.12.62-.07.17-.19.72-.84.91-1.13.19-.29.38-.24.65-.14.26.1 1.68.79 1.97.94.29.14.48.22.55.34.07.12.07.7-.17 1.37z"/></svg></a>
 <a class="bouton-message" id="bouton-message" href="#contact" data-oeuvre="Simple message" title="Laisser un message"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H8l-4 4V6a2 2 0 0 1 2-2zm2 4v2h12V8zm0 4v2h8v-2z"/></svg><span class="libelle">Laisser un message</span></a>
 
 <footer>
@@ -484,6 +500,14 @@ const prete=src=>{const im=new Image();im.src=src;return (im.decode?im.decode():
 const fondu=el=>{if(calme.matches||!el)return;el.classList.remove('fondu');void el.offsetWidth;el.classList.add('fondu')};
 let LISTE=[];
 
+// WhatsApp de la galerie : le message est déjà écrit avec le nom de l'œuvre choisie.
+const WA_NUMERO='33617860212';
+const WA_ICONE='<svg class="wa-icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 0 0 4.74 1.21c5.46 0 9.91-4.45 9.91-9.91A9.85 9.85 0 0 0 12.04 2zm5.8 14.06c-.24.68-1.42 1.3-1.95 1.35-.5.05-1.13.07-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.17-4.94-4.36-.14-.19-1.18-1.57-1.18-3s.75-2.13 1.02-2.42c.27-.29.58-.36.78-.36h.56c.18 0 .42-.07.66.5.24.58.82 2 .89 2.15.07.14.12.31.02.5-.1.19-.14.31-.29.48-.14.17-.3.37-.43.5-.14.14-.29.3-.13.59.17.29.74 1.22 1.59 1.97 1.09.97 2.01 1.27 2.3 1.41.29.14.45.12.62-.07.17-.19.72-.84.91-1.13.19-.29.38-.24.65-.14.26.1 1.68.79 1.97.94.29.14.48.22.55.34.07.12.07.7-.17 1.37z"/></svg>';
+const waLien=texte=>`https://wa.me/${WA_NUMERO}?text=${encodeURIComponent(texte)}`;
+const waOeuvre=o=>waLien(vendu(o)
+  ?`Bonjour, j'ai vu l'œuvre « ${o.t} » de Lima Bamba sur le site LIMART. Elle est vendue : je souhaite commander une œuvre sur mesure.`
+  :`Bonjour, je souhaite acquérir l'œuvre « ${o.t} » de Lima Bamba${o.mat?` (N° ${o.mat})`:''}${o.p?`, au prix de ${o.p}`:''}, vue sur le site LIMART.`);
+const waBouton=(o,classe='btn wa')=>`<a class="${classe}" href="${esc(waOeuvre(o))}" target="_blank" rel="noopener" data-wa="${esc(o.t)}" aria-label="Écrire sur WhatsApp au sujet de « ${esc(o.t)} »">${WA_ICONE}${classe.includes('btn')?'<span>WhatsApp</span>':''}</a>`;
 const matricule=o=>o.mat?`<p class="matricule-oeuvre">N° ${esc(o.mat)} · <a href="${STATIQUE?'verifier.html':'verifier.php'}?m=${encodeURIComponent(o.mat)}">Vérifier l'authenticité</a></p>`:'';
 function fiche(o,avecMatricule=true){
   return `<dl class="specs">
@@ -506,7 +530,7 @@ function afficher(liste){
   <h3>${esc(o.t)}</h3>
   <div class="work-info">${o.p?`<p class="price">${esc(o.p)}</p>`:''}${statut(o)}</div>
   ${matricule(o)}
-  ${vendu(o)?'<a class="btn" href="#contact" data-oeuvre="Commande">Commander une œuvre sur mesure</a>':`<a class="btn" href="#contact" data-oeuvre="${esc(o.t)}">Acquérir cette œuvre</a>`}
+  <div class="actions">${vendu(o)?'<a class="btn" href="#contact" data-oeuvre="Commande">Commander une œuvre sur mesure</a>':`<a class="btn" href="#contact" data-oeuvre="${esc(o.t)}">Acquérir cette œuvre</a>`}${waBouton(o)}</div>
   <div class="details">${o.x?`<p class="txt">${esc(o.x)}</p>`:''}${fiche(o,false)}</div>
 </article>`}).join('');
   const n=liste.length, N=mots[n]||String(n), pl=n>1?'s':'';
@@ -532,7 +556,7 @@ function carte(o){
   const choix=vendu(o)?'Commande':o.t, quoi=vendu(o)?'Commander une œuvre sur mesure':`Acquérir « ${o.t} »`;
   return `<div class="carte">
     <p class="carte-titre">${esc(o.t)}</p><p class="carte-prix">${esc(o.p||'Prix sur demande')}</p>
-    <div class="carte-pied">${statut(o)}<a class="plus" href="#contact" data-choix="${esc(choix)}" aria-label="${esc(quoi)}">+</a></div>
+    <div class="carte-pied">${statut(o)}<a class="plus" href="#contact" data-choix="${esc(choix)}" aria-label="${esc(quoi)}">+</a>${waBouton(o,'plus wa-rond')}</div>
     <a class="carte-lien" href="#${esc(o.id)}">Voir l'œuvre</a>
   </div>`;
 }
@@ -635,7 +659,7 @@ function remplir(i){
   const choix=vendu(o)?'Commande':o.t;
   $('lb-panneau').innerHTML=`<div class="num">${roman(i+1)}</div><h2>${esc(o.t)}</h2>${o.x?`<p class="txt">${esc(o.x)}</p>`:''}${fiche(o)}
     <div class="lb-prix">${o.p?`<span class="price">${esc(o.p)}</span>`:''}${statut(o)}</div>
-    <div><a class="btn plein" href="#contact" data-choix="${esc(choix)}">${vendu(o)?'Commander une œuvre sur mesure':'Acquérir cette œuvre'}</a></div>`;
+    <div class="actions"><a class="btn plein" href="#contact" data-choix="${esc(choix)}">${vendu(o)?'Commander une œuvre sur mesure':'Acquérir cette œuvre'}</a>${waBouton(o)}</div>`;
 }
 function openLb(src,t){
   lbi=LISTE.findIndex(o=>photo(o)===src);

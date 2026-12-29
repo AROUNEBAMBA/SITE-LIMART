@@ -265,6 +265,33 @@ test("« Acquérir cette œuvre » pré-remplit l'œuvre ; « Faire une demande 
   await page.close();
 });
 
+test("WhatsApp : un bouton par œuvre avec son nom, dans la visionneuse, sur l'accueil, et le rond vert toujours visible", async () => {
+  const page = await navigateur.newPage();
+  await page.goto(SITE);
+  await page.waitForSelector("article.work");
+  const texte = async (sel) => new URL(await page.getAttribute(sel, "href")).searchParams.get("text");
+  const cartes = await page.locator("#works .btn.wa").count();
+  assert.equal(cartes, await page.locator("#works article.work").count(), "un bouton WhatsApp par œuvre");
+  for (const a of await page.locator("#works .btn.wa").all()) {
+    const u = new URL(await a.getAttribute("href"));
+    assert.equal(u.origin + u.pathname, "https://wa.me/33617860212");
+    assert.equal(await a.getAttribute("target"), "_blank");
+  }
+  assert.match(await texte('#works .btn.wa[data-wa="Trône Kemro"]'), /acquérir l'œuvre « Trône Kemro » de Lima Bamba/);
+  assert.match(await texte('#works .btn.wa[data-wa="Souverain"]'), /« Souverain ».*vendue.*sur mesure/);
+  assert.match(await texte("#h-cartes .wa-rond"), /« Souverain »/, "accueil");
+  await page.locator('#works .zoom-btn[data-title="Libertas"]').click();
+  await page.waitForSelector("#lb[open]");
+  assert.match(await texte("#lb-panneau .btn.wa"), /« Libertas »/, "visionneuse");
+  await page.keyboard.press("Escape");
+  const rond = page.locator("#bouton-wa");
+  assert.equal(await rond.isVisible(), true);
+  assert.match(await texte("#bouton-wa"), /site LIMART/);
+  const [v, m] = await Promise.all([rond.boundingBox(), page.locator("#bouton-message").boundingBox()]);
+  assert.ok(v.y + v.height <= m.y, "le rond vert est au-dessus du bouton rouge");
+  await page.close();
+});
+
 test("le navigateur bloque un envoi sans nom ni e-mail", async () => {
   const page = await navigateur.newPage();
   await page.goto(SITE + "#contact");
