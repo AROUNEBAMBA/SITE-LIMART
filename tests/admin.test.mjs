@@ -434,6 +434,11 @@ async function pubDuSite() {
   await p.waitForSelector("article.work");
   await p.waitForTimeout(300);
   const box = p.locator("#pub");
+  // L'affiche est plus bas dans la page : ses petites photos se chargent quand on y arrive.
+  if (await box.isVisible()) {
+    await box.scrollIntoViewIfNeeded();
+    await p.waitForFunction(() => [...document.querySelectorAll("#pub img")].every((i) => i.complete), null, { timeout: 5000 }).catch(() => {});
+  }
   const r = {
     visible: await box.isVisible(),
     titre: (await box.locator("h2").count()) ? await box.locator("h2").textContent() : null,
@@ -532,8 +537,18 @@ test("publicité vidéo : la vidéo s'affiche et se lit sur le site ; l'ancienne
   assert.match(await flash(), /affichée sur le site/);
   const r = await pubDuSite();
   assert.match(r.video.src, /^img\/pub\/pub-[a-f0-9]{12}\.webm$/);
-  assert.equal(r.video.muted, true, "démarre sans le son");
-  assert.equal(r.video.controls, true, "le visiteur peut mettre le son");
+  assert.equal(r.video.muted, true, "la petite vidéo de l'affiche tourne sans le son");
+  // Un clic sur la petite vidéo l'agrandit, avec les commandes pour mettre le son.
+  {
+    const p = await ctx.newPage();
+    await p.goto(SITE);
+    await p.waitForSelector("#pub .vignette.video");
+    await p.click("#pub .vignette.video");
+    await p.waitForSelector("#media[open] video");
+    assert.equal(await p.getAttribute("#media video", "src"), r.video.src);
+    assert.equal(await p.locator("#media video").evaluate((v) => v.controls), true, "le visiteur peut mettre le son");
+    await p.close();
+  }
   assert.equal(r.video.lisible, true, "le navigateur lit la vidéo");
   assert.equal(r.titre, "Lima Bamba à l'atelier");
   assert.deepEqual(fichiersPub(), [r.video.src.split("/").pop()], "ancienne photo effacée");
@@ -550,6 +565,71 @@ test("refus : faux fichier vidéo (script caché) — la vidéo actuelle est gar
   assert.match(await page.textContent(".flash.err"), /Format non accepté/);
   assert.deepEqual(fichiersPub(), avant);
   assert.ok((await pubDuSite()).video, "la vidéo est toujours sur le site");
+});
+
+const fichiersAffiche = () => readdirSync(join(RACINE_SITE, "img", "pub")).filter((f) => f.startsWith("affiche-") && !pubDejaLa.has(f));
+
+test("affiche : plusieurs photos avec leur description, petites sur le site et agrandies au clic avec le texte", async () => {
+  await page.goto(ADMIN + "?page=publicite");
+  assert.match(await page.textContent("#photos-affiche"), /Photos de l'affiche/);
+  // Refus d'un faux fichier
+  const faux = join(tmp, "piege.jpg");
+  writeFileSync(faux, "<?php echo 'pirate'; ?>");
+  await page.setInputFiles("#affiche-fichier", faux);
+  await page.click("text=Ajouter la photo à l'affiche");
+  assert.ok(await page.locator(".flash.err").isVisible(), "faux fichier refusé");
+  assert.deepEqual(fichiersAffiche(), []);
+  // Deux photos, chacune avec son titre et sa description
+  for (const [titre, texte] of [["Vernissage", "Les nouvelles toiles présentées au public.\nEntrée libre."], ["À l'atelier", "Lima Bamba au travail."]]) {
+    await page.goto(ADMIN + "?page=publicite");
+    await page.setInputFiles("#affiche-fichier", PHOTO);
+    assert.ok(await page.isVisible("#affiche-apercu"), "aperçu avant envoi");
+    await page.fill("#affiche-titre", titre);
+    await page.fill("#affiche-description", texte);
+    await page.click("text=Ajouter la photo à l'affiche");
+    assert.match(await flash(), /ajoutée à l'affiche/);
+  }
+  assert.equal(fichiersAffiche().length, 2);
+  // Modifier le texte d'une photo, puis la faire monter en premier
+  const ligne2 = page.locator(".affiche-ligne").nth(1);
+  await ligne2.locator("textarea").fill("Lima Bamba au travail, à l'atelier.");
+  await ligne2.locator("button", { hasText: "Enregistrer le texte" }).click();
+  assert.match(await flash(), /texte de la photo est enregistré/);
+  await page.locator(".affiche-ligne").nth(1).locator("button[aria-label=Monter]").click();
+  assert.equal(await page.locator(".affiche-ligne").first().locator("input[name=titre]").inputValue(), "À l'atelier");
+
+  // Sur le site : petites photos sous l'affiche, dans le bon ordre ; un clic agrandit avec le texte
+  const json = await (await fetch(SITE + "publicite.php")).json();
+  assert.deepEqual(json.photos.map((m) => [m.titre, m.texte]), [["À l'atelier", "Lima Bamba au travail, à l'atelier."], ["Vernissage", "Les nouvelles toiles présentées au public.\nEntrée libre."]]);
+  const p = await ctx.newPage();
+  const erreurs = [];
+  p.on("pageerror", (e) => erreurs.push(e.message));
+  await p.goto(SITE);
+  await p.waitForSelector("#pub .vignette");
+  const v = p.locator("#pub .vignette img");
+  assert.ok((await v.count()) >= 2);
+  const taille = await v.last().boundingBox();
+  assert.ok(taille.width <= 120 && taille.height <= 150, "photo petite sur l'affiche");
+  // Les deux dernières vignettes sont les photos de l'affiche (la première est la publicité principale).
+  const n = await p.locator("#pub .vignette").count();
+  await p.locator("#pub .vignette").nth(n - 2).click();
+  await p.waitForSelector("#media[open]");
+  assert.equal(await p.textContent("#media-texte h3"), "À l'atelier");
+  assert.equal(await p.textContent("#media-texte p"), "Lima Bamba au travail, à l'atelier.");
+  const grand = await p.locator("#media-cadre img").boundingBox();
+  assert.ok(grand.height > 300, "agrandie au clic");
+  await p.click("#media-suiv");
+  await p.waitForFunction(() => document.querySelector("#media-texte h3")?.textContent === "Vernissage");
+  assert.equal(await p.textContent("#media-texte p"), "Les nouvelles toiles présentées au public.\nEntrée libre.");
+  assert.deepEqual(erreurs, []);
+  await p.close();
+
+  // Supprimer les deux photos efface les fichiers
+  for (let i = 0; i < 2; i++) {
+    await page.locator(".affiche-ligne").first().locator("button", { hasText: "Supprimer" }).click();
+    assert.match(await flash(), /retirée de l'affiche/);
+  }
+  assert.deepEqual(fichiersAffiche(), []);
 });
 
 test("masquer la publicité la retire du site, puis supprimer efface aussi la vidéo", async () => {

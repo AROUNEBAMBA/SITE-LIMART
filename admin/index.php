@@ -291,6 +291,55 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         aller('./?page=publicite', 'La publicité a été supprimée du site.');
     }
 
+    // Photos de l'affiche (publicité) : petites sur le site, agrandies au clic avec leur description.
+    if ($action === 'affiche_ajouter') {
+        $titre = champ('titre', 120);
+        $description = str_replace("\r\n", "\n", champ('description', 2000));
+        try {
+            if ((int)$db->query('SELECT COUNT(*) FROM publicite_photos')->fetchColumn() >= AFFICHE_MAX) throw new RuntimeException('Vous avez atteint ' . AFFICHE_MAX . ' photos sur l\'affiche : supprimez-en une avant d\'en ajouter.');
+            $f = $_FILES['fichier'] ?? [];
+            if (($f['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) throw new RuntimeException('Choisissez une photo.');
+            [$fichier, $l, $h] = enregistrer_photo($f, 'affiche', DOSSIER_PUB);
+            $ordre = (int)$db->query('SELECT COALESCE(MAX(ordre), 0) + 10 FROM publicite_photos')->fetchColumn();
+            $db->prepare('INSERT INTO publicite_photos (fichier, titre, description, largeur, hauteur, ordre, cree_le) VALUES (?, ?, ?, ?, ?, ?, NOW())')
+               ->execute([$fichier, $titre, $description, $l, $h, $ordre]);
+            journal_admin('Affiche : photo ajoutée', $titre !== '' ? '« ' . mb_substr($titre, 0, 60) . ' »' : '');
+            aller('./?page=publicite#photos-affiche', 'La photo est ajoutée à l\'affiche du site. Un clic dessus l\'agrandit avec sa description.');
+        } catch (RuntimeException $e) {
+            aller('./?page=publicite#photos-affiche', $e->getMessage(), true);
+        }
+    }
+
+    if ($action === 'affiche_modifier' && $id) {
+        $db->prepare('UPDATE publicite_photos SET titre = ?, description = ? WHERE id = ?')
+           ->execute([champ('titre', 120), str_replace("\r\n", "\n", champ('description', 2000)), $id]);
+        journal_admin('Affiche : description modifiée', '#' . $id);
+        aller('./?page=publicite#affiche-' . $id, 'Le texte de la photo est enregistré.');
+    }
+
+    if ($action === 'affiche_supprimer' && $id) {
+        $q = $db->prepare('SELECT fichier FROM publicite_photos WHERE id = ?');
+        $q->execute([$id]);
+        if ($m = $q->fetch()) {
+            $db->prepare('DELETE FROM publicite_photos WHERE id = ?')->execute([$id]);
+            supprimer_photo($m['fichier']);
+            journal_admin('Affiche : photo supprimée', '#' . $id);
+        }
+        aller('./?page=publicite#photos-affiche', 'La photo a été retirée de l\'affiche et effacée.');
+    }
+
+    if (($action === 'affiche_monter' || $action === 'affiche_descendre') && $id) {
+        $ids = $db->query('SELECT id FROM publicite_photos ORDER BY ordre, id')->fetchAll(PDO::FETCH_COLUMN);
+        $i = array_search($id, array_map('intval', $ids), true);
+        $k2 = $action === 'affiche_monter' ? $i - 1 : $i + 1;
+        if ($i !== false && isset($ids[$k2])) {
+            [$ids[$i], $ids[$k2]] = [$ids[$k2], $ids[$i]];
+            $u = $db->prepare('UPDATE publicite_photos SET ordre = ? WHERE id = ?');
+            foreach ($ids as $k => $v) $u->execute([($k + 1) * 10, $v]);
+        }
+        aller('./?page=publicite#affiche-' . $id);
+    }
+
     // L'univers de l'artiste : photos et vidéos en miniature sur l'accueil.
     if ($action === 'univers_ajouter') {
         $titre = champ('titre', 120);
@@ -495,7 +544,8 @@ if ($adminActif && connecte()) {
                 ? ['type' => $pub['type'], 'titre' => $pub['titre'], 'texte' => $pub['texte'], 'actif' => (int)$pub['actif'], 'fichier' => $pub['fichier'], 'type_enregistre' => $pub['type']]
                 : ['type' => 'texte', 'titre' => '', 'texte' => '', 'actif' => 1, 'fichier' => '', 'type_enregistre' => ''];
         }
-        if ($page === 'univers') {
+        if ($page === 'publicite') $photosAffiche = $db->query('SELECT * FROM publicite_photos ORDER BY ordre, id')->fetchAll();
+    if ($page === 'univers') {
             $univers = $db->query('SELECT * FROM univers ORDER BY ordre, id')->fetchAll();
         }
         if ($page === 'messages') {
@@ -548,6 +598,12 @@ main{padding:36px 0 80px}
 .ligne{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:18px;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line)}
 .ligne:last-child{border-bottom:0}
 .ligne img,.ligne video{width:72px;height:90px;object-fit:cover;background:#eee;display:block}
+.affiche-texte{display:grid;gap:8px}
+.affiche-texte input,.affiche-texte textarea{width:100%}
+.affiche-texte textarea{min-height:80px}
+.affiche-texte .btn{justify-self:start}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.ligne.affiche-ligne{align-items:start}
 .univers-apercu{display:block;max-width:100%;max-height:240px;margin-top:10px;border:1px solid var(--line);background:#fff}
 .ligne h2{font-size:24px;line-height:1.1}
 .ligne .meta{color:var(--soft);font-size:13px}
@@ -771,6 +827,60 @@ header nav a[aria-current=page]{color:var(--ink);font-weight:500;text-decoration
     <button class="btn petit danger" name="action" value="pub_supprimer">Supprimer la publicité</button>
   </form>
   <?php endif; ?>
+
+  <div class="tete" id="photos-affiche" style="margin-top:40px">
+    <div><h2>Photos de l'affiche</h2>
+    <p>Plusieurs photos, chacune avec son texte. Sur le site, elles sont petites sous l'affiche ; un clic sur une photo l'agrandit avec sa description.</p></div>
+    <span class="badge"><?= count($photosAffiche) ?> / <?= AFFICHE_MAX ?></span>
+  </div>
+  <form class="carte" method="post" enctype="multipart/form-data" id="form-affiche">
+    <input type="hidden" name="jeton" value="<?= $j ?>">
+    <input type="hidden" name="action" value="affiche_ajouter">
+    <div class="champ"><label for="affiche-fichier">Photo</label>
+      <input type="file" id="affiche-fichier" name="fichier" accept="image/jpeg,image/png,image/webp" required>
+      <div class="aide">JPEG, PNG ou WebP, 20 Mo au maximum.</div>
+      <img id="affiche-apercu" class="univers-apercu" alt="" hidden></div>
+    <div class="champ"><label for="affiche-titre">Titre <span class="aide">(facultatif)</span></label>
+      <input type="text" id="affiche-titre" name="titre" maxlength="120" placeholder="ex. Vernissage à Paris"></div>
+    <div class="champ"><label for="affiche-description">Description <span class="aide">(affichée quand la photo est agrandie)</span></label>
+      <textarea id="affiche-description" name="description" maxlength="2000" placeholder="ex. Les nouvelles toiles présentées au public le 10 janvier. Entrée libre."></textarea></div>
+    <div class="boutons"><button class="btn noir" type="submit"<?= count($photosAffiche) >= AFFICHE_MAX ? ' disabled' : '' ?>>Ajouter la photo à l'affiche</button><a class="btn" href="../#pub" target="_blank" rel="noopener">Voir sur le site ↗</a></div>
+  </form>
+  <div class="liste affiche-liste" style="margin-top:24px">
+    <?php if (!$photosAffiche): ?><p class="vide">Aucune photo sur l'affiche pour l'instant.</p><?php endif; ?>
+    <?php foreach ($photosAffiche as $k => $m): $mid = (int)$m['id']; ?>
+      <div class="ligne affiche-ligne" id="affiche-<?= $mid ?>">
+        <img src="../<?= h($m['fichier']) ?>" alt="">
+        <form method="post" class="affiche-texte">
+          <input type="hidden" name="jeton" value="<?= $j ?>"><input type="hidden" name="id" value="<?= $mid ?>">
+          <label class="sr" for="affiche-titre-<?= $mid ?>">Titre</label>
+          <input type="text" id="affiche-titre-<?= $mid ?>" name="titre" maxlength="120" value="<?= h($m['titre']) ?>" placeholder="Titre (facultatif)">
+          <label class="sr" for="affiche-description-<?= $mid ?>">Description</label>
+          <textarea id="affiche-description-<?= $mid ?>" name="description" maxlength="2000" rows="3" placeholder="Description"><?= h($m['description']) ?></textarea>
+          <button class="btn petit" name="action" value="affiche_modifier">Enregistrer le texte</button>
+        </form>
+        <div class="actions">
+          <form method="post"><input type="hidden" name="jeton" value="<?= $j ?>"><input type="hidden" name="id" value="<?= $mid ?>"><button class="btn petit" name="action" value="affiche_monter" aria-label="Monter" <?= $k === 0 ? 'disabled' : '' ?>>↑</button></form>
+          <form method="post"><input type="hidden" name="jeton" value="<?= $j ?>"><input type="hidden" name="id" value="<?= $mid ?>"><button class="btn petit" name="action" value="affiche_descendre" aria-label="Descendre" <?= $k === count($photosAffiche) - 1 ? 'disabled' : '' ?>>↓</button></form>
+          <form method="post" onsubmit="return confirm('Retirer cette photo de l\'affiche ? Elle sera effacée.')"><input type="hidden" name="jeton" value="<?= $j ?>"><input type="hidden" name="id" value="<?= $mid ?>"><button class="btn petit danger" name="action" value="affiche_supprimer">Supprimer</button></form>
+        </div>
+      </div>
+    <?php endforeach; ?>
+  </div>
+  <script>
+  (() => {
+    const f = document.getElementById('affiche-fichier'), ap = document.getElementById('affiche-apercu');
+    let url = null;
+    f.addEventListener('change', () => {
+      ap.hidden = true;
+      const x = f.files[0]; if (!x) return;
+      if (x.size > 20 * 1024 * 1024) { alert('Cette photo dépasse 20 Mo.'); f.value = ''; return; }
+      if (url) URL.revokeObjectURL(url);
+      url = URL.createObjectURL(x); ap.src = url; ap.hidden = false;
+    });
+    document.getElementById('form-affiche').addEventListener('submit', e => { const b = e.target.querySelector('button[type=submit]'); b.disabled = true; b.textContent = 'Envoi de la photo…'; });
+  })();
+  </script>
   <script>
   (() => {
     const f = document.getElementById('form-pub'), fichier = document.getElementById('fichier'), zone = document.getElementById('zone-fichier');

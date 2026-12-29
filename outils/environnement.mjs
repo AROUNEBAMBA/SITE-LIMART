@@ -72,7 +72,7 @@ export async function demarrer({ config = "config.local.php" } = {}) {
 export function reinitialiserCollection() {
   // Seuls les fichiers enregistrés dans la base des tests sont effacés (jamais ceux de « npm run local »).
   let fichiers = [];
-  for (const q of ["SELECT image FROM oeuvres", "SELECT fichier FROM publicite", "SELECT photo FROM registre_oeuvres", "SELECT signature FROM registre_oeuvres",
+  for (const q of ["SELECT image FROM oeuvres", "SELECT fichier FROM publicite", "SELECT fichier FROM publicite_photos", "SELECT photo FROM registre_oeuvres", "SELECT signature FROM registre_oeuvres",
     "SELECT fichier FROM registre_medias", "SELECT fichier FROM certificats", "SELECT valeur FROM registre_reglages WHERE cle = 'signature'"]) {
     try { fichiers.push(...sql(q).split(/\r?\n/)); } catch { /* table pas encore créée */ }
   }
@@ -80,7 +80,7 @@ export function reinitialiserCollection() {
     const chemin = join(RACINE, f.trim());
     if (existsSync(chemin)) unlinkSync(chemin);
   }
-  sql("DROP TABLE IF EXISTS oeuvres, connexions_admin, publicite, securite_admin, registre_oeuvres, registre_compteurs, registre_medias, certificats, registre_provenance, registre_historique, registre_chaine, registre_reglages, verifications_publiques;");
+  sql("DROP TABLE IF EXISTS oeuvres, connexions_admin, publicite, publicite_photos, securite_admin, registre_oeuvres, registre_compteurs, registre_medias, certificats, registre_provenance, registre_historique, registre_chaine, registre_reglages, verifications_publiques;");
 }
 
 export const RACINE_SITE = RACINE;

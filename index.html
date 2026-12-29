@@ -3,14 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LIMART — Œuvres de Lima Bamba</title>
-<meta name="description" content="LIMART : galerie d'art présentant les peintures originales et pièces uniques de Lima Bamba. Acquisitions sur demande privée et commandes.">
-<meta property="og:title" content="LIMART — Œuvres de Lima Bamba">
+<title>Lima Bamba, artiste peintre · LIMART, galerie d'art en ligne · Peintures originales</title>
+<meta name="description" content="LIMART, galerie d'art en ligne de l'artiste peintre Lima Bamba : peintures originales, tableaux abstraits et peinture contemporaine sur toile. Pièces uniques avec certificat d'authenticité. Acheter un tableau ou commander une œuvre sur mesure.">
+<meta name="keywords" content="Lima Bamba, artiste peintre, peinture en ligne, galerie d'art en ligne, galerie d'art, galerie LIMART, LIMART, acheter un tableau, achat tableau en ligne, tableau original, peinture originale, peinture contemporaine, art contemporain, peinture abstraite, tableau abstrait, art brut, abstraction expressive, peinture sur toile, œuvre d'art unique, pièce unique, commande de tableau, œuvre sur mesure, certificat d'authenticité, artiste femme peintre">
+<meta name="author" content="Lima Bamba">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta property="og:title" content="Lima Bamba, artiste peintre · LIMART Galerie">
+<meta property="og:site_name" content="LIMART Galerie">
+<meta property="og:locale" content="fr_FR">
 <meta property="og:description" content="Peintures originales et pièces uniques de Lima Bamba. Chaque toile est une métamorphose.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://limabamba-limart.com/img/dame-soul.jpg">
 <meta property="og:url" content="https://limabamba-limart.com/">
 <link rel="canonical" href="https://limabamba-limart.com/">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"ArtGallery","@id":"https://limabamba-limart.com/#galerie","name":"LIMART Galerie","url":"https://limabamba-limart.com/","logo":"https://limabamba-limart.com/img/logo-sceau.png","image":"https://limabamba-limart.com/img/dame-soul.jpg","description":"LIMART, galerie d'art en ligne de l'artiste peintre Lima Bamba : peintures originales, tableaux abstraits et peinture contemporaine sur toile. Pièces uniques avec certificat d'authenticité. Acheter un tableau ou commander une œuvre sur mesure.","telephone":"+33617860212","email":"contactlimart@gmail.com","founder":{"@id":"https://limabamba-limart.com/#lima-bamba"},"knowsAbout":["peinture","art contemporain","peinture abstraite","art brut","abstraction expressive","tableaux originaux"]},{"@type":"Person","@id":"https://limabamba-limart.com/#lima-bamba","name":"Lima Bamba","jobTitle":"Artiste peintre","image":"https://limabamba-limart.com/img/artiste.jpg","url":"https://limabamba-limart.com/#artiste","worksFor":{"@id":"https://limabamba-limart.com/#galerie"}},{"@type":"WebSite","@id":"https://limabamba-limart.com/#site","url":"https://limabamba-limart.com/","name":"LIMART Galerie","inLanguage":"fr-FR","publisher":{"@id":"https://limabamba-limart.com/#galerie"}}]}</script>
 <link rel="icon" type="image/png" href="img/logo-icone.png">
 <link rel="apple-touch-icon" href="img/logo-icone.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -84,13 +90,13 @@ nav a:hover::after,nav a:focus-visible::after,.haut-acquerir:hover::after,.haut-
 }
 
 /* ============ Accueil : la scène ============ */
-#accueil{padding:6px 0 96px}
-.scene{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.9fr) minmax(0,1fr);grid-template-areas:"g i d";height:clamp(540px,calc(100svh - 72px),880px);background:var(--carte)}
+#accueil{padding:0 0 88px}
+.scene{position:relative;display:grid;grid-template-columns:minmax(250px,.9fr) minmax(0,3fr) minmax(250px,.9fr);grid-template-areas:"g i d";height:clamp(560px,calc(100svh - 64px),980px);background:var(--carte)}
 .scene-gauche,.scene-droite{display:flex;flex-direction:column;justify-content:space-between;padding:40px 34px 34px;position:relative;z-index:2}
 .scene-gauche{grid-area:g}
 .scene-droite{grid-area:d;align-items:flex-end;text-align:right}
 /* Univers de l'artiste : miniatures photo et vidéo */
-.univers-titre{font:400 10.5px/1.4 var(--sans);letter-spacing:.22em;text-transform:uppercase;color:var(--soft);margin:0 0 12px}
+.univers-titre{white-space:nowrap;font:400 10.5px/1.4 var(--sans);letter-spacing:.22em;text-transform:uppercase;color:var(--soft);margin:0 0 12px}
 .miniatures{display:flex;flex-wrap:wrap;gap:8px}
 .mini{position:relative;width:60px;height:60px;padding:0;border:0;background:#eceae4;cursor:zoom-in;overflow:hidden}
 .mini img,.mini video{width:100%;height:100%;object-fit:cover;object-position:50% 20%;transition:transform .9s var(--glisse)}
@@ -111,17 +117,20 @@ nav a:hover::after,nav a:focus-visible::after,.haut-acquerir:hover::after,.haut-
 .points button{position:relative;width:16px;height:24px;padding:0;border:0;background:none;cursor:pointer;transition:width .5s var(--glisse)}
 .points button::before,.points button::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:#d6d2c8}
 .points button[aria-current="true"]{width:40px}
-.points button[aria-current="true"]::after{background:var(--ink);transform-origin:left;animation:progres 7s linear forwards}
+.points button[aria-current="true"]::after{background:var(--ink);transform-origin:left;animation:progres 5.5s linear forwards}
 .scene.en-pause .points button::after{animation-play-state:paused}
 @keyframes progres{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 .fleche{display:grid;place-items:center;width:40px;height:40px;border:1px solid var(--line);border-radius:50%;background:transparent;cursor:pointer;transition:background .4s var(--doux),border-color .4s,color .4s}
 .fleche:hover,.fleche:focus-visible{background:var(--ink);border-color:var(--ink);color:#fff}
 .fleche svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 /* Le tableau, au centre et en grand ; deux couches pour un fondu enchaîné */
-.scene-image{grid-area:i;position:relative;padding:40px 8px}
+.scene-image{grid-area:i;position:relative;padding:22px 0;overflow:hidden}
 .scene-tableau{position:relative;display:block;width:100%;height:100%;padding:0;border:0;background:none;cursor:zoom-in}
-.couche{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transform:scale(1);transition:opacity 1.3s var(--doux),transform 8s linear}
-.couche.active{opacity:1;transform:scale(1.02)}
+.couche{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transform:translateX(0);transition:opacity 1.1s var(--doux),transform 1.5s var(--glisse);will-change:transform,opacity}
+.couche.active{opacity:1;transform:none}
+/* Les tableaux circulent vers la gauche : le nouveau entre par la droite pendant que l'ancien sort à gauche. */
+.couche.vient{transition:none;opacity:0;transform:translateX(calc(var(--sens,1) * 34%))}
+.couche.part{opacity:0;transform:translateX(calc(var(--sens,1) * -34%))}
 /* Carte de l'œuvre et œuvre suivante, discrètes à droite */
 .carte{width:100%;max-width:220px;text-align:left;border-top:1px solid var(--ink);padding-top:16px}
 .carte-titre{margin:0 0 2px;font:500 19px/1.25 var(--serif)}
@@ -148,7 +157,7 @@ nav a:hover::after,nav a:focus-visible::after,.haut-acquerir:hover::after,.haut-
 @media(max-width:1199.98px){.scene-gauche,.scene-droite{padding:34px 24px 28px}.mini{width:52px;height:52px}}
 @media(max-width:991.98px){
   .scene{height:auto;grid-template-columns:minmax(0,1fr);grid-template-areas:"i" "g" "d"}
-  .scene-image{height:clamp(320px,58svh,640px);padding:28px 24px 0}
+  .scene-image{height:clamp(360px,70svh,760px);padding:20px 12px 0}
   .scene-gauche,.scene-droite{align-items:center;text-align:center;padding:30px 28px 0}
   .scene-gauche{flex-direction:column-reverse;gap:30px}
   .bas-gauche{align-items:center}
@@ -160,7 +169,7 @@ nav a:hover::after,nav a:focus-visible::after,.haut-acquerir:hover::after,.haut-
 @media(max-width:575.98px){
   #accueil{padding:0 0 72px}
   .wrap.scene-cadre{padding:0}
-  .scene-image{height:clamp(300px,62svh,560px);padding:18px 10px 0}
+  .scene-image{height:clamp(340px,72svh,640px);padding:12px 0 0}
   .scene-gauche,.scene-droite{padding:26px 18px 0}
   .geant{font-size:clamp(30px,8.6vw,40px)}
   .marque-nom{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
@@ -170,32 +179,55 @@ nav a:hover::after,nav a:focus-visible::after,.haut-acquerir:hover::after,.haut-
   .points{width:100%;justify-content:center;margin:0 0 6px}
 }
 
-/* ============ À l'affiche (publicité) ============ */
-.affiche{max-width:860px;margin:0 auto 96px;background:var(--carte);padding:40px 36px 36px;text-align:center}
-.affiche::before{content:"À l'affiche";display:block;margin:0 0 20px;font:400 10.5px/1.4 var(--sans);letter-spacing:.24em;text-transform:uppercase;color:var(--soft)}
-.affiche .pub-media{display:block;width:100%;height:auto;max-height:min(62vh,600px);object-fit:contain;margin:0 auto;background:#000}
-.affiche img.pub-media{background:none}
-.affiche h2{font-size:clamp(28px,3.4vw,42px)}
-.affiche .pub-media + h2,.affiche .pub-media + p{margin-top:22px}
-.affiche p{max-width:none;margin:12px 0 0;font-size:16px;white-space:pre-line}
-@media(max-width:767.98px){.affiche{padding:26px 18px;margin-bottom:64px}}
+/* ============ À l'affiche (publicité) : petites photos, agrandies au clic avec leur texte ============ */
+.affiche{display:flex;align-items:center;justify-content:center;gap:28px 44px;flex-wrap:wrap;max-width:1040px;margin:0 auto;background:var(--carte);padding:30px 34px;text-align:left}
+.affiche-texte{flex:1 1 280px;max-width:460px}
+.affiche-texte::before{content:"À l'affiche";display:block;margin:0 0 10px;font:400 10.5px/1.4 var(--sans);letter-spacing:.24em;text-transform:uppercase;color:var(--rouge)}
+.affiche h2{font:500 clamp(24px,2.4vw,32px)/1.15 var(--serif)}
+.affiche p{margin:8px 0 0;font-size:14.5px;color:#3a3935;white-space:pre-line}
+.affiche-vignettes{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.vignette{position:relative;width:96px;height:120px;padding:0;border:0;background:#eceae4;cursor:zoom-in;overflow:hidden;flex:none}
+.vignette img,.vignette video{width:100%;height:100%;object-fit:cover;transition:transform .9s var(--glisse)}
+.vignette:hover img,.vignette:hover video,.vignette:focus-visible img,.vignette:focus-visible video{transform:scale(1.07)}
+.vignette::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06);pointer-events:none}
+.vignette.video::before{content:"";position:absolute;z-index:2;left:50%;top:50%;width:0;height:0;margin:-8px 0 0 -5px;border-style:solid;border-width:8px 0 8px 13px;border-color:transparent transparent transparent #fff;filter:drop-shadow(0 1px 3px rgba(0,0,0,.6))}
+.affiche:not(:has(.affiche-texte)){justify-content:center}
+@media(max-width:767.98px){.affiche{padding:24px 18px;text-align:center;flex-direction:column}.affiche-texte{flex:none}.vignette{width:84px;height:105px}}
 
-/* ============ L'artiste (centré) ============ */
-#artiste{padding:120px 0 140px;background:var(--carte)}
-.art{max-width:760px;margin:0 auto;text-align:center}
-.art .portrait{margin:0 auto 56px;max-width:420px}
-.art .portrait img{width:100%}
-.art .portrait figcaption{margin-top:14px;font:400 10.5px/1.4 var(--sans);letter-spacing:.22em;text-transform:uppercase;color:var(--soft)}
-.art h2{font-size:clamp(40px,5vw,68px)}
-.lead{font:400 clamp(21px,2.2vw,27px)/1.5 var(--serif);margin:34px auto 64px;max-width:700px}
-.art h3{font:500 26px/1.2 var(--serif);margin:56px 0 18px}
-.art h3::before{content:"";display:block;width:28px;height:1px;background:var(--rouge);margin:0 auto 18px}
-.art .texte p{max-width:640px;margin:0 auto 16px;text-align:left}
-@media(max-width:991.98px){#artiste{padding:88px 0 104px}}
+/* ============ L'artiste : première page, façon magazine (portrait à gauche, texte à côté) ============ */
+#artiste{padding:48px 0 112px;background:var(--carte)}
+.art{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:clamp(40px,5vw,88px);align-items:start}
+.portrait{position:sticky;top:88px;margin:0;max-width:360px;width:100%;justify-self:end}
+.portrait img{width:100%;aspect-ratio:832/1015;object-fit:cover;animation:entree 1.4s var(--glisse) both}
+.portrait figcaption{display:flex;justify-content:space-between;gap:12px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line);font:400 10px/1.4 var(--sans);letter-spacing:.22em;text-transform:uppercase;color:var(--soft)}
+@keyframes entree{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.art-texte .etiquette{margin:6px 0 18px}
+.art-texte h1{font:500 clamp(48px,6vw,92px)/.95 var(--serif);letter-spacing:-.02em;margin:0}
+.art-texte .h1-sous{display:block;margin-top:16px;font:400 11px/1.5 var(--sans);letter-spacing:.26em;text-transform:uppercase;color:var(--soft)}
+.art .lead{font:400 clamp(20px,1.9vw,25px)/1.55 var(--serif);margin:34px 0 40px;padding-top:30px;border-top:1px solid var(--ink)}
+.art .lead::first-letter{float:left;font:500 4.1em/.8 var(--serif);margin:.06em .1em 0 0;color:var(--rouge)}
+.colonnes{column-count:2;column-gap:44px;column-rule:1px solid var(--line);font-size:14.5px;line-height:1.8;color:#2a2926}
+.colonnes h3{font:500 21px/1.2 var(--serif);margin:0 0 10px;break-after:avoid;color:var(--ink)}
+.colonnes h3::before{content:"";display:block;width:22px;height:1px;background:var(--rouge);margin:0 0 12px}
+.colonnes p{margin:0 0 14px;text-align:justify;hyphens:auto;-webkit-hyphens:auto}
+.colonnes p + h3{margin-top:26px}
+.colonnes .mots{font-size:13px;color:var(--soft)}
+.art-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:38px}
+@media(max-width:1199.98px){.colonnes{column-gap:34px}}
+@media(max-width:991.98px){
+  #artiste{padding:36px 0 88px}
+  .art{grid-template-columns:minmax(0,1fr);gap:40px}
+  .portrait{position:static;justify-self:center;max-width:300px}
+  .art-texte{text-align:center}
+  .art .lead{text-align:left}
+  .colonnes{text-align:left}
+  .art-actions{justify-content:center}
+}
+@media(max-width:767.98px){.colonnes{column-count:1}.portrait{max-width:250px}}
 
 /* ============ La collection (centrée, chaque tableau s'agrandit au clic) ============ */
-#collection{padding:120px 0 130px}
-#works{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:88px 44px}
+#collection{padding:104px 0 120px}
+#works{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:104px 64px}
 .work{text-align:center;display:flex;flex-direction:column;align-items:center}
 .cadre{display:block;width:100%;aspect-ratio:4/5;padding:9%;border:0;background:var(--carte);cursor:zoom-in;overflow:hidden;margin-bottom:26px}
 .cadre img{width:100%;height:100%;object-fit:contain;transition:transform 1.4s var(--glisse)}
@@ -208,26 +240,21 @@ nav a:hover::after,nav a:focus-visible::after,.haut-acquerir:hover::after,.haut-
 .work .btn{padding:12px 22px;font-size:10.5px}
 .details{display:none}
 .zoom-btn{display:block;padding:0;border:0;background:none;cursor:zoom-in}
-@media(max-width:1199.98px){#works{grid-template-columns:repeat(2,minmax(0,1fr));gap:80px 40px}}
+@media(max-width:991.98px){#works{gap:80px 32px}}
 @media(max-width:575.98px){#collection{padding:88px 0 96px}#works{grid-template-columns:minmax(0,1fr);gap:72px}.cadre{padding:7%}}
 
-/* ============ Sur commande (centré) ============ */
-#commandes{padding:0 0 130px}
-.cmd{background:var(--ink);color:#fff;padding:110px 40px;text-align:center}
-.cmd .etiquette{color:#9c988f}
-.cmd h2{font-size:clamp(40px,5vw,68px)}
-.cmd p:not(.etiquette){font:400 clamp(20px,2vw,24px)/1.55 var(--serif);max-width:640px;margin:22px auto 0}
-.cmd ul{list-style:none;padding:0;margin:40px 0;display:flex;justify-content:center;gap:10px 34px;flex-wrap:wrap;font:400 10.5px/1.4 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:#bdb9b0}
-.cmd .btn{border-color:#fff;color:#fff}
-.cmd .btn:hover,.cmd .btn:focus-visible{background:#fff;color:var(--ink)}
-@media(max-width:767.98px){.cmd{padding:80px 22px}}
-
-/* ============ Contact (centré) ============ */
-#contact{padding:0 0 130px}
-.ct{background:var(--carte);padding:96px 40px;text-align:center}
-.ct h2{font-size:clamp(40px,5vw,68px)}
-.ct .intro{max-width:560px;margin:0 auto 52px}
+/* ============ Contact et œuvres sur commande (réunis sur une seule page) ============ */
+#contact{padding:0 0 120px}
+.ct{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:56px 64px;background:var(--carte);padding:80px clamp(24px,5vw,72px);text-align:left;align-items:start}
+.ct h2{font-size:clamp(40px,4.4vw,62px)}
 .ct .intro p:not(.etiquette){margin:14px 0 0}
+.cmd{margin-top:36px;background:var(--ink);color:#fff;padding:28px 28px 30px}
+.cmd .etiquette{color:#9c988f;margin:0 0 8px}
+.cmd h3{font:500 26px/1.15 var(--serif);margin:0 0 10px}
+.cmd p:not(.etiquette){font:400 17px/1.55 var(--serif);margin:0;color:#e9e6df}
+.cmd ul{list-style:none;padding:0;margin:16px 0 20px;display:flex;flex-wrap:wrap;gap:6px 18px;font:400 10px/1.4 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:#bdb9b0}
+.cmd .btn{border-color:#fff;color:#fff;padding:11px 20px;font-size:10.5px}
+.cmd .btn:hover,.cmd .btn:focus-visible{background:#fff;color:var(--ink)}
 form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px 26px;max-width:720px;margin:0 auto;text-align:left}
 label{display:block;font:400 10.5px/1.4 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--soft);margin-bottom:6px}
 input,select,textarea{width:100%;font:300 16px var(--sans);color:var(--ink);background:transparent;border:0;border-bottom:1px solid #cfcbc2;padding:10px 0;border-radius:0;min-height:44px;transition:border-color .3s}
@@ -236,7 +263,8 @@ textarea{min-height:130px;resize:vertical}
 .full{grid-column:1/-1}
 form .full:has(button){text-align:center}
 #note{font-size:14px;margin:0;text-align:center}
-@media(max-width:767.98px){.ct{padding:72px 20px}form{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:991.98px){.ct{grid-template-columns:minmax(0,1fr);text-align:center}.cmd{text-align:center}.cmd ul{justify-content:center}}
+@media(max-width:767.98px){.ct{padding:60px 20px}form{grid-template-columns:minmax(0,1fr)}}
 
 /* ============ Pied de page (centré) ============ */
 footer{padding:20px 0 64px;text-align:center;font-size:12.5px;color:var(--soft)}
@@ -323,6 +351,9 @@ dialog.visionneuse[open]{animation:ouvre .6s var(--doux)}
 #media[open]{display:flex;flex-direction:column;align-items:center;justify-content:center}
 .media-cadre{width:100%;flex:1;display:flex;align-items:center;justify-content:center;padding:64px 20px 12px;min-height:0}
 .media-cadre img,.media-cadre video{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;transition:opacity .4s var(--doux)}
+.media-texte{width:100%;max-width:680px;padding:4px 24px 0;text-align:center;max-height:28vh;overflow:auto}
+.media-texte h3{font:500 clamp(22px,2.4vw,30px)/1.2 var(--serif);color:#fff;margin:0 0 6px}
+.media-texte p{margin:0;font-size:14.5px;line-height:1.7;color:#d9d5cc;white-space:pre-line}
 .media-pied{display:flex;align-items:center;gap:18px;padding:12px 20px 26px;font-size:13px;color:#cfcbc2}
 #media .lb-fermer{color:#fff}
 #media .fleche{border-color:#3a3936;color:#fff}
@@ -335,17 +366,55 @@ dialog.visionneuse[open]{animation:ouvre .6s var(--doux)}
   <div class="wrap">
     <nav id="menu" aria-label="Menu principal">
       <a href="#artiste">L'artiste</a>
+      <a href="#accueil">Les œuvres</a>
       <a href="#collection">Collection</a>
-      <a href="#commandes">Commandes</a>
       <a href="#contact">Contact</a>
     </nav>
-    <a class="logo" href="#accueil" aria-label="LIMART Galerie, accueil"><img class="logo-sceau" src="img/logo-sceau.png" width="320" height="320" alt=""><img class="logo-ecriture" src="img/logo-ecriture.png" width="900" height="210" alt="LIMART Galerie"></a>
+    <a class="logo" href="#artiste" aria-label="LIMART Galerie, accueil"><img class="logo-sceau" src="img/logo-sceau.png" width="320" height="320" alt=""><img class="logo-ecriture" src="img/logo-ecriture.png" width="900" height="210" alt="LIMART Galerie"></a>
     <button type="button" class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="menu"><i aria-hidden="true"></i>Menu</button>
     <a class="haut-acquerir" href="#contact">Acquérir une œuvre</a>
   </div>
 </header>
 
-<section id="accueil" aria-label="Œuvres à la une">
+<section id="artiste" aria-labelledby="artiste-titre">
+  <div class="wrap">
+    <div class="art">
+      <figure class="portrait">
+        <img src="img/artiste.jpg" alt="Portrait de Lima Bamba, artiste peintre" width="832" height="1015" fetchpriority="high">
+        <figcaption><span>Lima Bamba</span><span>Artiste peintre</span></figcaption>
+      </figure>
+      <div class="art-texte">
+        <p class="etiquette">LIMART Galerie · Galerie d'art en ligne</p>
+        <h1 id="artiste-titre">Lima Bamba<span class="h1-sous">Artiste peintre · Peintures originales</span></h1>
+        <p class="lead">Lima Bamba est une artiste peintre dont l'œuvre est née d'une nécessité intérieure. Hors de toute école et de toute tendance, elle construit une peinture d'abstraction expressive et spirituelle, où chaque toile est le témoin d'un passage : de l'absence à la présence, du vide à la renaissance.</p>
+        <div class="texte colonnes">
+        <h3>Démarche</h3>
+        <p>Je peins pour traduire une transformation intérieure. Mes tableaux naissent d'une longue période de désert : désert affectif, psychologique, social, émotionnel, artistique. Une absence de liens, de regards, de langage, une présence dans le néant, aux frontières de l'inexistence. De ce vide est sortie une individuation : le passage lent et irréversible vers ce que je suis vraiment, hors des formes et des attentes qu'on me donnait.</p>
+        <p>Je ne peins pas d'après un modèle et je ne cherche pas à reproduire quoi que ce soit. Chaque toile est travaillée sur la durée : des jours, des nuits, parfois des mois et des années. Je recouvre, je reprends, je transforme. Un tableau n'est jamais figé tant qu'il n'a pas dit ce qu'il avait à dire.</p>
+
+        <h3>Matière et geste</h3>
+        <p>Ma technique reste brute. Je travaille la matière à vif, par couches, par grattages, par élans. Il n'y a ni règle à respecter ni « juste » à atteindre : il y a un mouvement, une énergie, une nécessité. Les figures qui apparaissent n'ont pas de visage défini. Ce sont des présences, des âmes, des états de conscience plutôt que des portraits.</p>
+
+        <h3>Univers</h3>
+        <p>Mon travail est traversé par la spiritualité, l'introspection et la quête de soi. Les titres que je donne à mes œuvres (<em>Dame Soul</em>, <em>Éjecteur de conscience</em>, <em>Libertas</em>, <em>Trône Kemro</em>, <em>L'Ainsi et l'avant</em>, <em>Les totalités</em>) sont des portes d'entrée, mais pas des explications. Ils nomment des seuils : la renaissance de l'âme, le détachement de la conscience, la liberté arrachée, le silence sacré, le passage entre deux vies, la réconciliation de toutes les parts de soi.</p>
+
+        <h3>Pièces uniques</h3>
+        <p>Chaque œuvre est une pièce unique. Je ne la reproduis pas, je ne la décline pas : ce qui a été vécu dans la toile ne peut être vécu qu'une fois. J'espère que chacun de mes tableaux ne trouvera pas simplement un acquéreur, mais une maison où s'installer, vivre et hiberner, comme un foyer pour des ondes d'énergie puissantes et éternelles.</p>
+
+        <h3>Cadre et positionnement</h3>
+        <p>Mes peintures s'inscrivent dans une démarche d'abstraction expressive et spirituelle, proche par l'esprit de l'art brut : un art né d'une nécessité intérieure plutôt que d'un cadre académique ou d'une tendance. Je ne me rattache à aucune école. Mon travail est autonome, sincère et personnel, et il s'adresse à celles et ceux qui reconnaissent dans une toile un passage, une métamorphose, une renaissance.</p>
+
+        <h3>Galerie d'art en ligne</h3>
+        <p>LIMART est la galerie d'art en ligne de l'artiste peintre Lima Bamba. On y découvre ses peintures originales : des tableaux abstraits et une peinture contemporaine sur toile, dans une abstraction expressive proche de l'art brut. Chaque tableau est une œuvre d'art unique, enregistrée au registre LIMART avec son matricule et son certificat d'authenticité.</p>
+        <p>Pour acheter un tableau en ligne, réserver une peinture originale ou commander une œuvre sur mesure, écrivez directement à la galerie : par le formulaire, par e-mail, par téléphone ou par WhatsApp. Chaque acquisition se fait sur demande privée, en lien personnel avec l'artiste.</p>
+        </div>
+        <div class="art-actions"><a class="btn plein" href="#accueil">Découvrir les œuvres</a><a class="btn" href="#contact">Contacter la galerie</a></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="accueil" aria-label="Les œuvres de Lima Bamba">
   <div class="wrap scene-cadre">
     <div class="scene" id="scene" aria-roledescription="carrousel" hidden>
       <div class="scene-gauche">
@@ -354,7 +423,7 @@ dialog.visionneuse[open]{animation:ouvre .6s var(--doux)}
           <div class="miniatures" id="h-univers"></div>
         </div>
         <div class="bas-gauche">
-          <h1 class="marque"><span class="marque-nom">LIMART · Œuvres de Lima Bamba · </span><span id="h-num"></span></h1>
+          <p class="marque"><span class="marque-nom">LIMART · Œuvres de Lima Bamba · </span><span id="h-num"></span></p>
           <h2 class="geant" id="h-titre" aria-live="off"></h2>
           <p class="devise">Chaque toile est une métamorphose. Chaque œuvre n'existe qu'une seule fois.</p>
           <div class="reglages">
@@ -375,37 +444,6 @@ dialog.visionneuse[open]{animation:ouvre .6s var(--doux)}
 
 <div class="wrap"><aside id="pub" class="affiche" aria-label="À l'affiche" hidden></aside></div>
 
-<section id="artiste">
-  <div class="wrap">
-    <div class="art">
-      <figure class="portrait">
-        <img src="img/artiste.jpg" alt="Portrait de l'artiste Lima Bamba" width="832" height="1015" loading="lazy">
-        <figcaption>Lima Bamba</figcaption>
-      </figure>
-      <p class="etiquette">Artiste peintre</p>
-      <h2>L'artiste</h2>
-      <p class="lead">Lima Bamba est une artiste peintre dont l'œuvre est née d'une nécessité intérieure. Hors de toute école et de toute tendance, elle construit une peinture d'abstraction expressive et spirituelle, où chaque toile est le témoin d'un passage : de l'absence à la présence, du vide à la renaissance.</p>
-      <div class="texte">
-        <h3>Démarche</h3>
-        <p>Je peins pour traduire une transformation intérieure. Mes tableaux naissent d'une longue période de désert : désert affectif, psychologique, social, émotionnel, artistique. Une absence de liens, de regards, de langage, une présence dans le néant, aux frontières de l'inexistence. De ce vide est sortie une individuation : le passage lent et irréversible vers ce que je suis vraiment, hors des formes et des attentes qu'on me donnait.</p>
-        <p>Je ne peins pas d'après un modèle et je ne cherche pas à reproduire quoi que ce soit. Chaque toile est travaillée sur la durée : des jours, des nuits, parfois des mois et des années. Je recouvre, je reprends, je transforme. Un tableau n'est jamais figé tant qu'il n'a pas dit ce qu'il avait à dire.</p>
-
-        <h3>Matière et geste</h3>
-        <p>Ma technique reste brute. Je travaille la matière à vif, par couches, par grattages, par élans. Il n'y a ni règle à respecter ni « juste » à atteindre : il y a un mouvement, une énergie, une nécessité. Les figures qui apparaissent n'ont pas de visage défini. Ce sont des présences, des âmes, des états de conscience plutôt que des portraits.</p>
-
-        <h3>Univers</h3>
-        <p>Mon travail est traversé par la spiritualité, l'introspection et la quête de soi. Les titres que je donne à mes œuvres (<em>Dame Soul</em>, <em>Éjecteur de conscience</em>, <em>Libertas</em>, <em>Trône Kemro</em>, <em>L'Ainsi et l'avant</em>, <em>Les totalités</em>) sont des portes d'entrée, mais pas des explications. Ils nomment des seuils : la renaissance de l'âme, le détachement de la conscience, la liberté arrachée, le silence sacré, le passage entre deux vies, la réconciliation de toutes les parts de soi.</p>
-
-        <h3>Pièces uniques</h3>
-        <p>Chaque œuvre est une pièce unique. Je ne la reproduis pas, je ne la décline pas : ce qui a été vécu dans la toile ne peut être vécu qu'une fois. J'espère que chacun de mes tableaux ne trouvera pas simplement un acquéreur, mais une maison où s'installer, vivre et hiberner, comme un foyer pour des ondes d'énergie puissantes et éternelles.</p>
-
-        <h3>Cadre et positionnement</h3>
-        <p>Mes peintures s'inscrivent dans une démarche d'abstraction expressive et spirituelle, proche par l'esprit de l'art brut : un art né d'une nécessité intérieure plutôt que d'un cadre académique ou d'une tendance. Je ne me rattache à aucune école. Mon travail est autonome, sincère et personnel, et il s'adresse à celles et ceux qui reconnaissent dans une toile un passage, une métamorphose, une renaissance.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
 <section id="collection">
   <div class="wrap">
     <div class="titre-section">
@@ -418,28 +456,24 @@ dialog.visionneuse[open]{animation:ouvre .6s var(--doux)}
   </div>
 </section>
 
-<section id="commandes">
-  <div class="wrap">
-    <div class="cmd">
-      <p class="etiquette">Sur mesure</p>
-      <h2>Œuvres sur commande</h2>
-      <p>Lima Bamba accepte de créer des œuvres sur commande. Mais une toile ne se commande pas comme un objet : elle se reçoit.</p>
-      <p>Aucun délai n'est imposé, aucune consigne n'est exigée. L'œuvre prendra le temps qu'il lui faut et dira ce qu'elle a à dire.</p>
-      <ul><li>Sans délai imposé</li><li>Sans consigne exigée</li><li>Pièce unique, jamais reproduite</li></ul>
-      <a class="btn" href="#contact" data-oeuvre="Commande">Faire une demande</a>
-    </div>
-  </div>
-</section>
-
 <section id="contact">
   <div class="wrap">
     <div class="ct">
-      <div class="intro">
+      <div class="ct-gauche">
+        <div class="intro">
         <p class="etiquette">Demande privée</p>
         <h2>Contact</h2>
         <p>Toutes les acquisitions se font sur demande privée.</p>
         <p>Pour acquérir une œuvre, ou pour une commande, laissez-nous vos coordonnées : nous revenons vers vous personnellement.</p>
         <p>E-mail : <a href="mailto:contactlimart@gmail.com">contactlimart@gmail.com</a><br>Téléphone : <a href="tel:+33617860212">06 17 86 02 12</a></p>
+      </div>
+        <div class="cmd" id="commandes">
+      <p class="etiquette">Sur mesure</p>
+      <h3>Œuvres sur commande</h3>
+      <p>Lima Bamba accepte de créer des œuvres sur commande. Mais une toile ne se commande pas comme un objet : elle se reçoit.</p>
+      <ul><li>Sans délai imposé</li><li>Sans consigne exigée</li><li>Pièce unique, jamais reproduite</li></ul>
+      <a class="btn" href="#contact" data-oeuvre="Commande">Faire une demande</a>
+        </div>
       </div>
       <form id="f">
         <div><label for="nom">Nom</label><input id="nom" name="nom" autocomplete="name" maxlength="120" required></div>
@@ -486,9 +520,10 @@ dialog.visionneuse[open]{animation:ouvre .6s var(--doux)}
   </div>
 </dialog>
 
-<dialog id="media" class="visionneuse" aria-label="L'univers de l'artiste" closedby="any">
+<dialog id="media" class="visionneuse" aria-label="Photos et vidéos en grand" closedby="any">
   <button type="button" class="lb-fermer" data-fermer aria-label="Fermer">×</button>
   <div class="media-cadre" id="media-cadre"></div>
+  <div class="media-texte" id="media-texte" hidden></div>
   <div class="media-pied">
     <button type="button" class="fleche" id="media-prec" aria-label="Précédent"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
     <span id="media-legende"></span>
@@ -618,6 +653,7 @@ function textes(anime){
 }
 async function montrer(i,anime=true){
   const L=S.liste,n=L.length; if(!n)return;
+  const ecart=((i-S.i)%n+n)%n, sens=(ecart===n-1&&n>2)?-1:1;
   S.i=(i%n+n)%n;
   const o=L[S.i], src=photo(o), moi=++S.jeton;
   const alt=`${o.t}, peinture de Lima Bamba${o.a?' : '+o.a:''}`;
@@ -631,7 +667,10 @@ async function montrer(i,anime=true){
     // Fondu enchaîné : la nouvelle œuvre apparaît pendant que l'ancienne s'efface, sans écran vide.
     actif.removeAttribute('id');actif.setAttribute('aria-hidden','true');
     autre.id='h-img';autre.removeAttribute('aria-hidden');
-    requestAnimationFrame(()=>{autre.classList.add('active');actif.classList.remove('active')});
+    // Glissement vers la gauche (vers la droite quand on revient en arrière).
+    $('h-zoom').style.setProperty('--sens',sens);
+    autre.classList.remove('part','active');autre.classList.add('vient');void autre.offsetWidth;
+    requestAnimationFrame(()=>{autre.classList.remove('vient');autre.classList.add('active');actif.classList.remove('active');actif.classList.add('part')});
     textes(true);
   }
   if(n>1)new Image().src=photo(L[(S.i+1)%n]);
@@ -640,7 +679,7 @@ function relancer(){
   clearInterval(S.minuteur);
   S.el.classList.remove('en-pause');
   if(calme.matches||S.liste.length<2)return;
-  S.minuteur=setInterval(()=>{if(!document.hidden)montrer(S.i+1)},7000);
+  S.minuteur=setInterval(()=>{if(!document.hidden)montrer(S.i+1)},5500);
 }
 function suspendre(){clearInterval(S.minuteur);S.el.classList.add('en-pause')}
 function aller(i){$('h-titre').setAttribute('aria-live','polite');montrer(i);if(!S.pause)relancer()}
@@ -666,15 +705,20 @@ function miniatures(){
 miniatures();
 if(!STATIQUE)fetch('univers.php',{cache:'no-cache'}).then(r=>r.ok?r.json():[]).then(l=>{if(Array.isArray(l)&&l.length){UNIVERS=[PORTRAIT,...l.filter(m=>m&&m.src)];miniatures()}}).catch(()=>{});
 const md=$('media');let mi=0;
-async function media(i,anime){
-  const n=UNIVERS.length; mi=(i%n+n)%n;
-  const m=UNIVERS[mi], cadre=$('media-cadre');
+let ML=UNIVERS;
+async function media(i,anime,liste){
+  if(liste)ML=liste;
+  const n=ML.length; mi=(i%n+n)%n;
+  const m=ML[mi], cadre=$('media-cadre'), tx=$('media-texte');
   cadre.querySelector('video')?.pause();
   if(anime&&!calme.matches&&cadre.firstElementChild){cadre.firstElementChild.style.opacity=0;await attendre(320)}
   cadre.innerHTML=m.type==='video'?`<video src="${esc(m.src)}" controls autoplay playsinline></video>`:`<img src="${esc(m.src)}" alt="${esc(m.titre||"Photo de l'univers de Lima Bamba")}">`;
   const el=cadre.firstElementChild;
   if(!calme.matches){el.style.opacity=0;requestAnimationFrame(()=>requestAnimationFrame(()=>el.style.opacity=1))}
-  $('media-legende').textContent=`${m.titre||(m.type==='video'?'Vidéo':'Photo')} · ${mi+1} / ${n}`;
+  const affiche=ML===AFFICHE;
+  tx.hidden=!(affiche&&(m.titre||m.texte));
+  tx.innerHTML=tx.hidden?'':(m.titre?`<h3>${esc(m.titre)}</h3>`:'')+(m.texte?`<p>${esc(m.texte)}</p>`:'');
+  $('media-legende').textContent=affiche?`${mi+1} / ${n}`:`${m.titre||(m.type==='video'?'Vidéo':'Photo')} · ${mi+1} / ${n}`;
   $('media-prec').hidden=$('media-suiv').hidden=n<2;
 }
 $('media-prec').addEventListener('click',()=>media(mi-1,true));
@@ -737,7 +781,9 @@ function defiler(cible){
 }
 document.addEventListener('click',e=>{
   const mb2=e.target.closest('[data-media]');
-  if(mb2){media(+mb2.dataset.media,false);md.showModal();return}
+  if(mb2){media(+mb2.dataset.media,false,UNIVERS);md.showModal();return}
+  const va=e.target.closest('[data-affiche]');
+  if(va){media(+va.dataset.affiche,false,AFFICHE);md.showModal();return}
   const b=e.target.closest('[data-oeuvre]');
   if(b){sel.value=b.dataset.oeuvre;if(b.id==='bouton-message')setTimeout(()=>$('nom').focus({preventScroll:true}),1000)}
   const c=e.target.closest('[data-choix]');
@@ -751,14 +797,31 @@ document.addEventListener('click',e=>{
   }
 });
 
-// Publicité (texte, photo ou vidéo) choisie dans l'espace artiste.
+// À l'affiche (publicité) : texte, puis petites photos et vidéo ; un clic les agrandit avec leur texte.
+let AFFICHE=[];
 if(!STATIQUE)fetch('publicite.php',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(p=>{
-  if(!p||!p.actif)return;
+  if(!p)return;
   const box=$('pub'), el=(t,c,txt)=>{const e=document.createElement(t);if(c)e.className=c;if(txt)e.textContent=txt;return e};
-  if(p.type==='photo'&&p.media){const i=el('img','pub-media');i.src=p.media;i.alt=p.titre||'Publicité';if(p.w&&p.h){i.width=p.w;i.height=p.h}box.append(i)}
-  if(p.type==='video'&&p.media){const v=el('video','pub-media');Object.assign(v,{src:p.media,controls:true,muted:true,autoplay:true,loop:true,playsInline:true,preload:'metadata'});v.setAttribute('muted','');v.setAttribute('aria-label',p.titre||'Vidéo publicitaire');box.append(v)}
-  if(p.titre)box.append(el('h2','',p.titre));
-  if(p.texte)box.append(el('p','',p.texte));
+  AFFICHE=[];
+  if(p.actif&&(p.type==='photo'||p.type==='video')&&p.media)AFFICHE.push({type:p.type,src:p.media,titre:p.titre||'',texte:p.texte||'',w:p.w,h:p.h});
+  for(const m of p.photos||[])if(m&&m.src)AFFICHE.push({type:'photo',src:m.src,titre:m.titre||'',texte:m.texte||'',w:m.w,h:m.h});
+  if(p.actif&&(p.titre||p.texte)){
+    const tx=el('div','affiche-texte');
+    if(p.titre)tx.append(el('h2','',p.titre));
+    if(p.texte)tx.append(el('p','',p.texte));
+    box.append(tx);
+  }
+  if(AFFICHE.length){
+    const v=el('div','affiche-vignettes');
+    AFFICHE.forEach((m,i)=>{
+      const b=el('button','vignette'+(m.type==='video'?' video':''));
+      b.type='button';b.dataset.affiche=i;b.setAttribute('aria-label',(m.type==='video'?'Voir la vidéo':'Agrandir la photo')+(m.titre?' « '+m.titre+' »':''));
+      if(m.type==='video'){const x=el('video','pub-media');Object.assign(x,{src:m.src,muted:true,autoplay:true,loop:true,playsInline:true,preload:'metadata'});x.setAttribute('muted','');x.setAttribute('aria-hidden','true');b.append(x)}
+      else{const x=el('img','pub-media');x.src=m.src;x.alt=m.titre||'Photo de l\'affiche';x.loading='lazy';if(m.w&&m.h){x.width=m.w;x.height=m.h}b.append(x)}
+      v.append(b);
+    });
+    box.append(v);
+  }
   if(box.childElementCount)box.hidden=false;
 }).catch(()=>{});
 

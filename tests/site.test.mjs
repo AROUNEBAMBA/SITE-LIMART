@@ -346,6 +346,22 @@ test("page de partage d'une œuvre : aperçu WhatsApp avec la photo, puis retour
   assert.doesNotMatch(await inconnu.text(), /<script>alert|%3Cscript/i);
 });
 
+test("référencement Google : titre, description, mots-clés, fiche de l'artiste et de la galerie", async () => {
+  const html = readFileSync(join(RACINE_SITE, "index.html"), "utf8");
+  assert.match(html, /<title>Lima Bamba, artiste peintre · LIMART, galerie d'art en ligne · Peintures originales<\/title>/);
+  const mots = html.match(/<meta name="keywords" content="([^"]+)">/)[1];
+  for (const m of ["artiste peintre", "peinture en ligne", "galerie d'art en ligne", "acheter un tableau", "peinture contemporaine", "tableau abstrait"]) assert.ok(mots.includes(m), m);
+  const ld = JSON.parse(html.match(/<script type="application\/ld\+json">(.+?)<\/script>/)[1]);
+  const types = ld["@graph"].map((x) => x["@type"]);
+  assert.deepEqual(types, ["ArtGallery", "Person", "WebSite"]);
+  assert.equal(ld["@graph"][1].name, "Lima Bamba");
+  const page = await navigateur.newPage();
+  await page.goto(SITE);
+  const texte = await page.textContent("#artiste");
+  for (const m of ["artiste peintre", "galerie d'art en ligne", "peintures originales", "acheter un tableau en ligne", "peinture contemporaine"]) assert.ok(texte.includes(m), "texte de l'artiste : " + m);
+  await page.close();
+});
+
 test("le navigateur bloque un envoi sans nom ni e-mail", async () => {
   const page = await navigateur.newPage();
   await page.goto(SITE + "#contact");
@@ -401,7 +417,12 @@ test("en-tête fin sans barre noire, menu du téléphone ; téléphone et e-mail
   await page.waitForSelector("article.work");
   assert.equal(await page.locator(".contact-haut").count(), 0, "la barre noire du haut est retirée");
   assert.ok((await page.locator("header").boundingBox()).height <= 64, "en-tête fin");
-  assert.ok((await page.locator("#scene").boundingBox()).y < 80, "l'œuvre à la une se voit tout de suite");
+  // Première page : l'artiste (portrait et texte), puis les œuvres, la collection, et le contact avec les commandes.
+  assert.ok((await page.locator("#artiste").boundingBox()).y < 80, "l'artiste est la première page");
+  assert.match(await page.textContent("h1"), /^Lima Bambas*Artiste peintre/, "titre principal pour Google");
+  assert.deepEqual(await page.$$eval("body > section, body > div.wrap > aside", (l) => l.map((e) => e.id)), ["artiste", "accueil", "pub", "collection", "contact"]);
+  assert.deepEqual(await page.$$eval("#menu a", (l) => l.map((a) => a.getAttribute("href"))), ["#artiste", "#accueil", "#collection", "#contact"]);
+  assert.equal(await page.locator("#contact #commandes a[data-oeuvre='Commande']").count(), 1, "les commandes sont dans la page contact");
   // Menu du téléphone
   assert.equal(await page.locator("#menu").isVisible(), false);
   await page.click("#menu-btn");

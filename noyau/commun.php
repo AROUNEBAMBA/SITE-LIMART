@@ -16,6 +16,7 @@ const VIDEO_POIDS_MAX = 100 * 1024 * 1024;     // 100 Mo
 const VIDEO_TYPES = ['video/mp4' => 'mp4', 'video/webm' => 'webm', 'video/quicktime' => 'mov'];
 const DOSSIER_UNIVERS = 'img/univers';         // photos et vidéos « L'univers de l'artiste » (espace artiste)
 const UNIVERS_MAX = 24;                        // nombre de photos et vidéos au maximum
+const AFFICHE_MAX = 20;                        // photos de l'affiche (publicité) au maximum
 
 require_once __DIR__ . '/registre.php';
 
@@ -107,6 +108,17 @@ function preparer_tables(PDO $db): void
         type VARCHAR(10) NOT NULL DEFAULT 'photo',
         fichier VARCHAR(255) NOT NULL,
         titre VARCHAR(120) NOT NULL DEFAULT '',
+        largeur INT UNSIGNED NOT NULL DEFAULT 0,
+        hauteur INT UNSIGNED NOT NULL DEFAULT 0,
+        ordre INT NOT NULL DEFAULT 0,
+        cree_le DATETIME NOT NULL
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+    // Photos de l'affiche (publicité) : petites sur le site, elles s'agrandissent au clic avec leur description.
+    $db->exec("CREATE TABLE IF NOT EXISTS publicite_photos (
+        id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+        fichier VARCHAR(255) NOT NULL,
+        titre VARCHAR(120) NOT NULL DEFAULT '',
+        description TEXT NOT NULL,
         largeur INT UNSIGNED NOT NULL DEFAULT 0,
         hauteur INT UNSIGNED NOT NULL DEFAULT 0,
         ordre INT NOT NULL DEFAULT 0,
