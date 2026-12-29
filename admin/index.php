@@ -148,7 +148,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     // Le formulaire envoyé dépasse la taille autorisée par le serveur.
     if (empty($_POST) && (int)($_SERVER['CONTENT_LENGTH'] ?? 0) > 0) {
-        aller('./' . (($_GET['page'] ?? '') === 'publicite' ? '?page=publicite' : ''), 'Le fichier (photo ou vidéo) est trop lourd pour le serveur. Essayez un fichier plus léger.', true);
+        aller('./' . (in_array($_GET['page'] ?? '', ['publicite', 'univers'], true) ? '?page=' . $_GET['page'] : ''), 'Le fichier (photo ou vidéo) est trop lourd pour le serveur. Essayez un fichier plus léger.', true);
     }
     if (!hash_equals(jeton(), (string)($_POST['jeton'] ?? ''))) {
         http_response_code(400);
@@ -289,6 +289,49 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             journal_admin('Publicité supprimée');
         }
         aller('./?page=publicite', 'La publicité a été supprimée du site.');
+    }
+
+    // L'univers de l'artiste : photos et vidéos en miniature sur l'accueil.
+    if ($action === 'univers_ajouter') {
+        $titre = champ('titre', 120);
+        try {
+            if ((int)$db->query('SELECT COUNT(*) FROM univers')->fetchColumn() >= UNIVERS_MAX) throw new RuntimeException('Vous avez atteint ' . UNIVERS_MAX . ' photos et vidéos : supprimez-en une avant d\'en ajouter.');
+            $f = $_FILES['fichier'] ?? [];
+            if (($f['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) throw new RuntimeException('Choisissez une photo ou une vidéo.');
+            $estVideo = ($f['error'] ?? 1) === UPLOAD_ERR_OK && is_uploaded_file($f['tmp_name'] ?? '') && isset(VIDEO_TYPES[(new finfo(FILEINFO_MIME_TYPE))->file($f['tmp_name'])]);
+            if ($estVideo) { $fichier = enregistrer_video($f, DOSSIER_UNIVERS, 'univers'); $l = $h = 0; }
+            else [$fichier, $l, $h] = enregistrer_photo($f, 'univers', DOSSIER_UNIVERS);
+            $ordre = (int)$db->query('SELECT COALESCE(MAX(ordre), 0) + 10 FROM univers')->fetchColumn();
+            $db->prepare('INSERT INTO univers (type, fichier, titre, largeur, hauteur, ordre, cree_le) VALUES (?, ?, ?, ?, ?, ?, NOW())')
+               ->execute([$estVideo ? 'video' : 'photo', $fichier, $titre, $l, $h, $ordre]);
+            journal_admin('Univers : ajout', ($estVideo ? 'Vidéo' : 'Photo') . ($titre !== '' ? ' « ' . mb_substr($titre, 0, 60) . ' »' : ''));
+            aller('./?page=univers', ($estVideo ? 'La vidéo' : 'La photo') . ' est ajoutée à « L\'univers de l\'artiste » sur l\'accueil du site.');
+        } catch (RuntimeException $e) {
+            aller('./?page=univers', $e->getMessage(), true);
+        }
+    }
+
+    if ($action === 'univers_supprimer' && $id) {
+        $q = $db->prepare('SELECT fichier, type FROM univers WHERE id = ?');
+        $q->execute([$id]);
+        if ($m = $q->fetch()) {
+            $db->prepare('DELETE FROM univers WHERE id = ?')->execute([$id]);
+            supprimer_photo($m['fichier']);
+            journal_admin('Univers : suppression', $m['type'] === 'video' ? 'Vidéo' : 'Photo');
+        }
+        aller('./?page=univers', 'Le fichier a été retiré du site et effacé.');
+    }
+
+    if (($action === 'univers_monter' || $action === 'univers_descendre') && $id) {
+        $ids = $db->query('SELECT id FROM univers ORDER BY ordre, id')->fetchAll(PDO::FETCH_COLUMN);
+        $i = array_search($id, array_map('intval', $ids), true);
+        $j = $action === 'univers_monter' ? $i - 1 : $i + 1;
+        if ($i !== false && isset($ids[$j])) {
+            [$ids[$i], $ids[$j]] = [$ids[$j], $ids[$i]];
+            $u = $db->prepare('UPDATE univers SET ordre = ? WHERE id = ?');
+            foreach ($ids as $k => $v) $u->execute([($k + 1) * 10, $v]);
+        }
+        aller('./?page=univers#univers-' . $id);
     }
 
     if ($action === 'message_traite' && $id) {
@@ -452,6 +495,9 @@ if ($adminActif && connecte()) {
                 ? ['type' => $pub['type'], 'titre' => $pub['titre'], 'texte' => $pub['texte'], 'actif' => (int)$pub['actif'], 'fichier' => $pub['fichier'], 'type_enregistre' => $pub['type']]
                 : ['type' => 'texte', 'titre' => '', 'texte' => '', 'actif' => 1, 'fichier' => '', 'type_enregistre' => ''];
         }
+        if ($page === 'univers') {
+            $univers = $db->query('SELECT * FROM univers ORDER BY ordre, id')->fetchAll();
+        }
         if ($page === 'messages') {
             $messages = $db->query('SELECT id, recue_le, nom, email, telephone, oeuvre, message, traitee FROM demandes ORDER BY traitee, recue_le DESC, id DESC LIMIT 500')->fetchAll();
         }
@@ -501,7 +547,8 @@ main{padding:36px 0 80px}
 .liste{background:#fff;border:1px solid var(--line)}
 .ligne{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:18px;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line)}
 .ligne:last-child{border-bottom:0}
-.ligne img{width:72px;height:90px;object-fit:cover;background:#eee}
+.ligne img,.ligne video{width:72px;height:90px;object-fit:cover;background:#eee;display:block}
+.univers-apercu{display:block;max-width:100%;max-height:240px;margin-top:10px;border:1px solid var(--line);background:#fff}
 .ligne h2{font-size:24px;line-height:1.1}
 .ligne .meta{color:var(--soft);font-size:13px}
 .ligne.masquee img,.ligne.masquee h2{opacity:.45}
@@ -584,7 +631,8 @@ header nav a[aria-current=page]{color:var(--ink);font-weight:500;text-decoration
   <nav>
     <a href="../" target="_blank" rel="noopener">Voir le site ↗</a>
     <?php if ($adminActif && connecte()): ?>
-      <a href="./"<?= !in_array($page, ['messages', 'publicite'], true) && !str_starts_with($page, 'registre') ? ' aria-current="page"' : '' ?>>Mes œuvres</a>
+      <a href="./"<?= !in_array($page, ['messages', 'publicite', 'univers'], true) && !str_starts_with($page, 'registre') ? ' aria-current="page"' : '' ?>>Mes œuvres</a>
+      <a href="?page=univers"<?= $page === 'univers' ? ' aria-current="page"' : '' ?>>Univers</a>
       <a href="?page=registre"<?= str_starts_with($page, 'registre') ? ' aria-current="page"' : '' ?>>Registre</a>
       <a href="?page=publicite"<?= $page === 'publicite' ? ' aria-current="page"' : '' ?>>Publicité</a>
       <a href="?page=messages"<?= $page === 'messages' ? ' aria-current="page"' : '' ?>>Messages<?php if (!empty($nbNouveaux)): ?> <span class="pastille" aria-label="<?= (int)$nbNouveaux ?> nouveau(x)"><?= (int)$nbNouveaux ?></span><?php endif; ?></a>
@@ -751,6 +799,57 @@ header nav a[aria-current=page]{color:var(--ink);font-weight:500;text-decoration
     });
     f.addEventListener('submit', () => { const b = f.querySelector('button[type=submit]'); b.disabled = true; b.textContent = fichier.files.length ? 'Envoi du fichier…' : 'Enregistrement…'; });
     maj();
+  })();
+  </script>
+
+<?php elseif ($page === 'univers'): ?>
+  <div class="tete">
+    <div><h1>L'univers de l'artiste</h1>
+    <p>Photos et vidéos affichées en miniatures sur l'accueil du site, à gauche du tableau. Un clic les agrandit. Le portrait de Lima Bamba est toujours en premier.</p></div>
+    <span class="badge"><?= count($univers) ?> / <?= UNIVERS_MAX ?></span>
+  </div>
+  <form class="carte" method="post" enctype="multipart/form-data" id="form-univers">
+    <input type="hidden" name="jeton" value="<?= $j ?>">
+    <input type="hidden" name="action" value="univers_ajouter">
+    <div class="grille">
+      <div class="champ"><label for="univers-fichier">Photo ou vidéo</label>
+        <input type="file" id="univers-fichier" name="fichier" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime,.mov" required>
+        <div class="aide">Photo JPEG, PNG ou WebP (20 Mo au maximum) ou vidéo MP4, WebM ou MOV (100 Mo au maximum).</div>
+        <img id="univers-apercu-photo" class="univers-apercu" alt="" hidden><video id="univers-apercu-video" class="univers-apercu" controls muted playsinline hidden></video></div>
+      <div class="champ"><label for="univers-titre">Légende <span class="aide">(facultatif)</span></label>
+        <input type="text" id="univers-titre" name="titre" maxlength="120" placeholder="ex. À l'atelier, été 2026"></div>
+    </div>
+    <div class="boutons"><button class="btn noir" type="submit"<?= count($univers) >= UNIVERS_MAX ? ' disabled' : '' ?>>Ajouter à l'univers</button><a class="btn" href="../#accueil" target="_blank" rel="noopener">Voir sur le site ↗</a></div>
+  </form>
+  <div class="liste univers-liste" style="margin-top:24px">
+    <?php if (!$univers): ?><p class="vide">Aucune photo ni vidéo pour l'instant : seul le portrait de l'artiste est affiché.</p><?php endif; ?>
+    <?php foreach ($univers as $k => $m): $mid = (int)$m['id']; ?>
+      <div class="ligne" id="univers-<?= $mid ?>">
+        <?php if ($m['type'] === 'video'): ?><video src="../<?= h($m['fichier']) ?>#t=0.5" muted playsinline preload="metadata"></video><?php else: ?><img src="../<?= h($m['fichier']) ?>" alt=""><?php endif; ?>
+        <div><h2><?= h($m['titre'] !== '' ? $m['titre'] : ($m['type'] === 'video' ? 'Vidéo' : 'Photo')) ?></h2>
+          <div class="meta"><?= $m['type'] === 'video' ? 'Vidéo' : 'Photo' ?> · ajoutée le <?= h(date('d/m/Y', strtotime($m['cree_le']))) ?></div></div>
+        <div class="actions">
+          <form method="post"><input type="hidden" name="jeton" value="<?= $j ?>"><input type="hidden" name="id" value="<?= $mid ?>"><button class="btn petit" name="action" value="univers_monter" aria-label="Monter" <?= $k === 0 ? 'disabled' : '' ?>>↑</button></form>
+          <form method="post"><input type="hidden" name="jeton" value="<?= $j ?>"><input type="hidden" name="id" value="<?= $mid ?>"><button class="btn petit" name="action" value="univers_descendre" aria-label="Descendre" <?= $k === count($univers) - 1 ? 'disabled' : '' ?>>↓</button></form>
+          <form method="post" onsubmit="return confirm('Retirer ce fichier du site ? Il sera effacé.')"><input type="hidden" name="jeton" value="<?= $j ?>"><input type="hidden" name="id" value="<?= $mid ?>"><button class="btn petit danger" name="action" value="univers_supprimer">Supprimer</button></form>
+        </div>
+      </div>
+    <?php endforeach; ?>
+  </div>
+  <script>
+  (() => {
+    const f = document.getElementById('univers-fichier'), ph = document.getElementById('univers-apercu-photo'), vi = document.getElementById('univers-apercu-video');
+    let url = null;
+    f.addEventListener('change', () => {
+      ph.hidden = vi.hidden = true;
+      const x = f.files[0]; if (!x) return;
+      const video = x.type.startsWith('video/') || /\.mov$/i.test(x.name), max = video ? 100 : 20;
+      if (x.size > max * 1024 * 1024) { alert(`Ce fichier dépasse ${max} Mo.`); f.value = ''; return; }
+      if (url) URL.revokeObjectURL(url);
+      url = URL.createObjectURL(x);
+      if (video) { vi.src = url; vi.hidden = false; } else { ph.src = url; ph.hidden = false; }
+    });
+    document.getElementById('form-univers').addEventListener('submit', e => { const b = e.target.querySelector('button[type=submit]'); b.disabled = true; b.textContent = 'Envoi du fichier…'; });
   })();
   </script>
 

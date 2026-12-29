@@ -1,7 +1,7 @@
 // Tests de l'espace de gestion des œuvres (ajout, modification, masquage, ordre, suppression, sécurité).
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, writeFileSync, mkdtempSync, readdirSync } from "node:fs";
+import { existsSync, writeFileSync, mkdtempSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { createHmac } from "node:crypto";
@@ -443,14 +443,15 @@ async function pubDuSite() {
       const fin = () => ok({ src: v.getAttribute("src"), muted: v.muted, controls: v.controls, lisible: v.readyState >= 1 });
       if (v.readyState >= 1) fin(); else { v.addEventListener("loadedmetadata", fin, { once: true }); v.addEventListener("error", fin, { once: true }); setTimeout(fin, 5000); }
     })) : null,
-    apresSousTitre: await p.evaluate(() => document.querySelector("#accueil .sub").nextElementSibling?.id === "pub"),
+    // La publicité se place juste sous la scène d'accueil (les œuvres qui défilent).
+    apresSousTitre: await p.evaluate(() => document.querySelector("#accueil").nextElementSibling?.firstElementChild?.id === "pub"),
     erreurs,
   };
   await p.close();
   return r;
 }
 
-async function videoDeTest() {
+async function videoDeTest(essai = 1) {
   // Petite vidéo WebM fabriquée par le navigateur (2 secondes de couleurs qui bougent).
   const p = await ctx.newPage();
   await p.goto(SITE + "img/libertas.jpg");
@@ -467,8 +468,11 @@ async function videoDeTest() {
     setTimeout(() => { clearInterval(t); rec.stop(); }, 2000);
   }));
   await p.close();
+  const octets = Buffer.from(b64, "base64");
+  // Quand l'ordinateur est très occupé, le navigateur rend parfois un enregistrement vide : on recommence.
+  if (octets.length < 2000 && essai < 3) return videoDeTest(essai + 1);
   const f = join(tmp, "pub.webm");
-  writeFileSync(f, Buffer.from(b64, "base64"));
+  writeFileSync(f, octets);
   return f;
 }
 
@@ -559,6 +563,98 @@ test("masquer la publicité la retire du site, puis supprimer efface aussi la vi
   assert.match(await flash(), /supprimée/);
   assert.deepEqual(fichiersPub(), []);
   assert.equal(sql("SELECT COUNT(*) FROM publicite").trim(), "0");
+});
+
+// ---------- L'univers de l'artiste : photos et vidéos en miniatures sur l'accueil ----------
+const fichiersUnivers = () => (existsSync(join(RACINE_SITE, "img", "univers")) ? readdirSync(join(RACINE_SITE, "img", "univers")).filter((f) => f !== ".htaccess") : []);
+async function universDuSite() {
+  const p = await ctx.newPage();
+  const erreurs = [];
+  p.on("pageerror", (e) => erreurs.push(e.message));
+  await p.goto(SITE);
+  await p.waitForSelector("article.work");
+  await p.waitForTimeout(400);
+  const minis = await p.$$eval("#h-univers .mini", (l) => l.map((b) => ({ video: b.classList.contains("video"), src: b.querySelector("img,video")?.getAttribute("src") || "", label: b.getAttribute("aria-label") })));
+  return { p, minis, erreurs };
+}
+
+test("univers : sans ajout, seul le portrait de l'artiste est en miniature ; un clic l'agrandit", async () => {
+  sql("DELETE FROM univers");
+  const { p, minis, erreurs } = await universDuSite();
+  assert.deepEqual(minis.map((m) => m.src), ["img/artiste.jpg"]);
+  await p.click("#h-univers .mini");
+  assert.equal(await p.locator("#media[open]").count(), 1, "la photo s'ouvre en grand");
+  assert.equal(await p.getAttribute("#media-cadre img", "src"), "img/artiste.jpg");
+  await p.keyboard.press("Escape");
+  assert.equal(await p.locator("#media[open]").count(), 0);
+  assert.deepEqual(erreurs, []);
+  await p.close();
+});
+
+test("univers : ajout d'une photo et d'une vidéo, ordre, refus d'un faux fichier, puis suppression", async () => {
+  const avant = fichiersUnivers();
+  await page.goto(ADMIN + "?page=univers");
+  assert.match(await page.textContent("h1"), /L'univers de l'artiste/);
+  // Une photo avec sa légende
+  await page.setInputFiles("#univers-fichier", PHOTO);
+  assert.ok(await page.isVisible("#univers-apercu-photo"), "aperçu avant envoi");
+  await page.fill("#univers-titre", "À l'atelier");
+  await page.click("text=Ajouter à l'univers");
+  assert.match(await flash(), /La photo est ajoutée/);
+  // Une vidéo
+  await page.setInputFiles("#univers-fichier", await videoDeTest());
+  assert.ok(await page.isVisible("#univers-apercu-video"));
+  await page.fill("#univers-titre", "Le geste");
+  await page.click("text=Ajouter à l'univers");
+  assert.match(await flash(), /La vidéo est ajoutée/);
+  // Un faux fichier est refusé
+  const faux = join(tmp, "piege-univers.mp4");
+  writeFileSync(faux, "<?php echo 'pirate'; ?>");
+  await page.setInputFiles("#univers-fichier", faux);
+  await page.click("text=Ajouter à l'univers");
+  assert.match(await page.textContent(".flash.err"), /Format non accepté/);
+  assert.equal(fichiersUnivers().length, avant.length + 2, "seuls les 2 vrais fichiers sont gardés");
+  // Sur le site : portrait, photo, puis vidéo
+  let s = await universDuSite();
+  assert.equal(s.minis.length, 3);
+  assert.equal(s.minis[0].src, "img/artiste.jpg");
+  assert.match(s.minis[1].src, /^img\/univers\/univers-[a-f0-9]{8}\.jpg$/);
+  assert.equal(s.minis[2].video, true);
+  assert.match(s.minis[2].src, /^img\/univers\/univers-[a-f0-9]{12}\.webm#t=0\.5$/);
+  await s.p.click("#h-univers .mini.video");
+  await s.p.waitForSelector("#media-cadre video");
+  assert.match(await s.p.textContent("#media-legende"), /Le geste · 3 \/ 3/);
+  await s.p.click("#media-prec");
+  await s.p.waitForSelector("#media-cadre img");
+  assert.match(await s.p.textContent("#media-legende"), /À l'atelier · 2 \/ 3/);
+  assert.deepEqual(s.erreurs, []);
+  await s.p.close();
+  // Changer l'ordre : la vidéo passe devant la photo
+  await page.goto(ADMIN + "?page=univers");
+  await page.locator(".univers-liste .ligne").nth(1).locator("button[value=univers_monter]").click();
+  await page.waitForLoadState();
+  assert.equal(await page.locator(".univers-liste .ligne h2").first().textContent(), "Le geste");
+  s = await universDuSite();
+  assert.equal(s.minis[1].video, true, "la vidéo est maintenant juste après le portrait");
+  await s.p.close();
+  // Supprimer efface le fichier
+  for (let i = 0; i < 2; i++) {
+    await page.goto(ADMIN + "?page=univers");
+    await page.locator(".univers-liste button[value=univers_supprimer]").first().click();
+    assert.match(await flash(), /retiré du site/);
+  }
+  assert.deepEqual(fichiersUnivers(), avant);
+  assert.equal(sql("SELECT COUNT(*) FROM univers").trim(), "0");
+  assert.deepEqual(await (await fetch(SITE + "univers.php")).json(), []);
+});
+
+test("univers : la page est réservée à l'artiste et le dossier n'exécute aucun script", async () => {
+  const visiteur = await navigateur.newContext();
+  const v = await visiteur.newPage();
+  await v.goto(ADMIN + "?page=univers");
+  assert.ok(await v.isVisible("input[name=mot_de_passe]"), "connexion demandée");
+  await visiteur.close();
+  assert.match(readFileSync(join(RACINE_SITE, "img", "univers", ".htaccess"), "utf8"), /RemoveHandler \.php/);
 });
 
 test("se déconnecter ferme l'accès", async () => {

@@ -34,14 +34,14 @@ if (!existsSync(join(RACINE, "config.php"))) throw new Error("config.php introuv
 rmSync(SORTIE, { recursive: true, force: true });
 const SITE = join(SORTIE, "public_html");
 mkdirSync(SITE, { recursive: true });
-for (const f of ["index.html", "contact.php", "oeuvres.php", "publicite.php", "verifier.php", ".htaccess"]) cpSync(join(RACINE, f), join(SITE, f));
+for (const f of ["index.html", "contact.php", "oeuvres.php", "publicite.php", "univers.php", "verifier.php", ".htaccess", "robots.txt", "sitemap.xml", "googlee015565640d2594c.html"]) cpSync(join(RACINE, f), join(SITE, f));
 for (const d of ["admin", "noyau"]) cpSync(join(RACINE, d), join(SITE, d), { recursive: true });
 mkdirSync(join(SITE, "img"));
 for (const f of readdirSync(join(RACINE, "img"))) {
   const chemin = join(RACINE, "img", f);
   if (statSync(chemin).isFile() && /\.(jpe?g|png|webp)$/i.test(f)) cpSync(chemin, join(SITE, "img", f));
 }
-for (const d of ["oeuvres", "pub", "registre"]) {
+for (const d of ["oeuvres", "pub", "registre", "univers"]) {
   mkdirSync(join(SITE, "img", d));
   cpSync(join(RACINE, "img", d, ".htaccess"), join(SITE, "img", d, ".htaccess"));
 }

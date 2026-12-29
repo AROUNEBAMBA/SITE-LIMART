@@ -14,6 +14,8 @@ const PHOTO_POIDS_MAX = 20 * 1024 * 1024;      // 20 Mo
 const DOSSIER_PUB = 'img/pub';                 // photo ou vidéo de la publicité (espace artiste)
 const VIDEO_POIDS_MAX = 100 * 1024 * 1024;     // 100 Mo
 const VIDEO_TYPES = ['video/mp4' => 'mp4', 'video/webm' => 'webm', 'video/quicktime' => 'mov'];
+const DOSSIER_UNIVERS = 'img/univers';         // photos et vidéos « L'univers de l'artiste » (espace artiste)
+const UNIVERS_MAX = 24;                        // nombre de photos et vidéos au maximum
 
 require_once __DIR__ . '/registre.php';
 
@@ -98,6 +100,17 @@ function preparer_tables(PDO $db): void
         hauteur INT UNSIGNED NOT NULL DEFAULT 0,
         actif TINYINT(1) NOT NULL DEFAULT 0,
         modifie_le DATETIME NOT NULL
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+    // L'univers de l'artiste : photos et vidéos en miniature sur l'accueil (ajoutées dans l'espace artiste).
+    $db->exec("CREATE TABLE IF NOT EXISTS univers (
+        id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+        type VARCHAR(10) NOT NULL DEFAULT 'photo',
+        fichier VARCHAR(255) NOT NULL,
+        titre VARCHAR(120) NOT NULL DEFAULT '',
+        largeur INT UNSIGNED NOT NULL DEFAULT 0,
+        hauteur INT UNSIGNED NOT NULL DEFAULT 0,
+        ordre INT NOT NULL DEFAULT 0,
+        cree_le DATETIME NOT NULL
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
     preparer_registre($db);
     // Double authentification : dernier code de l'application accepté (anti-rejeu) et codes de secours déjà utilisés.
@@ -430,7 +443,7 @@ function enregistrer_photo(array $f, string $slug, string $dossierRel = DOSSIER_
 /** Supprime une photo, seulement si elle a été ajoutée depuis l'espace de gestion. */
 function supprimer_photo(string $chemin): void
 {
-    if (preg_match('#^(' . preg_quote(DOSSIER_PHOTOS, '#') . '|' . preg_quote(DOSSIER_PUB, '#') . '|' . preg_quote(DOSSIER_REGISTRE, '#') . ')/[a-z0-9-]+\.(jpg|png|webp|mp4|webm|mov)$#', $chemin)) {
+    if (preg_match('#^(' . preg_quote(DOSSIER_PHOTOS, '#') . '|' . preg_quote(DOSSIER_PUB, '#') . '|' . preg_quote(DOSSIER_REGISTRE, '#') . '|' . preg_quote(DOSSIER_UNIVERS, '#') . ')/[a-z0-9-]+\.(jpg|png|webp|mp4|webm|mov)$#', $chemin)) {
         @unlink(RACINE . '/' . $chemin);
     }
 }

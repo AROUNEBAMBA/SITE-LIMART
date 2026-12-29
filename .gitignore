@@ -10,6 +10,8 @@ img/oeuvres/*
 !img/oeuvres/.htaccess
 img/pub/*
 !img/pub/.htaccess
+img/univers/*
+!img/univers/.htaccess
 img/registre/*
 !img/registre/.htaccess
 # Registre : signature de l'artiste et certificats PDF (privés)

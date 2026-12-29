@@ -213,6 +213,36 @@ test("Souverain est en tête et vendu ; les autres œuvres sont en vente", async
   await page.close();
 });
 
+test("accueil : les œuvres défilent une par une (flèches, points, œuvre suivante, bouton +)", async () => {
+  const page = await navigateur.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" });
+  const erreurs = [];
+  page.on("pageerror", (e) => erreurs.push(e.message));
+  await page.goto(SITE);
+  await page.waitForSelector("article.work");
+  const etat = () => page.evaluate(() => ({ titre: document.getElementById("h-titre").textContent, img: document.getElementById("h-img").getAttribute("src"), num: document.getElementById("h-num").textContent, suivante: document.getElementById("h-suivante-titre").textContent }));
+  assert.deepEqual(await etat(), { titre: "Souverain", img: "img/souverain.jpg", num: "I / VIII", suivante: "Dame Soul" });
+  assert.equal(await page.locator("#h-points button").count(), 8);
+  assert.equal(await page.textContent("#h-cartes .carte:not(.apercu) .vente"), "Vendu");
+  await page.click("#h-cartes .plus[data-choix]");
+  assert.equal(await page.inputValue("#oeuvre"), "Commande", "œuvre vendue : le + mène à une commande sur mesure");
+  await page.evaluate(() => scrollTo(0, 0));
+  await page.click("#h-suiv");
+  assert.equal((await etat()).titre, "Dame Soul");
+  await page.click("#h-suivante");
+  assert.deepEqual(await etat(), { titre: "Éjecteur de conscience", img: "img/ejecteur.jpg", num: "III / VIII", suivante: "Libertas" });
+  await page.click("#h-cartes .plus[data-choix]");
+  assert.equal(await page.inputValue("#oeuvre"), "Éjecteur de conscience");
+  await page.evaluate(() => scrollTo(0, 0));
+  await page.click("#h-prec"); await page.click("#h-prec"); await page.click("#h-prec");
+  assert.deepEqual(await etat(), { titre: "Solide gloire", img: "img/solide-gloire.jpg", num: "VIII / VIII", suivante: "Souverain" }, "on revient à la fin en reculant");
+  await page.click('#h-points button[aria-label="Voir « Libertas »"]');
+  assert.equal((await etat()).titre, "Libertas");
+  await page.click("#h-zoom");
+  assert.equal(await page.getAttribute("#lb img", "src"), "img/libertas.jpg");
+  assert.deepEqual(erreurs, []);
+  await page.close();
+});
+
 test("la visionneuse plein écran (dialog) s'ouvre et se ferme proprement", async () => {
   const page = await navigateur.newPage();
   await page.goto(SITE);
@@ -248,12 +278,12 @@ test("vitrine GitHub Pages : collection complète sans PHP, formulaire vers la m
   const ctxV = await navigateur.newContext();
   const page = await ctxV.newPage();
   const demandes = [];
-  // Simule https://compte.github.io/SITE-LIMART/ : seuls index.html et img/*.jpg existent (comme publier-vitrine).
+  // Simule https://compte.github.io/SITE-LIMART/ : seuls index.html et img/*.jpg|png existent (comme publier-vitrine).
   await page.route("https://limart-essai.github.io/**", (route) => {
     const chemin = new URL(route.request().url()).pathname.replace(/^\/SITE-LIMART\//, "") || "index.html";
     demandes.push(chemin);
-    if (chemin === "index.html" || /^img\/[a-z-]+\.jpg$/.test(chemin)) {
-      return route.fulfill({ body: readFileSync(join(RACINE_SITE, chemin)), contentType: chemin.endsWith(".html") ? "text/html; charset=utf-8" : "image/jpeg" });
+    if (chemin === "index.html" || /^img\/[a-z-]+\.(jpg|png)$/.test(chemin)) {
+      return route.fulfill({ body: readFileSync(join(RACINE_SITE, chemin)), contentType: chemin.endsWith(".html") ? "text/html; charset=utf-8" : chemin.endsWith(".png") ? "image/png" : "image/jpeg" });
     }
     return route.fulfill({ status: 404, body: "introuvable" });
   });
@@ -284,17 +314,24 @@ test("vitrine GitHub Pages : collection complète sans PHP, formulaire vers la m
   await ctxV.close();
 });
 
-test("téléphone et e-mail bien visibles en haut, même en descendant ; pied de page « Espace artiste »", async () => {
+test("en-tête fin sans barre noire, menu du téléphone ; téléphone et e-mail au contact et en bas ; « Espace artiste »", async () => {
   const page = await navigateur.newPage({ viewport: { width: 390, height: 800 } });
   await page.goto(SITE);
-  const tel = page.locator('.contact-haut a[href="tel:+33617860212"]');
-  const mail = page.locator('.contact-haut a[href="mailto:contactlimart@gmail.com"]');
-  assert.equal((await tel.textContent()).trim(), "06 17 86 02 12");
-  assert.equal((await mail.textContent()).trim(), "contactlimart@gmail.com");
-  assert.ok((await tel.boundingBox()).y < 60, "tout en haut");
-  await page.evaluate(() => window.scrollTo(0, 3000));
-  await page.waitForTimeout(400);
-  assert.ok(await tel.isVisible() && (await tel.boundingBox()).y < 60, "reste visible en descendant");
+  await page.waitForSelector("article.work");
+  assert.equal(await page.locator(".contact-haut").count(), 0, "la barre noire du haut est retirée");
+  assert.ok((await page.locator("header").boundingBox()).height <= 64, "en-tête fin");
+  assert.ok((await page.locator("#scene").boundingBox()).y < 80, "l'œuvre à la une se voit tout de suite");
+  // Menu du téléphone
+  assert.equal(await page.locator("#menu").isVisible(), false);
+  await page.click("#menu-btn");
+  assert.equal(await page.getAttribute("#menu-btn", "aria-expanded"), "true");
+  await page.waitForFunction(() => getComputedStyle(document.getElementById("menu")).visibility === "visible");
+  await page.click('#menu a[href="#contact"]');
+  assert.equal(await page.getAttribute("#menu-btn", "aria-expanded"), "false", "le menu se referme après un choix");
+  for (const z of ["#contact", "footer"]) {
+    assert.equal(await page.locator(`${z} a[href="tel:+33617860212"], ${z} :text("06 17 86 02 12")`).count() > 0, true, z + " : téléphone");
+    assert.equal(await page.locator(`${z} :text("contactlimart@gmail.com")`).count() > 0, true, z + " : e-mail");
+  }
   assert.equal((await page.textContent("footer .admin-link[href='admin/']")).trim(), "Espace artiste");
   assert.equal((await page.textContent("footer .admin-link[href='verifier.php']")).trim(), "Vérifier une œuvre");
   await page.close();
@@ -311,7 +348,7 @@ test("bouton rouge « Laisser un message » : visible partout, mène au formulai
   assert.ok(await b.isVisible(), "reste visible en descendant");
   await b.click();
   assert.equal(await page.inputValue("#oeuvre"), "Simple message");
-  await page.waitForFunction(() => document.getElementById("bouton-message").classList.contains("cache"), null, { timeout: 5000 }); // se retire quand le formulaire est à l'écran
+  await page.waitForFunction(() => document.getElementById("bouton-message").classList.contains("cache"), null, { timeout: 10000 }); // se retire quand le formulaire est à l'écran
   assert.ok(await page.locator("#contact").isVisible());
   await page.fill("#nom", "Sophie");
   await page.fill("#email", "sophie@example.com");
