@@ -348,7 +348,7 @@ test("page de partage d'une œuvre : aperçu WhatsApp avec la photo, puis retour
 
 test("référencement Google : titre, description, mots-clés, fiche de l'artiste et de la galerie", async () => {
   const html = readFileSync(join(RACINE_SITE, "index.html"), "utf8");
-  assert.match(html, /<title>Lima Bamba, artiste peintre · LIMART, galerie d'art en ligne · Peintures originales<\/title>/);
+  assert.match(html, /<title>Lima Bamba, artiste peintre contemporaine · LIMART, galerie d'art en ligne · Peintures originales<\/title>/);
   const mots = html.match(/<meta name="keywords" content="([^"]+)">/)[1];
   for (const m of ["artiste peintre", "peinture en ligne", "galerie d'art en ligne", "acheter un tableau", "peinture contemporaine", "tableau abstrait"]) assert.ok(mots.includes(m), m);
   const ld = JSON.parse(html.match(/<script type="application\/ld\+json">(.+?)<\/script>/)[1]);
@@ -358,7 +358,46 @@ test("référencement Google : titre, description, mots-clés, fiche de l'artist
   const page = await navigateur.newPage();
   await page.goto(SITE);
   const texte = await page.textContent("#artiste");
-  for (const m of ["artiste peintre", "galerie d'art en ligne", "peintures originales", "acheter un tableau en ligne", "peinture contemporaine"]) assert.ok(texte.includes(m), "texte de l'artiste : " + m);
+  for (const m of ["artiste peintre contemporaine", "galerie d'art en ligne", "peintures originales", "acheter un tableau en ligne", "peinture contemporaine"]) assert.ok(texte.includes(m), "texte de l'artiste : " + m);
+  await page.close();
+});
+
+test("menu « trois traits » à droite, logo à gauche, sur ordinateur aussi ; ouverture en 3D", async () => {
+  const page = await navigateur.newPage({ viewport: { width: 1440, height: 900 } });
+  await page.goto(SITE);
+  await page.waitForSelector("article.work");
+  const logo = await page.locator("header .logo").boundingBox(), btn = await page.locator("#menu-btn").boundingBox();
+  assert.ok(logo.x < 120, "logo à gauche");
+  assert.ok(btn.x + btn.width > 1300, "menu à droite");
+  assert.equal(await page.locator("#menu").isVisible(), false, "liens cachés tant que le menu est fermé");
+  await page.click("#menu-btn");
+  await page.waitForTimeout(1600);
+  assert.equal(await page.locator("#menu .menu-liens a").first().isVisible(), true);
+  assert.equal(await page.evaluate(() => getComputedStyle(document.getElementById("menu")).perspective), "1400px", "scène en 3D");
+  await page.keyboard.press("Escape");
+  assert.equal(await page.getAttribute("#menu-btn", "aria-expanded"), "false");
+  await page.close();
+});
+
+test("visite automatique : la présentation, puis le site descend seul aux œuvres, puis à l'affiche et à la collection ; un geste l'arrête", async () => {
+  const page = await navigateur.newPage({ viewport: { width: 1280, height: 800 } });
+  await page.route("**/publicite.php", (r) => r.fulfill({ json: { actif: true, type: "texte", titre: "Exposition", texte: "Entrée libre.", media: "", photos: [] } }));
+  await page.goto(SITE + "?visite=0.1");
+  await page.waitForSelector("article.work");
+  assert.ok(await page.evaluate(() => document.documentElement.classList.contains("visite")));
+  const haut = (s) => page.evaluate((s) => Math.round(document.querySelector(s).getBoundingClientRect().top), s);
+  await page.waitForFunction(() => Math.abs(document.getElementById("accueil").getBoundingClientRect().top) < 90, null, { timeout: 8000 });
+  await page.waitForFunction(() => Math.abs(document.getElementById("pub").getBoundingClientRect().top) < 140, null, { timeout: 15000 });
+  await page.waitForFunction(() => Math.abs(document.getElementById("collection").getBoundingClientRect().top) < 90, null, { timeout: 15000 });
+  await page.waitForFunction(() => !document.documentElement.classList.contains("visite"), null, { timeout: 5000 });
+  assert.ok(Math.abs(await haut("#collection")) < 90);
+  // Un geste arrête tout de suite la visite : le site ne descend plus seul.
+  await page.goto(SITE + "?visite=0.5");
+  await page.mouse.move(600, 400);
+  await page.mouse.wheel(0, 10);
+  await page.waitForTimeout(4500);
+  assert.equal(await page.evaluate(() => document.documentElement.classList.contains("visite")), false);
+  assert.ok(await page.evaluate(() => scrollY) < 200, "le site ne descend plus seul");
   await page.close();
 });
 
@@ -421,14 +460,14 @@ test("en-tête fin sans barre noire, menu du téléphone ; téléphone et e-mail
   assert.ok((await page.locator("#artiste").boundingBox()).y < 80, "l'artiste est la première page");
   assert.match(await page.textContent("h1"), /^Lima Bambas*Artiste peintre/, "titre principal pour Google");
   assert.deepEqual(await page.$$eval("body > section, body > div.wrap > aside", (l) => l.map((e) => e.id)), ["artiste", "accueil", "pub", "collection", "contact"]);
-  assert.deepEqual(await page.$$eval("#menu a", (l) => l.map((a) => a.getAttribute("href"))), ["#artiste", "#accueil", "#collection", "#contact"]);
+  assert.deepEqual(await page.$$eval("#menu .menu-liens a", (l) => l.map((a) => a.getAttribute("href"))), ["#artiste", "#accueil", "#collection", "#contact"]);
   assert.equal(await page.locator("#contact #commandes a[data-oeuvre='Commande']").count(), 1, "les commandes sont dans la page contact");
   // Menu du téléphone
   assert.equal(await page.locator("#menu").isVisible(), false);
   await page.click("#menu-btn");
   assert.equal(await page.getAttribute("#menu-btn", "aria-expanded"), "true");
   await page.waitForFunction(() => getComputedStyle(document.getElementById("menu")).visibility === "visible");
-  await page.click('#menu a[href="#contact"]');
+  await page.click('#menu .menu-liens a[href="#contact"]');
   assert.equal(await page.getAttribute("#menu-btn", "aria-expanded"), "false", "le menu se referme après un choix");
   for (const z of ["#contact", "footer"]) {
     assert.equal(await page.locator(`${z} a[href="tel:+33617860212"], ${z} :text("06 17 86 02 12")`).count() > 0, true, z + " : téléphone");

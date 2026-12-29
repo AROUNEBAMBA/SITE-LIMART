@@ -366,7 +366,8 @@ test("un visiteur écrit depuis le site : son message, son e-mail et son télép
   const visiteur = await navigateur.newContext();
   const v = await visiteur.newPage();
   await v.goto(SITE);
-  await v.locator('a[data-oeuvre="Commande"]').first().click();
+  await v.waitForSelector("article.work");
+  await v.locator('#commandes a[data-oeuvre="Commande"]').click();
   await v.fill("#nom", "Awa Koné");
   await v.fill("#email", "awa.kone@example.com");
   await v.fill("#tel", "07 12 34 56 78");
