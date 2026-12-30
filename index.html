@@ -263,40 +263,38 @@ html.menu-ouvert .menu-btn{color:#f5f4f0}
 .c-plafond{left:0;top:0;width:560px;height:760px;transform-origin:50% 0;transform:rotateX(-90deg);background:linear-gradient(#faf7f1,#e2dbcf)}
 .c-plafond::after{content:"";position:absolute;left:50%;top:8%;width:4px;height:84%;margin-left:-2px;background:#fff7e6;box-shadow:0 0 24px 6px rgba(255,240,210,.8)}
 .couloir img{position:absolute;object-fit:cover;box-shadow:0 14px 22px -10px rgba(0,0,0,.5);outline:3px solid #151413}
-.c-fond img{left:50%;top:22%;width:120px;height:150px;margin-left:-60px}
-.c-gauche img,.c-droite img{top:24%;width:110px;height:138px}
+.couloir .toile{position:absolute;left:0;top:0;width:96px;height:120px;transform-origin:50% 50%;backface-visibility:hidden;will-change:transform,opacity}
 /* Les calques par-dessus : le verre laisse voir la galerie. */
-.hero-calques{position:relative;z-index:3;height:100%;display:grid;grid-template-columns:minmax(0,520px) minmax(0,1fr);grid-template-rows:1fr auto;gap:24px;padding-top:clamp(28px,6svh,72px);padding-bottom:clamp(22px,4svh,40px);pointer-events:none}
+.hero-calques{position:relative;z-index:3;height:100%;display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);grid-template-rows:1fr auto;gap:16px;padding-top:clamp(20px,4svh,44px);padding-bottom:clamp(60px,11svh,120px);pointer-events:none}
 .hero-calques > *{pointer-events:auto}
-.verre{background:rgba(255,253,249,.34);-webkit-backdrop-filter:blur(18px) saturate(1.25);backdrop-filter:blur(18px) saturate(1.25);border:1px solid rgba(255,255,255,.62);box-shadow:0 30px 70px -40px rgba(30,22,16,.55),inset 0 1px 0 rgba(255,255,255,.7)}
-.hero-texte{align-self:start;padding:clamp(24px,3vw,40px)}
-#accueil .etiquette{color:#4d463f;margin:0 0 14px}
-#accueil h2{margin:0;color:var(--ink);font:500 clamp(34px,3.6vw,56px)/1.04 var(--serif)}
+.verre{background:rgba(255,253,249,.2);-webkit-backdrop-filter:blur(10px) saturate(1.2);backdrop-filter:blur(10px) saturate(1.2);border:1px solid rgba(255,255,255,.5);box-shadow:0 24px 50px -36px rgba(30,22,16,.5),inset 0 1px 0 rgba(255,255,255,.6)}
+.hero-texte{align-self:start;justify-self:start;padding:16px 20px 18px}
+#accueil .etiquette{color:#4d463f;margin:0 0 8px;font-size:8.5px;letter-spacing:.24em}
+#accueil h2{margin:0;color:var(--ink);font:500 clamp(22px,1.9vw,30px)/1.1 var(--serif)}
 #accueil h2 em{font-style:italic;color:#8a6a3c}
-.hero-texte > p:not(.etiquette){margin:16px 0 0;color:#2d2924;max-width:430px;line-height:1.7;font-size:15px}
-.salle-liens{display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px;margin-top:24px}
-#accueil .btn.plein{background:var(--ink);color:#fff;border-color:var(--ink)}
+.hero-texte > p:not(.etiquette){margin:8px 0 0;color:#2d2924;max-width:300px;line-height:1.55;font-size:12px}
+.salle-liens{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:14px}
+#accueil .btn.plein{padding:10px 16px;font-size:9px;background:var(--ink);color:#fff;border-color:var(--ink)}
 #accueil .btn.plein:hover{background:var(--rouge);border-color:var(--rouge)}
-.salle-liens .lien-doux{color:var(--ink);font-size:10px;letter-spacing:.22em;text-transform:uppercase;text-decoration:none;border-bottom:1px solid rgba(17,17,16,.4);padding-bottom:4px}
+.salle-liens .lien-doux{color:var(--ink);font-size:8.5px;letter-spacing:.22em;text-transform:uppercase;text-decoration:none;border-bottom:1px solid rgba(17,17,16,.4);padding-bottom:3px}
 .salle-liens .lien-doux:hover{border-color:var(--ink)}
-.hero-artiste{grid-column:1;grid-row:2;align-self:end;justify-self:start;background:rgba(255,253,249,.74);display:flex;gap:18px;align-items:center;padding:14px 22px 14px 14px;text-decoration:none;color:var(--ink);transition:background .5s var(--doux),transform .8s var(--glisse)}
-.hero-artiste:hover{background:rgba(255,253,249,.9);transform:translateY(-3px)}
-.hero-artiste img{flex:none;width:86px;height:104px;object-fit:cover;object-position:50% 20%}
-.hero-artiste b{display:block;font:500 24px/1.1 var(--serif)}
-.hero-artiste small{display:block;margin-top:4px;font-size:9px;letter-spacing:.24em;text-transform:uppercase;color:#4d463f}
-.hero-artiste em{display:block;margin-top:8px;font:italic 400 15px/1.45 var(--serif);color:#2d2924;max-width:330px}
-.hero-artiste u{display:inline-block;margin-top:8px;font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;text-decoration:none;border-bottom:1px solid var(--rouge);padding-bottom:2px}
-@media(min-width:992px) and (max-width:1199.98px){.hero-calques{grid-template-columns:minmax(0,430px) minmax(0,1fr)}}
-@media(max-width:991.98px){.hero-calques{grid-template-columns:minmax(0,1fr)}.hero-texte{max-width:560px}}
+.hero-artiste{grid-column:1;grid-row:2;align-self:end;justify-self:start;background:rgba(255,253,249,.42);display:flex;gap:12px;align-items:center;padding:9px 16px 9px 9px;text-decoration:none;color:var(--ink);transition:background .5s var(--doux),transform .8s var(--glisse)}
+.hero-artiste:hover{background:rgba(255,253,249,.8);transform:translateY(-3px)}
+.hero-artiste img{flex:none;width:58px;height:70px;object-fit:cover;object-position:50% 20%}
+.hero-artiste b{display:block;font:500 18px/1.1 var(--serif)}
+.hero-artiste small{display:block;margin-top:3px;font-size:7.5px;letter-spacing:.22em;text-transform:uppercase;color:#4d463f}
+.hero-artiste em{display:block;margin-top:5px;font:italic 400 12px/1.4 var(--serif);color:#2d2924;max-width:220px}
+.hero-artiste u{display:inline-block;margin-top:5px;font-size:8px;letter-spacing:.2em;text-transform:uppercase;text-decoration:none;border-bottom:1px solid var(--rouge);padding-bottom:2px}
+@media(max-width:991.98px){.hero-calques{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:575.98px){
-  #accueil.salle-hero{height:calc(100svh - 44px);min-height:600px}
-  .hero-calques{gap:12px;padding-top:16px;padding-bottom:16px}
-  .hero-texte{padding:20px 20px 22px;text-align:center}
-  #accueil h2{font-size:30px}
+  #accueil.salle-hero{height:calc(100svh - 44px);min-height:560px}
+  .hero-calques{gap:10px;padding-top:12px;padding-bottom:40px}
+  .hero-texte{justify-self:center;padding:12px 16px 14px;text-align:center}
+  #accueil h2{font-size:21px}
   .hero-texte > p:not(.etiquette){display:none}
-  #accueil .etiquette{margin-bottom:8px;font-size:9px}
-  .salle-liens{justify-content:center;margin-top:16px}
-  .hero-artiste{padding:10px 14px 10px 10px;gap:12px}.hero-artiste img{width:62px;height:76px}.hero-artiste b{font-size:20px}.hero-artiste em{display:none}
+  #accueil .etiquette{margin-bottom:5px;font-size:8px}
+  .salle-liens{justify-content:center;margin-top:10px}
+  .hero-artiste{padding:8px 12px 8px 8px;gap:10px}.hero-artiste img{width:46px;height:56px}.hero-artiste b{font-size:16px}.hero-artiste em{display:none}
 }
 
 /* ============ Salle d'exposition 3D : la visite ============ */
@@ -733,13 +731,35 @@ function afficher(liste){
 
 /* ---------- Salle d'exposition 3D ---------- */
 // L'entrée : un couloir de galerie en relief (CSS), avec les premières œuvres aux murs.
+// Les tableaux circulent sans arrêt le long des murs : ils s'éloignent sur le mur de droite,
+// passent au fond de la droite vers la gauche, puis reviennent vers nous sur le mur de gauche.
+const COULOIR={L:560,P:760,H:320,w:96,h:120,vitesse:30,toiles:[],t0:performance.now(),boucle:0,visible:true};
 function couloir(liste){
-  const l=liste.slice(0,5), img=(o,s)=>o?`<img src="${esc(photo(o))}" alt="" loading="lazy" style="${s}">`:'';
-  const c=$('couloir'); if(!c)return;
-  c.querySelector('.c-fond').innerHTML=img(l[0],'');
-  c.querySelector('.c-gauche').innerHTML=img(l[1],'left:110px')+img(l[3],'left:470px');
-  c.querySelector('.c-droite').innerHTML=img(l[2],'right:110px')+img(l[4],'right:470px');
+  const c=$('couloir'); if(!c||!liste.length)return;
+  c.querySelectorAll('.toile').forEach(x=>x.remove());
+  let l=liste.slice(0,12); while(l.length<8)l=l.concat(liste);
+  COULOIR.toiles=l.map(o=>{const im=document.createElement('img');im.className='toile';im.src=photo(o);im.alt='';im.decoding='async';c.append(im);return im});
+  placerToiles(performance.now());
+  if(!calme.matches&&!COULOIR.boucle)COULOIR.boucle=requestAnimationFrame(tournerToiles);
 }
+function placerToiles(t){
+  const {L,P,H,w,h,vitesse,toiles}=COULOIR, tour=2*P+L, pas=tour/toiles.length, y=H*.5-h/2, bord=4;
+  const avance=calme.matches?0:(t-COULOIR.t0)/1000*vitesse;
+  toiles.forEach((im,k)=>{
+    let u=((k*pas+avance)%tour+tour)%tour, x,z,a,fin;
+    if(u<P){x=L-bord;z=-u;a=-90;fin=Math.min(u,P-u)}                 // mur de droite, vers le fond
+    else if(u<P+L){x=L-(u-P);z=-P+bord;a=0;fin=Math.min(u-P,P+L-u)}       // fond, de la droite vers la gauche
+    else{x=bord;z=-(tour-u);a=90;fin=Math.min(u-P-L,tour-u)}          // mur de gauche, vers nous
+    im.style.transform=`translate3d(${(x-w/2).toFixed(1)}px,${y.toFixed(1)}px,${z.toFixed(1)}px) rotateY(${a}deg)`;
+    im.style.opacity=Math.min(1,fin/50).toFixed(2); // fondu doux dans les coins
+  });
+}
+function tournerToiles(t){
+  COULOIR.boucle=0;
+  if(COULOIR.visible&&!document.hidden)placerToiles(t);
+  COULOIR.boucle=requestAnimationFrame(tournerToiles);
+}
+if('IntersectionObserver' in window)new IntersectionObserver(([e])=>{COULOIR.visible=e.isIntersecting}).observe($('accueil'));
 // La visite : la bibliothèque 3D se charge seulement quand le visiteur entre.
 const salleD=$('salle3d');let salle=null,salleListe=null,salleModule=null;
 function salleInfo(o,k,n){

@@ -223,7 +223,7 @@ test("première page : la salle d'exposition en 3D (couloir en relief qui suit l
   const hero = await page.locator("#accueil").boundingBox();
   assert.ok(hero.y < 60 && hero.height >= 800, "la salle 3D occupe le premier écran");
   assert.match(await page.textContent("#salle-titre"), /La salle d'exposition en 3D/);
-  assert.equal(await page.locator("#couloir img").count(), 5, "les premières œuvres aux murs du couloir");
+  assert.ok(await page.locator("#couloir img.toile").count() >= 8, "les œuvres circulent sur les murs du couloir");
   assert.equal(await page.locator("#scene, #h-img").count(), 0, "l'ancienne page des tableaux qui défilent est retirée");
   // Le couloir suit la souris.
   const ap = await page.locator(".salle-apercu").boundingBox();
@@ -443,7 +443,7 @@ test("salle d'exposition 3D : on entre, on passe d'un tableau à l'autre, on ouv
   await page.goto(SITE);
   await page.waitForSelector("article.work");
   // L'entrée : un couloir en relief avec les premières œuvres aux murs.
-  assert.equal(await page.locator("#couloir img").count(), 5);
+  assert.ok(await page.locator("#couloir img.toile").count() >= 8);
   await page.click("#salle-entrer");
   await page.waitForSelector("#salle3d[open] canvas.salle-canvas");
   assert.equal(await page.isVisible("#salle-erreur"), false, "la 3D s'affiche");
