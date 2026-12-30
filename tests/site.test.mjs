@@ -209,6 +209,16 @@ test("Souverain est en tête et vendu ; les autres œuvres sont en vente", async
   assert.deepEqual(etats[0], ["souverain", "Vendu", "Commander une œuvre sur mesure"]);
   for (const e of etats.slice(1)) assert.deepEqual(e.slice(1), ["En vente", "Acquérir cette œuvre"], e[0]);
   assert.equal(await page.getAttribute("#souverain img", "src"), "img/souverain.jpg");
+  // Tri façon boutique : toutes, disponibles, vendues.
+  assert.deepEqual(await page.$$eval("#filtres button", (l) => l.map((b) => b.textContent)), ["Toutes8", "Disponibles7", "Vendues1"]);
+  await page.click('#filtres [data-filtre="vendu"]');
+  assert.deepEqual(await page.$$eval("#works .work:not([hidden])", (l) => l.map((a) => a.id)), ["souverain"]);
+  await page.click('#filtres [data-filtre="dispo"]');
+  assert.equal(await page.locator("#works .work:not([hidden])").count(), 7);
+  await page.click('#filtres [data-filtre="tout"]');
+  assert.equal(await page.locator("#works .work:not([hidden])").count(), 8);
+  assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('#f button[type="submit"]')).backgroundColor), "rgb(193, 18, 31)", "« Envoyer la demande » en rouge");
+  assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector(".menu-scene")).backgroundColor), "rgb(251, 250, 247)", "menu sur fond blanc");
   await page.locator('#souverain a[data-oeuvre="Commande"]').click();
   assert.equal(await page.inputValue("#oeuvre"), "Commande");
   await page.close();
