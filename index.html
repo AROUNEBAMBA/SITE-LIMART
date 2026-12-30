@@ -214,41 +214,51 @@ html.menu-ouvert .logo img{filter:invert(1)}
 .affiche:not(:has(.affiche-texte)){justify-content:center}
 @media(max-width:767.98px){.affiche{padding:24px 18px;text-align:center;flex-direction:column}.affiche-texte{flex:none}.vignette{width:84px;height:105px}}
 
-/* ============ L'artiste : première page, façon magazine (portrait à gauche, texte à côté) ============ */
-#artiste{padding:48px 0 112px;background:var(--carte)}
-.art{display:grid;grid-template-columns:minmax(0,3.4fr) minmax(0,8.6fr);gap:clamp(40px,5vw,88px);align-items:start}
-.portrait{position:sticky;top:92px;margin:0;max-width:270px;width:100%;justify-self:end;animation:devoile 1.6s var(--glisse) both}
+/* ============ L'artiste : toute la présentation sur un seul écran (portrait à gauche, texte à côté) ============
+   Sur ordinateur, la taille du texte (--t) est ajustée par le script pour que tout tienne dans la hauteur de l'écran. */
+#artiste{--t:13px;background:var(--carte);padding:clamp(20px,3.2vh,40px) 0}
+.art{display:grid;grid-template-columns:minmax(0,2.3fr) minmax(0,9.7fr);gap:clamp(28px,3.4vw,56px);align-items:start}
+.portrait{margin:0;width:100%;max-width:240px;justify-self:end;overflow:hidden;animation:devoile 1.6s var(--glisse) both}
 @keyframes devoile{from{clip-path:inset(0 0 100% 0);transform:translateY(24px)}to{clip-path:inset(0);transform:none}}
+.portrait img{width:100%;aspect-ratio:832/1015;max-height:calc(100svh - 230px);object-fit:cover;object-position:50% 20%;animation:entree 2.4s var(--glisse) both}
+@keyframes entree{from{transform:scale(1.12)}to{transform:none}}
+.portrait figcaption{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 10px;white-space:nowrap;margin-top:10px;padding-top:8px;border-top:1px solid var(--line);font:400 9.5px/1.5 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--soft)}
 .art-texte > *{animation:monte 1.2s var(--glisse) both;animation-delay:calc(.3s + var(--k,0) * .14s)}
 .art-texte > :nth-child(2){--k:1}.art-texte > :nth-child(3){--k:2}.art-texte > :nth-child(4){--k:3}.art-texte > :nth-child(5){--k:4}
 @keyframes monte{from{opacity:0;transform:translateY(34px)}to{opacity:1;transform:none}}
-.portrait img{width:100%;aspect-ratio:832/1015;object-fit:cover;animation:entree 2.4s var(--glisse) both}
-@keyframes entree{from{transform:scale(1.12)}to{transform:none}}
-.portrait{overflow:hidden}
-.portrait figcaption{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;white-space:nowrap;margin-top:12px;padding-top:10px;border-top:1px solid var(--line);font:400 10px/1.4 var(--sans);letter-spacing:.22em;text-transform:uppercase;color:var(--soft)}
-.art-texte .etiquette{margin:6px 0 18px}
-.art-texte h1{font:500 clamp(48px,6vw,92px)/.95 var(--serif);letter-spacing:-.02em;margin:0}
-.art-texte .h1-sous{display:block;margin-top:16px;font:400 11px/1.5 var(--sans);letter-spacing:.26em;text-transform:uppercase;color:var(--soft)}
-.art .lead{font:400 clamp(20px,1.9vw,25px)/1.55 var(--serif);margin:34px 0 40px;padding-top:30px;border-top:1px solid var(--ink)}
-.art .lead::first-letter{float:left;font:500 4.1em/.8 var(--serif);margin:.06em .1em 0 0;color:var(--rouge)}
-.colonnes{column-count:2;column-gap:44px;column-rule:1px solid var(--line);font-size:14.5px;line-height:1.8;color:#2a2926}
-.colonnes h3{font:500 21px/1.2 var(--serif);margin:0 0 10px;break-after:avoid;color:var(--ink)}
-.colonnes h3::before{content:"";display:block;width:22px;height:1px;background:var(--rouge);margin:0 0 12px}
-.colonnes p{margin:0 0 14px;text-align:justify;hyphens:auto;-webkit-hyphens:auto}
-.colonnes p + h3{margin-top:26px}
-.colonnes .mots{font-size:13px;color:var(--soft)}
-.art-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:38px}
-@media(max-width:1199.98px){.colonnes{column-gap:34px}}
+.art-texte .etiquette{margin:0 0 8px;font-size:9.5px}
+.art-texte h1{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 22px;font:500 calc(var(--t) * 3.9)/1 var(--serif);letter-spacing:-.02em;margin:0}
+.art-texte .h1-sous{font:400 10px/1.5 var(--sans);letter-spacing:.26em;text-transform:uppercase;color:var(--soft)}
+.art .lead{font:400 calc(var(--t) * 1.36)/1.5 var(--serif);margin:calc(var(--t) * 1.1) 0 calc(var(--t) * 1.2);padding-top:calc(var(--t) * 1.1);border-top:1px solid var(--ink)}
+.art .lead::first-letter{float:left;font:500 3.3em/.8 var(--serif);margin:.06em .1em 0 0;color:var(--rouge)}
+.colonnes{column-count:var(--cols,3);column-gap:28px;column-rule:1px solid var(--line);font-size:var(--t);line-height:1.62;color:#2a2926}
+.colonnes h3{font:500 calc(var(--t) * 1.32)/1.2 var(--serif);margin:0 0 4px;break-after:avoid;color:var(--ink)}
+.colonnes h3::before{content:"";display:inline-block;vertical-align:middle;width:14px;height:1px;background:var(--rouge);margin:0 8px 3px 0}
+.colonnes p{margin:0 0 calc(var(--t) * .6);text-align:justify;hyphens:auto;-webkit-hyphens:auto}
+.colonnes p + h3{margin-top:calc(var(--t) * 1)}
+.art-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:calc(var(--t) * 1.3)}
+.lire-suite{display:none}
+.art-actions .btn{padding:11px 22px;font-size:10px}
+@media(min-width:992px){#artiste{min-height:calc(100svh - 60px);display:flex;align-items:center}#artiste > .wrap{width:100%}}
+@media(min-width:992px) and (max-width:1199.98px){.portrait{max-width:180px}.colonnes{column-gap:20px}}
 @media(max-width:991.98px){
-  #artiste{padding:36px 0 88px}
-  .art{grid-template-columns:minmax(0,1fr);gap:40px}
-  .portrait{position:static;justify-self:center;max-width:230px}
+  #artiste{--t:14px;--cols:2;padding:28px 0 64px}
+  .art{grid-template-columns:minmax(0,1fr);gap:28px}
+  .portrait{justify-self:center;max-width:200px}
   .art-texte{text-align:center}
-  .art .lead{text-align:left}
+  .art-texte h1{justify-content:center;font-size:clamp(40px,10vw,56px)}
+  .art .lead{text-align:left;font-size:18px}
   .colonnes{text-align:left}
   .art-actions{justify-content:center}
 }
-@media(max-width:767.98px){.colonnes{column-count:1}.portrait{max-width:190px}}
+@media(max-width:991.98px){
+  /* Sur tablette et téléphone : un aperçu du texte, puis « Lire toute la présentation » le déplie. */
+  .colonnes{max-height:9.5em;overflow:hidden;-webkit-mask-image:linear-gradient(#000 35%,transparent);mask-image:linear-gradient(#000 35%,transparent);transition:max-height .9s var(--glisse)}
+  .art.deplie .colonnes{max-height:none;-webkit-mask-image:none;mask-image:none}
+  .lire-suite{display:inline-flex;align-items:center;gap:10px;margin:12px auto 0;padding:8px 0;border:0;border-bottom:1px solid var(--ink);background:none;font:400 10.5px/1.4 var(--sans);letter-spacing:.2em;text-transform:uppercase;cursor:pointer}
+  .art.deplie .lire-suite{display:none}
+}
+@media(max-width:767.98px){.colonnes{column-count:1}.portrait{max-width:170px}.portrait figcaption{justify-content:center;letter-spacing:.12em;font-size:9px}.art .lead{font-size:16.5px}.art{gap:22px}}
 
 /* ============ La collection (centrée, chaque tableau s'agrandit au clic) ============ */
 #collection{padding:104px 0 120px}
@@ -432,7 +442,7 @@ dialog.visionneuse[open]{animation:ouvre .6s var(--doux)}
         <p class="etiquette">LIMART Galerie · Galerie d'art en ligne</p>
         <h1 id="artiste-titre">Lima Bamba<span class="h1-sous">Artiste peintre contemporaine</span></h1>
         <p class="lead">Lima Bamba est une artiste peintre contemporaine dont l'œuvre est née d'une nécessité intérieure. Hors de toute école et de toute tendance, elle construit une peinture d'abstraction expressive et spirituelle, où chaque toile est le témoin d'un passage : de l'absence à la présence, du vide à la renaissance.</p>
-        <div class="texte colonnes">
+        <div class="texte colonnes" id="artiste-texte">
         <h3>Démarche</h3>
         <p>Je peins pour traduire une transformation intérieure. Mes tableaux naissent d'une longue période de désert : désert affectif, psychologique, social, émotionnel, artistique. Une absence de liens, de regards, de langage, une présence dans le néant, aux frontières de l'inexistence. De ce vide est sortie une individuation : le passage lent et irréversible vers ce que je suis vraiment, hors des formes et des attentes qu'on me donnait.</p>
         <p>Je ne peins pas d'après un modèle et je ne cherche pas à reproduire quoi que ce soit. Chaque toile est travaillée sur la durée : des jours, des nuits, parfois des mois et des années. Je recouvre, je reprends, je transforme. Un tableau n'est jamais figé tant qu'il n'a pas dit ce qu'il avait à dire.</p>
@@ -453,6 +463,7 @@ dialog.visionneuse[open]{animation:ouvre .6s var(--doux)}
         <p>LIMART est la galerie d'art en ligne de l'artiste peintre Lima Bamba. On y découvre ses peintures originales : des tableaux abstraits et une peinture contemporaine sur toile, dans une abstraction expressive proche de l'art brut. Chaque tableau est une œuvre d'art unique, enregistrée au registre LIMART avec son matricule et son certificat d'authenticité.</p>
         <p>Pour acheter un tableau en ligne, réserver une peinture originale ou commander une œuvre sur mesure, écrivez directement à la galerie : par le formulaire, par e-mail, par téléphone ou par WhatsApp. Chaque acquisition se fait sur demande privée, en lien personnel avec l'artiste.</p>
         </div>
+        <button type="button" class="lire-suite" id="lire-suite" aria-expanded="false" aria-controls="artiste-texte">Lire toute la présentation</button>
         <div class="art-actions"><a class="btn plein" href="#accueil">Découvrir les œuvres</a><a class="btn" href="#contact">Contacter la galerie</a></div>
       </div>
     </div>
@@ -924,6 +935,29 @@ addEventListener('scroll',()=>hd.classList.toggle('defile',scrollY>8),{passive:t
 const vus='IntersectionObserver' in window&&!calme.matches?new IntersectionObserver(l=>l.forEach(e=>{if(e.isIntersecting){e.target.classList.add('vu');vus.unobserve(e.target)}}),{rootMargin:'0px 0px -6% 0px',threshold:.06}):null;
 function reveler(els){if(!vus)return;els.forEach(el=>{if(el.classList.contains('revele'))return;el.classList.add('revele');vus.observe(el)})}
 reveler(document.querySelectorAll('.titre-section,.affiche,.ct'));
+
+
+// L'artiste sur un seul écran : on réduit le texte juste ce qu'il faut pour que tout tienne dans la hauteur.
+{
+  const sec=$('artiste'), art=sec.querySelector('.art');
+  const ajuster=()=>{
+    if(innerWidth<992){sec.style.removeProperty('--t');sec.style.removeProperty('--cols');return}
+    const place=innerHeight-(document.querySelector('header').offsetHeight||60)-parseFloat(getComputedStyle(sec).paddingTop)*2;
+    // D'abord 3 colonnes ; si le texte ne tient pas, 4 colonnes plutôt qu'un texte trop petit.
+    for(const cols of [3,4]){
+      sec.style.setProperty('--cols',cols);
+      let t=14.5;
+      sec.style.setProperty('--t',t+'px');
+      while(t>11&&art.offsetHeight>place){t-=.25;sec.style.setProperty('--t',t+'px')}
+      if(art.offsetHeight<=place)return;
+    }
+    let t=11;
+    while(t>9.5&&art.offsetHeight>place){t-=.25;sec.style.setProperty('--t',t+'px')}
+  };
+  let attente; addEventListener('resize',()=>{clearTimeout(attente);attente=setTimeout(ajuster,120)});
+  ajuster(); document.fonts?.ready.then(ajuster);
+  $('lire-suite').addEventListener('click',e=>{art.classList.add('deplie');e.currentTarget.setAttribute('aria-expanded','true')});
+}
 
 /* ---------- Visite automatique (motion design) ----------
    À l'arrivée, la présentation de l'artiste s'anime ; puis le site glisse seul vers les œuvres,

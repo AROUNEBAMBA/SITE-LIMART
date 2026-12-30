@@ -401,6 +401,27 @@ test("visite automatique : la présentation, puis le site descend seul aux œuvr
   await page.close();
 });
 
+test("l'artiste tient sur un seul écran d'ordinateur ; sur téléphone, « Lire toute la présentation » déplie le texte", async () => {
+  for (const [w, h] of [[1920, 1080], [1366, 768], [1280, 720]]) {
+    const page = await navigateur.newPage({ viewport: { width: w, height: h } });
+    await page.goto(SITE);
+    await page.waitForSelector("article.work");
+    await page.waitForTimeout(300);
+    const bas = await page.evaluate(() => document.getElementById("artiste").getBoundingClientRect().bottom);
+    assert.ok(bas <= h + 1, `${w}×${h} : toute la présentation est visible (bas à ${bas})`);
+    assert.equal(await page.isVisible("#lire-suite"), false);
+    await page.close();
+  }
+  const page = await navigateur.newPage({ viewport: { width: 390, height: 844 } });
+  await page.goto(SITE);
+  const avant = await page.locator("#artiste-texte").evaluate((e) => e.getBoundingClientRect().height);
+  await page.click("#lire-suite");
+  const apres = await page.locator("#artiste-texte").evaluate((e) => e.getBoundingClientRect().height);
+  assert.ok(apres > avant * 3, "le texte se déplie");
+  assert.equal(await page.isVisible("#lire-suite"), false);
+  await page.close();
+});
+
 test("le navigateur bloque un envoi sans nom ni e-mail", async () => {
   const page = await navigateur.newPage();
   await page.goto(SITE + "#contact");
@@ -481,11 +502,13 @@ test("en-tête fin sans barre noire, menu du téléphone ; téléphone et e-mail
 test("bouton rouge « Laisser un message » : visible partout, mène au formulaire, le message est enregistré", async () => {
   const page = await navigateur.newPage();
   await page.goto(SITE);
+  await page.waitForSelector("article.work");
   const b = page.locator("#bouton-message");
   assert.ok(await b.isVisible());
   assert.equal((await b.textContent()).trim(), "Laisser un message");
   assert.equal(await b.evaluate((e) => getComputedStyle(e).backgroundColor), "rgb(193, 18, 31)", "rouge");
-  await page.evaluate(() => window.scrollTo(0, 2500));
+  await page.evaluate(() => document.getElementById("collection").scrollIntoView());
+  await page.waitForTimeout(300);
   assert.ok(await b.isVisible(), "reste visible en descendant");
   await b.click();
   assert.equal(await page.inputValue("#oeuvre"), "Simple message");
