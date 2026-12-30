@@ -236,11 +236,16 @@ test("première page : la salle d'exposition en 3D (couloir en relief qui suit l
   assert.ok(await page.evaluate(() => !!document.getElementById("salle-titre").closest("[data-salle]")), "tout le panneau fait entrer dans la salle");
   assert.ok(await page.locator("#couloir img.toile").count() >= 8, "les œuvres circulent sur les murs du couloir");
   assert.equal(await page.locator("#scene, #h-img").count(), 0, "l'ancienne page des tableaux qui défilent est retirée");
-  // Le couloir suit la souris.
+  // À l'ouverture : la vue d'ensemble de la salle, immobile (même quand la souris passe dessus).
+  assert.match(await page.textContent("#salle-indice"), /8 œuvres/);
+  const vue = () => page.evaluate(() => document.querySelector(".couloir-mouv").style.transform);
+  const avant = await vue();
   const ap = await page.locator(".salle-apercu").boundingBox();
   await page.mouse.move(ap.x + ap.width * 0.9, ap.y + ap.height * 0.3);
   await page.mouse.move(ap.x + ap.width * 0.95, ap.y + ap.height * 0.25);
-  assert.ok(parseFloat(await page.locator("#couloir").evaluate((e) => e.style.getPropertyValue("--ry"))) > 3, "le couloir tourne vers la souris");
+  await page.waitForTimeout(3000);
+  assert.equal(await vue(), avant, "la vue d'ensemble reste immobile");
+  assert.match(await page.textContent("#salle-indice"), /8 œuvres/);
   await page.click("#accueil a[href='#collection']");
   await page.waitForFunction(() => Math.abs(document.getElementById("collection").getBoundingClientRect().top) < 60);
   assert.deepEqual(erreurs, []);

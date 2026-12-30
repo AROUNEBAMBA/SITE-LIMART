@@ -923,7 +923,8 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-salle]')&&!e.ta
     cam.s+=d*(1-Math.exp(-dt/230)); dessiner(); cam.anim=requestAnimationFrame(animer);
   };
   const aller=t=>{const n=COULOIR.murs.length;cam.cible=Math.min(n-1,Math.max(-1,t));if(!cam.anim)cam.anim=requestAnimationFrame(animer)};
-  let derniere=performance.now()-5000;
+  // À l'ouverture : la vue d'ensemble de la salle, immobile pendant 15 secondes.
+  let derniere=performance.now(), depuisVue=performance.now(), dernierPas=0;
   const geste=()=>{derniere=performance.now()};
   document.addEventListener('salle-prete',()=>{affiche=null;cam.s=Math.min(cam.s,COULOIR.murs.length-1);cam.cible=Math.min(cam.cible,COULOIR.murs.length-1);dessiner()});
   new ResizeObserver(()=>dessiner()).observe(ap);
@@ -950,16 +951,19 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-salle]')&&!e.ta
     const t={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];
     if(t){e.preventDefault();geste();aller(Math.round(cam.cible)+t)}
   });
-  // La visite seule : une œuvre toutes les 5 secondes quand personne ne touche à rien, puis on revient à l'entrée.
+  // La visite seule, quand personne ne touche à rien : la vue d'ensemble reste 15 secondes, puis une œuvre
+  // toutes les 5 secondes, et l'on revient à la vue d'ensemble.
   if(!calme.matches)setInterval(()=>{
-    const n=COULOIR.murs.length;
-    if(!n||document.hidden||!COULOIR.visible||depart||salleD.open||performance.now()-derniere<9000*kv)return;
-    aller(cam.cible>=n-1?-1:Math.round(cam.cible)+1);
-  },5000*kv);
+    const n=COULOIR.murs.length, t=performance.now();
+    if(!n||document.hidden||!COULOIR.visible||depart||salleD.open||t-derniere<9000*kv)return;
+    if(cam.cible<0?t-depuisVue<15000*kv:t-dernierPas<5000*kv)return;
+    const suite=cam.cible>=n-1?-1:Math.round(cam.cible)+1;
+    if(suite<0)depuisVue=t;
+    dernierPas=t;
+    aller(suite);
+  },500*kv);
   dessiner();
-  if(!calme.matches){
-    hero.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||depart)return;const r=hero.getBoundingClientRect(),ry=((e.clientX-r.left)/r.width-.5)*8,rx=(.5-(e.clientY-r.top)/r.height)*5;c.style.setProperty('--ry',ry.toFixed(2)+'deg');c.style.setProperty('--rx',rx.toFixed(2)+'deg');cam.ry=ry*.6;cam.rx=-rx*.5;if(!cam.anim)dessiner()},{passive:true});
-    hero.addEventListener('pointerleave',()=>{c.style.removeProperty('--rx');c.style.removeProperty('--ry');cam.rx=cam.ry=0;if(!cam.anim)dessiner()});
+  {
 
   }
 }
