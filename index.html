@@ -265,10 +265,13 @@ html.menu-ouvert .menu-btn{color:#f5f4f0}
 .couloir img{position:absolute;object-fit:cover;box-shadow:0 14px 22px -10px rgba(0,0,0,.5);outline:3px solid #151413}
 .couloir .toile{position:absolute;left:0;top:0;width:96px;height:120px;transform-origin:50% 50%;backface-visibility:hidden;will-change:transform,opacity}
 /* Les calques par-dessus : le verre laisse voir la galerie. */
-.hero-calques{position:relative;z-index:3;height:100%;display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);grid-template-rows:1fr auto;gap:16px;padding-top:clamp(20px,4svh,44px);padding-bottom:clamp(60px,11svh,120px);pointer-events:none}
+.hero-calques{position:relative;z-index:3;height:100%;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:1fr auto;gap:16px;padding-top:clamp(16px,3svh,36px);padding-bottom:clamp(60px,11svh,120px);pointer-events:none}
 .hero-calques > *{pointer-events:auto}
 .verre{background:rgba(255,253,249,.2);-webkit-backdrop-filter:blur(10px) saturate(1.2);backdrop-filter:blur(10px) saturate(1.2);border:1px solid rgba(255,255,255,.5);box-shadow:0 24px 50px -36px rgba(30,22,16,.5),inset 0 1px 0 rgba(255,255,255,.6)}
-.hero-texte{align-self:start;justify-self:start;padding:16px 20px 18px}
+.hero-texte{grid-column:1;grid-row:1;align-self:start;justify-self:center;text-align:center;max-width:380px;padding:14px 22px 16px;cursor:pointer;transition:background .5s var(--doux),transform .8s var(--glisse)}
+.hero-texte:hover{background:rgba(255,253,249,.5);transform:translateY(-2px)}
+.hero-texte > p:not(.etiquette){margin-left:auto !important;margin-right:auto !important}
+.hero-texte .salle-liens{justify-content:center}
 #accueil .etiquette{color:#4d463f;margin:0 0 8px;font-size:8.5px;letter-spacing:.24em}
 #accueil h2{margin:0;color:var(--ink);font:500 clamp(22px,1.9vw,30px)/1.1 var(--serif)}
 #accueil h2 em{font-style:italic;color:#8a6a3c}
@@ -278,23 +281,23 @@ html.menu-ouvert .menu-btn{color:#f5f4f0}
 #accueil .btn.plein:hover{background:var(--rouge);border-color:var(--rouge)}
 .salle-liens .lien-doux{color:var(--ink);font-size:8.5px;letter-spacing:.22em;text-transform:uppercase;text-decoration:none;border-bottom:1px solid rgba(17,17,16,.4);padding-bottom:3px}
 .salle-liens .lien-doux:hover{border-color:var(--ink)}
-.hero-artiste{grid-column:1;grid-row:2;align-self:end;justify-self:start;background:rgba(255,253,249,.42);display:flex;gap:12px;align-items:center;padding:9px 16px 9px 9px;text-decoration:none;color:var(--ink);transition:background .5s var(--doux),transform .8s var(--glisse)}
+.hero-artiste{position:absolute;z-index:4;left:calc((100% - 100vw) / 2 + clamp(14px,2vw,32px));bottom:clamp(70px,13svh,140px);max-width:250px;background:rgba(255,253,249,.72);display:flex;gap:10px;align-items:center;padding:7px 12px 7px 7px;text-decoration:none;color:var(--ink);transition:background .5s var(--doux),transform .8s var(--glisse)}
 .hero-artiste:hover{background:rgba(255,253,249,.8);transform:translateY(-3px)}
-.hero-artiste img{flex:none;width:58px;height:70px;object-fit:cover;object-position:50% 20%}
-.hero-artiste b{display:block;font:500 18px/1.1 var(--serif)}
-.hero-artiste small{display:block;margin-top:3px;font-size:7.5px;letter-spacing:.22em;text-transform:uppercase;color:#4d463f}
-.hero-artiste em{display:block;margin-top:5px;font:italic 400 12px/1.4 var(--serif);color:#2d2924;max-width:220px}
-.hero-artiste u{display:inline-block;margin-top:5px;font-size:8px;letter-spacing:.2em;text-transform:uppercase;text-decoration:none;border-bottom:1px solid var(--rouge);padding-bottom:2px}
+.hero-artiste img{flex:none;width:44px;height:54px;object-fit:cover;object-position:50% 20%}
+.hero-artiste b{display:block;font:500 15px/1.1 var(--serif)}
+.hero-artiste small{display:block;margin-top:3px;font-size:6.5px;letter-spacing:.2em;text-transform:uppercase;color:#4d463f}
+.hero-artiste em{display:none}
+.hero-artiste u{display:inline-block;margin-top:4px;font-size:7px;letter-spacing:.2em;text-transform:uppercase;text-decoration:none;border-bottom:1px solid var(--rouge);padding-bottom:2px}
 @media(max-width:991.98px){.hero-calques{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:575.98px){
   #accueil.salle-hero{height:calc(100svh - 44px);min-height:560px}
   .hero-calques{gap:10px;padding-top:12px;padding-bottom:40px}
-  .hero-texte{justify-self:center;padding:12px 16px 14px;text-align:center}
+  .hero-texte{padding:12px 16px 14px}
   #accueil h2{font-size:21px}
   .hero-texte > p:not(.etiquette){display:none}
   #accueil .etiquette{margin-bottom:5px;font-size:8px}
   .salle-liens{justify-content:center;margin-top:10px}
-  .hero-artiste{padding:8px 12px 8px 8px;gap:10px}.hero-artiste img{width:46px;height:56px}.hero-artiste b{font-size:16px}.hero-artiste em{display:none}
+  .hero-artiste{padding:6px 10px 6px 6px;gap:8px}.hero-artiste img{width:38px;height:46px}.hero-artiste b{font-size:14px}
 }
 
 /* ============ Salle d'exposition 3D : la visite ============ */
@@ -491,9 +494,9 @@ dialog.visionneuse[open]{animation:ouvre .6s var(--doux)}
 <section id="accueil" class="salle-hero" aria-labelledby="salle-titre">
   <button type="button" class="salle-apercu" data-salle aria-label="Entrer dans la salle d'exposition en 3D"><span class="couloir-avance" id="couloir-avance"><span class="couloir-mouv"><span class="couloir" id="couloir"><span class="c-sol"></span><span class="c-plafond"></span><span class="c-gauche"></span><span class="c-droite"></span><span class="c-fond"></span></span></span></span></button>
   <div class="wrap hero-calques">
-    <div class="verre hero-texte">
+    <div class="verre hero-texte" data-salle title="Entrer dans la salle d'exposition">
       <p class="etiquette">LIMART Galerie · Visite virtuelle</p>
-      <h2 id="salle-titre">La salle d'exposition <em>en 3D</em></h2>
+      <h2 id="salle-titre">La salle d'exposition</h2>
       <p>Entrez dans la galerie : chaque tableau a son mur, sa lumière et son cartel. Glissez pour regarder autour de vous, cliquez sur une œuvre pour vous en approcher, puis ouvrez sa fiche.</p>
       <div class="salle-liens"><button type="button" class="btn plein" id="salle-entrer" data-salle>Entrer dans la salle 3D</button><a class="lien-doux" href="#collection">Voir la collection</a></div>
     </div>
@@ -783,7 +786,7 @@ async function entrerSalle(){
   salle.demarrer();salle.vueEnsemble();
   const aide=$('salle-aide');aide.classList.remove('cachee');setTimeout(()=>aide.classList.add('cachee'),5000);
 }
-document.addEventListener('click',e=>{if(e.target.closest('[data-salle]'))entrerSalle()});
+document.addEventListener('click',e=>{if(e.target.closest('[data-salle]')&&!e.target.closest('a[href]'))entrerSalle()});
 {
   const hero=$('accueil'), c=$('couloir'), av=$('couloir-avance');
   // Le couloir remplit son cadre, à toutes les tailles d'écran.

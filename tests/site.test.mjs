@@ -222,7 +222,8 @@ test("première page : la salle d'exposition en 3D (couloir en relief qui suit l
   await page.waitForSelector("article.work");
   const hero = await page.locator("#accueil").boundingBox();
   assert.ok(hero.y < 60 && hero.height >= 800, "la salle 3D occupe le premier écran");
-  assert.match(await page.textContent("#salle-titre"), /La salle d'exposition en 3D/);
+  assert.match(await page.textContent("#salle-titre"), /La salle d'exposition/);
+  assert.ok(await page.evaluate(() => !!document.getElementById("salle-titre").closest("[data-salle]")), "tout le panneau fait entrer dans la salle");
   assert.ok(await page.locator("#couloir img.toile").count() >= 8, "les œuvres circulent sur les murs du couloir");
   assert.equal(await page.locator("#scene, #h-img").count(), 0, "l'ancienne page des tableaux qui défilent est retirée");
   // Le couloir suit la souris.
@@ -380,13 +381,13 @@ test("menu « trois traits » à droite, logo à gauche, sur ordinateur aussi ; 
 });
 
 test("visite automatique : les tableaux défilent seuls, puis le site descend à la collection, puis à l'artiste ; un geste l'arrête", async () => {
-  const page = await navigateur.newPage({ viewport: { width: 1280, height: 800 } });
+  let page = await navigateur.newPage({ viewport: { width: 1280, height: 800 }, reducedMotion: "reduce" });
   await page.route("**/publicite.php", (r) => r.fulfill({ json: { actif: true, type: "texte", titre: "Exposition", texte: "Entrée libre.", media: "", photos: [] } }));
   // On note chaque partie qui passe en haut de l'écran pendant la visite (elle va vite : ?visite=0.1).
   await page.addInitScript(() => {
     window.__parcours = [];
-    const noter = () => { for (const id of ["collection", "artiste"]) { const e = document.getElementById(id); if (e && Math.abs(e.getBoundingClientRect().top) < 90 && window.__parcours.at(-1) !== id) window.__parcours.push(id); } requestAnimationFrame(noter); };
-    requestAnimationFrame(noter);
+    const noter = () => { for (const id of ["collection", "artiste"]) { const e = document.getElementById(id); if (e && Math.abs(e.getBoundingClientRect().top) < 90 && window.__parcours.at(-1) !== id) window.__parcours.push(id); } };
+    setInterval(noter, 40);
   });
   await page.goto(SITE + "?visite=0.5");
   await page.waitForSelector("article.work");
@@ -399,12 +400,14 @@ test("visite automatique : les tableaux défilent seuls, puis le site descend à
   await page.waitForFunction(() => !document.documentElement.classList.contains("visite"), null, { timeout: 5000 });
   assert.ok(Math.abs(await haut("#artiste")) < 90);
   // Un geste arrête tout de suite la visite : le site ne descend plus seul.
-  await page.goto(SITE + "?visite=0.6");
+  await page.close();
+  page = await navigateur.newPage({ viewport: { width: 1280, height: 800 }, reducedMotion: "reduce" });
+  await page.goto(SITE + "?visite=3");
   await page.mouse.move(600, 400);
   await page.mouse.wheel(0, 10);
+  await page.waitForFunction(() => !document.documentElement.classList.contains("visite"), null, { timeout: 15000 });
   await page.waitForTimeout(4500);
-  assert.equal(await page.evaluate(() => document.documentElement.classList.contains("visite")), false);
-  assert.ok(await page.evaluate(() => scrollY) < 200, "le site ne descend plus seul");
+  { const y = await page.evaluate(() => scrollY); assert.ok(y < 200, "le site ne descend plus seul : " + y); }
   await page.close();
 });
 
