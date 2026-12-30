@@ -268,9 +268,14 @@ html.menu-ouvert .menu-btn{color:#f5f4f0}
 .hero-calques{position:relative;z-index:3;height:100%;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:1fr auto;gap:16px;padding-top:clamp(16px,3svh,36px);padding-bottom:clamp(60px,11svh,120px);pointer-events:none}
 .hero-calques > *{pointer-events:auto}
 .verre{background:rgba(255,253,249,.2);-webkit-backdrop-filter:blur(10px) saturate(1.2);backdrop-filter:blur(10px) saturate(1.2);border:1px solid rgba(255,255,255,.5);box-shadow:0 24px 50px -36px rgba(30,22,16,.5),inset 0 1px 0 rgba(255,255,255,.6)}
-.hero-texte{grid-column:1;grid-row:1;align-self:start;justify-self:center;text-align:center;max-width:380px;padding:14px 22px 16px;cursor:pointer;transition:background .5s var(--doux),transform .8s var(--glisse)}
-.hero-texte:hover{background:rgba(255,253,249,.5);transform:translateY(-2px)}
-.hero-texte > p:not(.etiquette){margin-left:auto !important;margin-right:auto !important}
+.hero-texte{grid-column:1;grid-row:1 / -1;align-self:end;justify-self:center;margin-bottom:calc(clamp(70px,13svh,140px) - clamp(60px,11svh,120px));text-align:center;width:fit-content;max-width:330px;padding:10px 22px 12px;background:rgba(255,253,249,.72);cursor:pointer;transition:background .5s var(--doux),transform .8s var(--glisse)}
+.hero-texte:hover{background:rgba(255,253,249,.9);transform:translateY(-2px)}
+.hero-texte > p:not(.etiquette){display:none}
+#accueil .hero-texte h2{font-size:clamp(17px,1.4vw,22px)}
+#accueil .hero-texte .etiquette{margin-bottom:5px;font-size:7px}
+.hero-texte .salle-liens{margin-top:9px;gap:8px 14px}
+#accueil .hero-texte .btn.plein{padding:8px 13px;font-size:8px}
+.hero-texte .salle-liens .lien-doux{font-size:7.5px}
 .hero-texte .salle-liens{justify-content:center}
 #accueil .etiquette{color:#4d463f;margin:0 0 8px;font-size:8.5px;letter-spacing:.24em}
 #accueil h2{margin:0;color:var(--ink);font:500 clamp(22px,1.9vw,30px)/1.1 var(--serif)}
@@ -292,7 +297,7 @@ html.menu-ouvert .menu-btn{color:#f5f4f0}
 @media(max-width:575.98px){
   #accueil.salle-hero{height:calc(100svh - 44px);min-height:560px}
   .hero-calques{gap:10px;padding-top:12px;padding-bottom:40px}
-  .hero-texte{padding:12px 16px 14px}
+  .hero-texte{padding:9px 14px 10px;margin-bottom:calc(clamp(70px,13svh,140px) + 34px)}
   #accueil h2{font-size:21px}
   .hero-texte > p:not(.etiquette){display:none}
   #accueil .etiquette{margin-bottom:5px;font-size:8px}
