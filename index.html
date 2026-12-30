@@ -270,7 +270,7 @@ html.menu-ouvert .menu-btn{color:var(--ink)}
 @media(max-width:991.98px){#works{grid-template-columns:repeat(2,minmax(0,1fr));gap:56px 24px}}
 /* ============ Première page : la galerie en 3D sur tout l'écran, les textes sur des panneaux de verre ============ */
 #accueil.salle-hero{position:relative;height:calc(100svh - 46px);min-height:560px;overflow:hidden;background:#e9e3d9;isolation:isolate}
-.salle-apercu{position:absolute;inset:0;z-index:0;display:block;width:100%;height:100%;padding:0;border:0;background:#e9e3d9;cursor:pointer;overflow:hidden;perspective:calc(620px * var(--echelle,1));perspective-origin:50% 50%}
+.salle-apercu{position:absolute;inset:0;z-index:0;display:block;width:100%;height:100%;padding:0;border:0;background:#e9e3d9;cursor:pointer;overflow:hidden;perspective:var(--persp,calc(620px * var(--echelle,1)));perspective-origin:50% 50%}
 
 .salle-apercu::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 90% at 50% 45%,transparent 55%,rgba(40,32,26,.28));z-index:2}
 .couloir-avance{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d;transform:translateZ(calc(var(--avance,0px) * var(--echelle,1)));transition:transform .45s var(--doux)}
@@ -289,11 +289,11 @@ html.menu-ouvert .menu-btn{color:var(--ink)}
 .couloir{position:absolute;left:-280px;top:-160px;scale:var(--echelle,1) var(--echelle,1) var(--echelle,1);width:560px;height:320px;transform-style:preserve-3d;transition:transform 1.1s var(--glisse)}
 .couloir > span{display:block;position:absolute;transform-style:preserve-3d;backface-visibility:hidden}
 .c-fond{inset:0;transform:translateZ(calc(var(--P,760px) * -1));background:radial-gradient(ellipse at 50% 30%,#fdfbf7,#dcd5c9)}
-.c-gauche,.c-droite{top:0;width:var(--P,760px);height:320px;background:linear-gradient(90deg,#f3eee6,#c9c1b4)}
-.c-gauche{left:0;transform-origin:0 50%;transform:rotateY(90deg)}
-.c-droite{right:0;transform-origin:100% 50%;transform:rotateY(-90deg);background:linear-gradient(270deg,#f3eee6,#c9c1b4)}
-.c-sol{left:0;bottom:0;width:560px;height:var(--P,760px);transform-origin:50% 100%;transform:rotateX(90deg);background:repeating-linear-gradient(90deg,#4a3c33 0 56px,#3d3129 56px 112px),#3d3129;box-shadow:inset 0 -260px 200px -60px rgba(0,0,0,.45)}
-.c-plafond{left:0;top:0;width:560px;height:var(--P,760px);transform-origin:50% 0;transform:rotateX(-90deg);background:linear-gradient(#faf7f1,#e2dbcf)}
+.c-gauche,.c-droite{top:0;width:calc(var(--P,760px) + var(--Q,0px));height:320px;background:linear-gradient(90deg,#f3eee6,#c9c1b4)}
+.c-gauche{left:0;transform-origin:0 50%;transform:translateZ(var(--Q,0px)) rotateY(90deg)}
+.c-droite{right:0;transform-origin:100% 50%;transform:translateZ(var(--Q,0px)) rotateY(-90deg);background:linear-gradient(270deg,#f3eee6,#c9c1b4)}
+.c-sol{left:0;bottom:0;width:560px;height:calc(var(--P,760px) + var(--Q,0px));transform-origin:50% 100%;transform:translateZ(var(--Q,0px)) rotateX(90deg);background:repeating-linear-gradient(90deg,#4a3c33 0 56px,#3d3129 56px 112px),#3d3129;box-shadow:inset 0 -260px 200px -60px rgba(0,0,0,.45)}
+.c-plafond{left:0;top:0;width:560px;height:calc(var(--P,760px) + var(--Q,0px));transform-origin:50% 0;transform:translateZ(var(--Q,0px)) rotateX(-90deg);background:linear-gradient(#faf7f1,#e2dbcf)}
 .c-plafond::after{content:"";position:absolute;left:50%;top:8%;width:4px;height:84%;margin-left:-2px;background:#fff7e6;box-shadow:0 0 24px 6px rgba(255,240,210,.8)}
 .couloir img{position:absolute;object-fit:cover;box-shadow:0 14px 22px -10px rgba(0,0,0,.5);outline:3px solid #151413}
 .couloir .toile{position:absolute;left:0;top:0;width:96px;height:120px;transform-origin:50% 50%;backface-visibility:hidden}
@@ -814,6 +814,7 @@ document.addEventListener('click',e=>{
 // L'entrée : une grande salle de galerie en relief (CSS). Toutes les œuvres y sont accrochées, immobiles,
 // dans l'ordre de la collection : le mur de gauche, le mur du fond, puis le mur de droite.
 // Une œuvre ajoutée prend sa place à la suite des autres ; la salle s'allonge s'il le faut.
+const PERSP=.95;
 const COULOIR={L:560,P:760,H:320,w:96,h:120,pas:190,toiles:[],murs:[],oeuvres:[],visible:true};
 function couloir(liste){
   const c=$('couloir'); if(!c||!liste.length)return;
@@ -876,7 +877,7 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-salle]')&&!e.ta
 {
   const hero=$('accueil'), c=$('couloir'), av=$('couloir-avance');
   // Le couloir remplit son cadre, à toutes les tailles d'écran.
-  new ResizeObserver(([e])=>{const r=e.contentRect;hero.style.setProperty('--echelle',(Math.max(r.width/560,r.height/320)*1.02).toFixed(3))}).observe(hero.querySelector('.salle-apercu'));
+  new ResizeObserver(([e])=>{const r=e.contentRect;hero.style.setProperty('--echelle',(Math.max(r.width/560,r.height/320)*1.02).toFixed(3));hero.style.setProperty('--persp',(r.height*PERSP).toFixed(0)+'px')}).observe(hero.querySelector('.salle-apercu'));
   // Parcourir la salle : on glisse (doigt ou souris) pour aller d'une œuvre à l'autre ; la caméra marche
   // jusqu'au tableau et se place face à lui. Flèches à l'écran et au clavier. Un simple clic fait entrer
   // dans la salle 3D. Sans geste du visiteur, la visite avance seule, doucement, d'œuvre en œuvre.
@@ -884,15 +885,21 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-salle]')&&!e.ta
   const q=new URLSearchParams(location.search), kv=parseFloat(q.get('visite'))||1;
   const cam={s:-1,cible:-1,anim:0,rx:0,ry:0};
   const echelle=()=>parseFloat(hero.style.getPropertyValue('--echelle'))||1;
-  const VUE={x:280,y:0,z:620,phi:0};
+  // Un objectif « grand angle » : on voit toute la salle (sol, plafond, murs), pas seulement un mur.
+  const focale=()=>ap.getBoundingClientRect().height*PERSP;
+  // La vue d'ensemble : debout à l'entrée de la salle.
+  const vue=()=>({x:280,y:0,z:focale()/echelle(),phi:0});
+  // Devant une œuvre : le visiteur se tient de biais, dans la salle, à bonne distance ; le tableau est au centre,
+  // et on voit autour de lui le mur, le sol, le plafond et le reste de la salle.
   const pose=k=>{
-    const m=COULOIR.murs[k]; if(k<0||!m)return VUE;
-    const r=ap.getBoundingClientRect(), D=620*echelle();
-    // Le tableau occupe un bon tiers de l'écran, un peu au-dessus du milieu (le cadre du bas reste libre).
-    let d=Math.max(COULOIR.h*D/(.4*r.height),COULOIR.w*D/(.55*r.width));
-    // (La caméra peut reculer au-delà du mur d'en face : vu de dos, ce mur est invisible. Le tableau garde ainsi
-    // la même taille sur tous les écrans, même très larges.)
-    return {x:m.x+m.nx*d,y:COULOIR.h*.34,z:m.z+m.nz*d,phi:-m.a};
+    const m=COULOIR.murs[k]; if(k<0||!m)return vue();
+    const {L}=COULOIR;
+    const zmax=vue().z;
+    let cx,cz;
+    if(m.nz){cx=(m.x+L/2)/2;cz=Math.min(zmax,m.z+640)}       // mur du fond : on lui fait face, de loin
+    else{cx=m.nx>0?L-140:140;cz=Math.min(zmax-120,m.z+430)}  // murs de côté : on regarde de biais, depuis l'autre côté
+    const vx=m.x-cx, vz=m.z-cz;
+    return {x:cx,y:COULOIR.h*.2,z:cz,phi:Math.atan2(vx,-vz)*180/Math.PI};
   };
   const ecrire=k=>{
     const n=COULOIR.murs.length, o=COULOIR.oeuvres[k];
@@ -902,7 +909,9 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-salle]')&&!e.ta
   let affiche=null;
   const dessiner=()=>{
     const n=COULOIR.murs.length, s=Math.min(n-1,Math.max(-1,cam.s)), i=Math.floor(s), f=s-i, a=pose(i), b=f>1e-4?pose(i+1):a;
-    const x=a.x+(b.x-a.x)*f, y=a.y+(b.y-a.y)*f, z=a.z+(b.z-a.z)*f, phi=a.phi+(b.phi-a.phi)*f, e=echelle(), D=620*e;
+    const x=a.x+(b.x-a.x)*f, y=a.y+(b.y-a.y)*f, z=a.z+(b.z-a.z)*f, phi=a.phi+(b.phi-a.phi)*f, e=echelle(), D=focale();
+    // La salle se prolonge jusque derrière le visiteur : quand il regarde de côté, il voit encore la salle.
+    c.style.setProperty('--Q',Math.max(0,focale()/e-50).toFixed(0)+'px');
     mouv.style.transform=`translateZ(${D.toFixed(1)}px) rotateX(${cam.rx.toFixed(2)}deg) rotateY(${(phi+cam.ry).toFixed(2)}deg) translate3d(${(-(x-280)*e).toFixed(1)}px,${(-y*e).toFixed(1)}px,${(-z*e).toFixed(1)}px)`;
     const k=Math.round(s); if(k!==affiche){affiche=k;ecrire(k)}
   };
