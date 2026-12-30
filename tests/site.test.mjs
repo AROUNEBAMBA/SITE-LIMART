@@ -228,7 +228,7 @@ test("première page : la salle d'exposition en 3D (couloir en relief qui suit l
   const page = await navigateur.newPage({ viewport: { width: 1440, height: 900 } });
   const erreurs = [];
   page.on("pageerror", (e) => erreurs.push(e.message));
-  await page.goto(SITE);
+  await page.goto(SITE + "?visite=100"); // (la visite seule attend : la vue d'ensemble reste affichée pendant la vérification)
   await page.waitForSelector("article.work");
   const hero = await page.locator("#accueil").boundingBox();
   assert.ok(hero.y < 60 && hero.height >= 800, "la salle 3D occupe le premier écran");
