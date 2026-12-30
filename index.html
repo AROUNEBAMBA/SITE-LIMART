@@ -54,63 +54,55 @@ button{font-family:inherit;color:inherit}
 .revele.vu{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
-/* ============ En-tête : logo à gauche, menu « trois traits » à droite ============ */
-html{scroll-padding-top:72px}
-header{position:sticky;top:0;z-index:50;background:rgba(245,244,240,.82);-webkit-backdrop-filter:saturate(1.3) blur(16px);backdrop-filter:saturate(1.3) blur(16px);transition:box-shadow .4s,background .5s}
+/* ============ En-tête fin : logo à gauche, menu « trois traits » à droite ============ */
+html{scroll-padding-top:46px}
+header{position:sticky;top:0;z-index:50;background:rgba(245,244,240,.84);-webkit-backdrop-filter:saturate(1.3) blur(16px);backdrop-filter:saturate(1.3) blur(16px);transition:box-shadow .4s}
 header.defile{box-shadow:0 1px 0 var(--line)}
-header > .wrap{display:flex;align-items:center;justify-content:space-between;min-height:60px;gap:16px}
-.logo{display:inline-flex;align-items:center;gap:12px;text-decoration:none;padding:6px 0}
-.logo img{transition:filter .5s}
-.logo-sceau{width:40px;height:40px;transition:transform 1.2s var(--glisse),filter .5s}
+header > .wrap{display:flex;align-items:center;justify-content:space-between;min-height:46px;gap:16px}
+.logo{display:inline-flex;align-items:center;gap:10px;text-decoration:none;padding:4px 0}
+.logo-sceau{width:30px;height:30px;transition:transform 1.2s var(--glisse)}
 .logo:hover .logo-sceau{transform:rotate(60deg)}
-.logo-ecriture{height:27px;width:auto}
-.menu-btn{display:inline-flex;align-items:center;gap:14px;border:0;background:none;padding:14px 0 14px 14px;font:400 10.5px/1 var(--sans);letter-spacing:.24em;text-transform:uppercase;cursor:pointer;transition:color .5s}
-.menu-btn i{position:relative;display:block;width:28px;height:1px;background:currentColor;transition:background .2s,transform .5s var(--glisse)}
+.logo-ecriture{height:20px;width:auto}
+.menu-btn{position:relative;z-index:2;display:inline-flex;align-items:center;gap:12px;border:0;background:none;padding:10px 0 10px 12px;font:400 9.5px/1 var(--sans);letter-spacing:.24em;text-transform:uppercase;cursor:pointer;transition:color .5s}
+.menu-btn i{position:relative;display:block;width:22px;height:1px;background:currentColor;transition:background .2s}
 .menu-btn i::before,.menu-btn i::after{content:"";position:absolute;right:0;height:1px;background:currentColor;transition:transform .55s var(--glisse),width .55s var(--glisse)}
-.menu-btn i::before{top:-7px;width:28px}.menu-btn i::after{top:7px;width:18px}
-.menu-btn:hover i::after{width:28px}
+.menu-btn i::before{top:-6px;width:22px}.menu-btn i::after{top:6px;width:14px}
+.menu-btn:hover i::after{width:22px}
 .menu-btn[aria-expanded="true"] i{background:transparent}
-.menu-btn[aria-expanded="true"] i::before{width:28px;transform:translateY(7px) rotate(45deg)}
-.menu-btn[aria-expanded="true"] i::after{width:28px;transform:translateY(-7px) rotate(-45deg)}
-/* Menu ouvert : l'en-tête passe en clair sur fond sombre */
+.menu-btn[aria-expanded="true"] i::before{width:22px;transform:translateY(6px) rotate(45deg)}
+.menu-btn[aria-expanded="true"] i::after{width:22px;transform:translateY(-6px) rotate(-45deg)}
 html.menu-ouvert{overflow:hidden}
-html.menu-ouvert header{background:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
 html.menu-ouvert .menu-btn{color:#f5f4f0}
-html.menu-ouvert .logo img{filter:invert(1)}
-/* Le menu en 3D : la scène bascule depuis la profondeur, les liens se relèvent un à un */
-.menu{position:fixed;inset:0;z-index:45;display:grid;place-items:center;background:#0e0e0d;color:#f5f4f0;perspective:1400px;opacity:0;visibility:hidden;transition:opacity .6s var(--doux),visibility 0s .9s;overflow:hidden}
-.menu::before{content:"";position:absolute;inset:-20%;background:radial-gradient(60% 50% at var(--mx,50%) var(--my,40%),rgba(193,18,31,.22),transparent 70%);transition:opacity 1s;opacity:0;pointer-events:none}
-.menu.ouvert{opacity:1;visibility:visible;transition:opacity .5s var(--doux)}
-.menu.ouvert::before{opacity:1}
-.menu-scene{position:relative;width:min(1100px,92vw);transform-style:preserve-3d;transform:rotateX(16deg) rotateY(-12deg) translateZ(-280px) scale(.94);transition:transform 1.2s var(--glisse)}
-.menu.ouvert .menu-scene{transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateZ(0)}
-.menu-liens{display:flex;flex-direction:column;gap:clamp(4px,1vw,12px)}
-.menu-liens a{--i:0;position:relative;display:flex;align-items:baseline;gap:clamp(14px,2vw,28px);width:max-content;max-width:100%;text-decoration:none;color:inherit;font:400 clamp(44px,7.4vw,104px)/1.02 var(--serif);letter-spacing:-.02em;transform-origin:50% 100%;transform:translate3d(0,70px,-140px) rotateX(-75deg);opacity:0;transition:transform 1.1s var(--glisse),opacity .8s var(--doux),color .4s}
+/* Le menu : un panneau sombre qui pivote en 3D depuis la droite ; les liens, petits, se relèvent un à un */
+.menu{position:fixed;inset:0;z-index:45;display:flex;justify-content:flex-end;background:rgba(17,17,16,.38);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);perspective:1600px;opacity:0;visibility:hidden;transition:opacity .5s var(--doux),visibility 0s .9s}
+.menu.ouvert{opacity:1;visibility:visible;transition:opacity .4s var(--doux)}
+.menu-scene{position:relative;display:flex;flex-direction:column;justify-content:center;align-items:flex-end;width:min(360px,86vw);height:100%;padding:72px 40px 36px;background:#0e0e0d;color:#f5f4f0;text-align:right;overflow:hidden;transform-origin:100% 50%;transform:rotateY(-38deg) translateX(60px) translateZ(-160px);transition:transform 1s var(--glisse);box-shadow:-30px 0 60px -30px rgba(0,0,0,.6)}
+.menu-scene::before{content:"";position:absolute;inset:-30%;background:radial-gradient(55% 40% at var(--mx,70%) var(--my,40%),rgba(193,18,31,.22),transparent 70%);pointer-events:none}
+.menu.ouvert .menu-scene{transform:rotateY(var(--ry,0deg)) rotateX(var(--rx,0deg))}
+.menu-liens{position:relative;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.menu-liens a{--i:0;display:flex;align-items:baseline;gap:12px;text-decoration:none;color:inherit;font:400 clamp(24px,2.3vw,30px)/1.2 var(--serif);transform-origin:100% 100%;transform:translate3d(30px,24px,-80px) rotateX(-70deg);opacity:0;transition:transform .9s var(--glisse),opacity .7s var(--doux)}
 .menu-liens a:nth-child(2){--i:1}.menu-liens a:nth-child(3){--i:2}.menu-liens a:nth-child(4){--i:3}
-.menu.ouvert .menu-liens a{transform:none;opacity:1;transition-delay:calc(.18s + var(--i) * .09s)}
-.menu-liens small{font:400 11px/1 var(--sans);letter-spacing:.2em;color:#8b877e;transform:translateY(-1.2em)}
-.menu-liens span{position:relative;transition:transform .6s var(--glisse)}
-.menu-liens span::after{content:"";position:absolute;left:0;right:0;bottom:.06em;height:1px;background:var(--rouge);transform:scaleX(0);transform-origin:right;transition:transform .6s var(--glisse)}
-.menu-liens a:hover span,.menu-liens a:focus-visible span{transform:translateX(14px);font-style:italic}
-.menu-liens a:hover span::after,.menu-liens a:focus-visible span::after{transform:scaleX(1);transform-origin:left}
+.menu.ouvert .menu-liens a{transform:none;opacity:1;transition-delay:calc(.2s + var(--i) * .08s)}
+.menu-liens small{order:2;font:400 9px/1 var(--sans);letter-spacing:.2em;color:#8b877e}
+.menu-liens span{position:relative;transition:transform .5s var(--glisse)}
+.menu-liens span::after{content:"";position:absolute;left:0;right:0;bottom:.04em;height:1px;background:var(--rouge);transform:scaleX(0);transform-origin:right;transition:transform .5s var(--glisse)}
+.menu-liens a:hover span,.menu-liens a:focus-visible span{transform:translateX(-8px);font-style:italic}
+.menu-liens a:hover span::after,.menu-liens a:focus-visible span::after{transform:scaleX(1)}
 .menu-liens a:focus-visible{outline-color:#f5f4f0}
-.menu-pied{display:flex;flex-wrap:wrap;gap:12px 32px;margin-top:clamp(32px,5vh,60px);padding-top:22px;border-top:1px solid #2c2b28;font:400 10.5px/1.4 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:#a29e95;opacity:0;transform:translateY(20px);transition:opacity .8s var(--doux),transform 1s var(--glisse)}
-.menu.ouvert .menu-pied{opacity:1;transform:none;transition-delay:.55s}
+.menu-pied{position:relative;display:flex;flex-direction:column;align-items:flex-end;gap:10px;margin-top:34px;padding-top:18px;border-top:1px solid #2c2b28;width:100%;font:400 9.5px/1.4 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:#a29e95;opacity:0;transform:translateY(14px);transition:opacity .7s var(--doux),transform .9s var(--glisse)}
+.menu.ouvert .menu-pied{opacity:1;transform:none;transition-delay:.5s}
 .menu-pied a{color:inherit;text-decoration:none;transition:color .3s}
 .menu-pied a:hover,.menu-pied a:focus-visible{color:#fff}
 .menu-pied .menu-acquerir{color:#fff;border-bottom:1px solid var(--rouge);padding-bottom:3px}
 @media(max-width:767.98px){
-  html{scroll-padding-top:64px}
-  header > .wrap{min-height:54px}
-  .logo{gap:10px}
-  .logo-sceau{width:32px;height:32px}.logo-ecriture{height:21px}
-  .menu-btn{gap:10px}
-  .menu-scene{width:86vw}
-  .menu-pied{flex-direction:column;gap:12px}
+  html{scroll-padding-top:54px}
+  header > .wrap{min-height:44px}
+  .logo-sceau{width:28px;height:28px}.logo-ecriture{height:18px}
+  .menu-scene{padding:64px 28px 28px}
 }
 
 /* ============ Accueil : la scène ============ */
-#accueil{padding:0 0 88px}
+#accueil{padding:0}
 .scene{position:relative;display:grid;grid-template-columns:minmax(250px,.9fr) minmax(0,3fr) minmax(250px,.9fr);grid-template-areas:"g i d";height:clamp(560px,calc(100svh - 64px),980px);background:var(--carte)}
 .scene-gauche,.scene-droite{display:flex;flex-direction:column;justify-content:space-between;padding:40px 34px 34px;position:relative;z-index:2}
 .scene-gauche{grid-area:g}
@@ -199,31 +191,50 @@ html.menu-ouvert .logo img{filter:invert(1)}
   .points{width:100%;justify-content:center;margin:0 0 6px}
 }
 
-/* ============ À l'affiche (publicité) : petites photos, agrandies au clic avec leur texte ============ */
-.affiche{display:flex;align-items:center;justify-content:center;gap:28px 44px;flex-wrap:wrap;max-width:1040px;margin:0 auto;background:var(--carte);padding:30px 34px;text-align:left}
-.affiche-texte{flex:1 1 280px;max-width:460px}
-.affiche-texte::before{content:"À l'affiche";display:block;margin:0 0 10px;font:400 10.5px/1.4 var(--sans);letter-spacing:.24em;text-transform:uppercase;color:var(--rouge)}
-.affiche h2{font:500 clamp(24px,2.4vw,32px)/1.15 var(--serif)}
-.affiche p{margin:8px 0 0;font-size:14.5px;color:#3a3935;white-space:pre-line}
-.affiche-vignettes{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
-.vignette{position:relative;width:96px;height:120px;padding:0;border:0;background:#eceae4;cursor:zoom-in;overflow:hidden;flex:none}
-.vignette img,.vignette video{width:100%;height:100%;object-fit:cover;transition:transform .9s var(--glisse)}
-.vignette:hover img,.vignette:hover video,.vignette:focus-visible img,.vignette:focus-visible video{transform:scale(1.07)}
-.vignette::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06);pointer-events:none}
-.vignette.video::before{content:"";position:absolute;z-index:2;left:50%;top:50%;width:0;height:0;margin:-8px 0 0 -5px;border-style:solid;border-width:8px 0 8px 13px;border-color:transparent transparent transparent #fff;filter:drop-shadow(0 1px 3px rgba(0,0,0,.6))}
-.affiche:not(:has(.affiche-texte)){justify-content:center}
-@media(max-width:767.98px){.affiche{padding:24px 18px;text-align:center;flex-direction:column}.affiche-texte{flex:none}.vignette{width:84px;height:105px}}
+/* ============ À l'affiche : une petite bande tout en haut qui défile (photos et vidéos agrandies au clic) ============ */
+.bandeau{position:relative;z-index:51;display:flex;align-items:center;height:32px;background:var(--ink);color:#e9e6df;overflow:hidden;font:400 11px/1 var(--sans)}
+.bandeau-titre{flex:none;position:relative;z-index:2;display:flex;align-items:center;gap:8px;height:100%;padding:0 18px 0 max(16px,calc((100vw - 1296px) / 2));background:var(--ink);box-shadow:14px 0 14px -8px var(--ink);font-size:9px;letter-spacing:.26em;text-transform:uppercase;color:#fff}
+.bandeau-titre::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--rouge);animation:pouls 2s ease-in-out infinite}
+@keyframes pouls{50%{opacity:.3}}
+.bandeau-fenetre{flex:1;height:100%;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,#000 92%,transparent);mask-image:linear-gradient(90deg,#000 92%,transparent)}
+.bandeau-piste{display:flex;width:max-content;height:100%}
+.bandeau-piste.roule{animation:bandeau var(--duree,30s) linear infinite}
+.bandeau:hover .bandeau-piste,.bandeau:focus-within .bandeau-piste{animation-play-state:paused}
+@keyframes bandeau{to{transform:translateX(calc(-1 * var(--w,0px)))}}
+.bandeau-groupe{display:flex;align-items:center;gap:22px;height:100%;padding-right:22px;white-space:nowrap}
+.bandeau-groupe::after{content:"✦";font-size:8px;color:var(--rouge)}
+.bandeau-texte{display:inline-flex;align-items:baseline;gap:12px}
+.bandeau h2{display:inline;font:italic 500 15px/1 var(--serif);letter-spacing:0;color:#fff}
+.bandeau p{display:inline;margin:0;color:#bdb9b0;letter-spacing:.03em;white-space:nowrap}
+.vignette{display:inline-flex;align-items:center;gap:8px;height:24px;padding:0;border:0;background:none;color:#e9e6df;font:inherit;letter-spacing:.04em;cursor:zoom-in}
+.vignette-media{position:relative;display:block;width:24px;height:24px;flex:none;overflow:hidden;background:#2a2926}
+.vignette img,.vignette video{width:100%;height:100%;object-fit:cover;transition:transform .5s var(--glisse)}
+.vignette:hover img,.vignette:hover video,.vignette:focus-visible img,.vignette:focus-visible video{transform:scale(1.18)}
+.vignette.video .vignette-media::after{content:"";position:absolute;left:50%;top:50%;margin:-4px 0 0 -2px;border-style:solid;border-width:4px 0 4px 7px;border-color:transparent transparent transparent #fff}
+.vignette:hover .vignette-legende,.vignette:focus-visible .vignette-legende{color:#fff;text-decoration:underline;text-underline-offset:3px}
+.vignette.seul-texte{gap:10px;cursor:pointer}.vignette.seul-texte strong{font:italic 500 14px/1 var(--serif);color:#fff}.vignette.seul-texte span{color:#bdb9b0}
+.vignette.seul-texte:hover span,.vignette.seul-texte:focus-visible span{color:#fff}
 
 /* ============ L'artiste : toute la présentation sur un seul écran (portrait à gauche, texte à côté) ============
    Sur ordinateur, la taille du texte (--t) est ajustée par le script pour que tout tienne dans la hauteur de l'écran. */
 #artiste{--t:13px;background:var(--carte);padding:clamp(20px,3.2vh,40px) 0}
 .art{display:grid;grid-template-columns:minmax(0,2.3fr) minmax(0,9.7fr);gap:clamp(28px,3.4vw,56px);align-items:start}
-.portrait{margin:0;width:100%;max-width:240px;justify-self:end;overflow:hidden;animation:devoile 1.6s var(--glisse) both}
+.art-gauche{display:flex;flex-direction:column;gap:14px;width:100%;max-width:240px;justify-self:end}
+.portrait{margin:0;width:100%;overflow:hidden}
+#artiste.vu .portrait{animation:devoile 1.6s var(--glisse) both}
+.art-fiche{margin:0;font-size:10.5px;line-height:1.4;border-top:1px solid var(--line)}
+.art-fiche div{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
+.art-fiche dt{font-size:8.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--soft);padding-top:2px}
+.art-fiche dd{margin:0;text-align:right;color:var(--ink)}
+.art-gauche .art-actions{flex-direction:column;margin:0}
+.art-gauche .art-actions .btn{width:100%;padding:11px 14px}
+#artiste.vu .art-gauche > :not(.portrait){animation:monte 1.1s var(--glisse) .7s both}
 @keyframes devoile{from{clip-path:inset(0 0 100% 0);transform:translateY(24px)}to{clip-path:inset(0);transform:none}}
-.portrait img{width:100%;aspect-ratio:832/1015;max-height:calc(100svh - 230px);object-fit:cover;object-position:50% 20%;animation:entree 2.4s var(--glisse) both}
+.portrait img{width:100%;aspect-ratio:832/1015;max-height:max(170px,calc(100svh - 420px));object-fit:cover;object-position:50% 20%}
+#artiste.vu .portrait img{animation:entree 2.4s var(--glisse) both}
 @keyframes entree{from{transform:scale(1.12)}to{transform:none}}
 .portrait figcaption{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 10px;white-space:nowrap;margin-top:10px;padding-top:8px;border-top:1px solid var(--line);font:400 9.5px/1.5 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--soft)}
-.art-texte > *{animation:monte 1.2s var(--glisse) both;animation-delay:calc(.3s + var(--k,0) * .14s)}
+#artiste.vu .art-texte > *{animation:monte 1.2s var(--glisse) both;animation-delay:calc(.3s + var(--k,0) * .14s)}
 .art-texte > :nth-child(2){--k:1}.art-texte > :nth-child(3){--k:2}.art-texte > :nth-child(4){--k:3}.art-texte > :nth-child(5){--k:4}
 @keyframes monte{from{opacity:0;transform:translateY(34px)}to{opacity:1;transform:none}}
 .art-texte .etiquette{margin:0 0 8px;font-size:9.5px}
@@ -239,12 +250,16 @@ html.menu-ouvert .logo img{filter:invert(1)}
 .art-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:calc(var(--t) * 1.3)}
 .lire-suite{display:none}
 .art-actions .btn{padding:11px 22px;font-size:10px}
-@media(min-width:992px){#artiste{min-height:calc(100svh - 60px);display:flex;align-items:center}#artiste > .wrap{width:100%}}
-@media(min-width:992px) and (max-width:1199.98px){.portrait{max-width:180px}.colonnes{column-gap:20px}}
+@media(min-width:992px){#artiste{min-height:calc(100svh - 46px);display:flex;align-items:center}#artiste > .wrap{width:100%}}
+@media(min-width:992px) and (max-width:1199.98px){.art-gauche{max-width:190px}.colonnes{column-gap:20px}}
 @media(max-width:991.98px){
   #artiste{--t:14px;--cols:2;padding:28px 0 64px}
   .art{grid-template-columns:minmax(0,1fr);gap:28px}
-  .portrait{justify-self:center;max-width:200px}
+  .art-gauche{justify-self:center;max-width:300px}
+  .portrait{max-width:200px;margin:0 auto}
+  .art-fiche{display:none}
+  .art-gauche .art-actions{flex-direction:row;justify-content:center}
+  .art-gauche .art-actions .btn{width:auto}
   .art-texte{text-align:center}
   .art-texte h1{justify-content:center;font-size:clamp(40px,10vw,56px)}
   .art .lead{text-align:left;font-size:18px}
@@ -258,13 +273,16 @@ html.menu-ouvert .logo img{filter:invert(1)}
   .lire-suite{display:inline-flex;align-items:center;gap:10px;margin:12px auto 0;padding:8px 0;border:0;border-bottom:1px solid var(--ink);background:none;font:400 10.5px/1.4 var(--sans);letter-spacing:.2em;text-transform:uppercase;cursor:pointer}
   .art.deplie .lire-suite{display:none}
 }
-@media(max-width:767.98px){.colonnes{column-count:1}.portrait{max-width:170px}.portrait figcaption{justify-content:center;letter-spacing:.12em;font-size:9px}.art .lead{font-size:16.5px}.art{gap:22px}}
+@media(max-width:767.98px){.colonnes{column-count:1}.portrait{max-width:170px}.art-gauche{max-width:100%}.portrait figcaption{justify-content:center;letter-spacing:.12em;font-size:9px}.art .lead{font-size:16.5px}.art{gap:22px}}
 
 /* ============ La collection (centrée, chaque tableau s'agrandit au clic) ============ */
-#collection{padding:104px 0 120px}
-#collection .titre-section{margin-bottom:48px}
-#collection .titre-section h2{font-size:clamp(30px,3vw,42px)}
-#works{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:56px 28px}
+#collection{padding:26px 0 56px}
+#collection .titre-section{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:4px 24px;max-width:none;margin:0 0 18px;padding-bottom:12px;border-bottom:1px solid var(--line);text-align:left}
+#collection .titre-section .etiquette{grid-column:1/-1;margin:0}
+#collection .titre-section h2{grid-column:1;font-size:clamp(28px,2.6vw,38px)}
+#collection #col-compte{grid-column:2;grid-row:2;margin:0;font-size:12.5px}
+#collection .filet{display:none}
+#works{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:40px 28px}
 #works .cadre{position:relative;padding:8%;margin-bottom:16px;transition:transform .8s var(--glisse),box-shadow .8s var(--doux)}
 #works .work:hover .cadre,#works .cadre:focus-visible{transform:scale(1.07);box-shadow:0 34px 60px -30px rgba(0,0,0,.4);z-index:3}
 #works .work:hover .cadre img{transform:none}
@@ -288,10 +306,10 @@ html.menu-ouvert .logo img{filter:invert(1)}
 .zoom-btn{display:block;padding:0;border:0;background:none;cursor:zoom-in}
 @media(max-width:1199.98px){#works{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:991.98px){#works{grid-template-columns:repeat(2,minmax(0,1fr));gap:56px 24px}}
-@media(max-width:575.98px){#collection{padding:80px 0 90px}#works{gap:40px 14px}#works .cadre{padding:6%}#works .work h3{font-size:16px}#works .work .btn{font-size:9px;letter-spacing:.08em;padding:9px 6px}#works .work .matricule-oeuvre{font-size:9.5px}}
+@media(max-width:575.98px){#collection{padding:36px 0 64px}#collection .titre-section{grid-template-columns:minmax(0,1fr)}#collection #col-compte{grid-column:1;grid-row:auto}#works{gap:40px 14px}#works .cadre{padding:6%}#works .work h3{font-size:16px}#works .work .btn{font-size:9px;letter-spacing:.08em;padding:9px 6px}#works .work .matricule-oeuvre{font-size:9.5px}}
 
 /* ============ Contact et œuvres sur commande (réunis sur une seule page) ============ */
-#contact{padding:0 0 120px}
+#contact{padding:0 0 64px}
 .ct{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:56px 64px;background:var(--carte);padding:80px clamp(24px,5vw,72px);text-align:left;align-items:start}
 .ct h2{font-size:clamp(40px,4.4vw,62px)}
 .ct .intro p:not(.etiquette){margin:14px 0 0}
@@ -313,15 +331,16 @@ form .full:has(button){text-align:center}
 @media(max-width:991.98px){.ct{grid-template-columns:minmax(0,1fr);text-align:center}.cmd{text-align:center}.cmd ul{justify-content:center}}
 @media(max-width:767.98px){.ct{padding:60px 20px}form{grid-template-columns:minmax(0,1fr)}}
 
-/* ============ Pied de page (centré) ============ */
-footer{padding:20px 0 64px;text-align:center;font-size:12.5px;color:var(--soft)}
-footer .wrap{display:flex;flex-direction:column;align-items:center;gap:14px}
-.pied-logo{display:flex;flex-direction:column;align-items:center;gap:18px;margin:24px 0 8px}
-.pied-logo .sceau{width:112px;height:112px}
-.pied-logo .ecriture{width:190px;height:auto}
-.liens-bas{display:flex;gap:10px 28px;flex-wrap:wrap;justify-content:center}
-.admin-link{color:var(--soft);text-decoration:none;font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;border-bottom:1px solid transparent;transition:color .3s,border-color .3s}
+/* ============ Pied de page : une seule ligne fine ============ */
+footer{padding:16px 0 20px;border-top:1px solid var(--line);font-size:11px;line-height:1.5;color:var(--soft)}
+footer .wrap{display:flex;align-items:center;justify-content:space-between;gap:8px 24px;flex-wrap:wrap}
+.pied-gauche{display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pied-gauche img{width:22px;height:22px}
+.pied-gauche b{font:500 12px/1 var(--serif);letter-spacing:.3em;color:var(--ink)}
+.liens-bas{display:flex;gap:6px 18px;flex-wrap:wrap;justify-content:flex-end;margin-right:56px}
+.admin-link{color:var(--soft);text-decoration:none;font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;border-bottom:1px solid transparent;transition:color .3s,border-color .3s}
 .admin-link:hover,.admin-link:focus-visible{color:var(--ink);border-bottom-color:var(--ink)}
+@media(max-width:991.98px){footer .wrap{flex-direction:column;justify-content:center;text-align:center}.pied-gauche{justify-content:center}.liens-bas{justify-content:center;margin:0}footer{padding-bottom:84px}}
 
 /* ============ Petit bouton rouge « Laisser un message » ============ */
 .bouton-message{position:fixed;right:18px;bottom:18px;z-index:30;display:inline-flex;align-items:center;height:44px;min-width:44px;padding:0 14px;gap:0;background:#c1121f;color:#fff;text-decoration:none;border-radius:999px;box-shadow:0 6px 18px -6px rgba(0,0,0,.35);font:400 12px/1 var(--sans);letter-spacing:.04em;transition:background .3s,opacity .4s,transform .4s var(--glisse),gap .4s var(--glisse)}
@@ -401,6 +420,11 @@ dialog.visionneuse[open]{animation:ouvre .6s var(--doux)}
 .media-texte{width:100%;max-width:680px;padding:4px 24px 0;text-align:center;max-height:28vh;overflow:auto}
 .media-texte h3{font:500 clamp(22px,2.4vw,30px)/1.2 var(--serif);color:#fff;margin:0 0 6px}
 .media-texte p{margin:0;font-size:14.5px;line-height:1.7;color:#d9d5cc;white-space:pre-line}
+#media.seul-texte .media-cadre{flex:1 1 0;padding:0}
+#media.seul-texte .media-texte{max-width:760px;max-height:60vh}
+#media.seul-texte .media-texte h3{font-size:clamp(30px,3.6vw,48px);margin-bottom:18px}
+#media.seul-texte .media-texte p{font:400 clamp(18px,1.6vw,22px)/1.6 var(--serif);color:#e9e6df}
+#media.seul-texte .media-pied{flex:1 1 0;align-items:flex-end}
 .media-pied{display:flex;align-items:center;gap:18px;padding:12px 20px 26px;font-size:13px;color:#cfcbc2}
 #media .lb-fermer{color:#fff}
 #media .fleche{border-color:#3a3936;color:#fff}
@@ -409,18 +433,19 @@ dialog.visionneuse[open]{animation:ouvre .6s var(--doux)}
 </head>
 <body>
 
+<aside id="pub" class="bandeau" aria-label="À l'affiche" hidden><span class="bandeau-titre">À l'affiche</span><div class="bandeau-fenetre"><div class="bandeau-piste"></div></div></aside>
 <header>
   <div class="wrap">
-    <a class="logo" href="#artiste" aria-label="LIMART Galerie, Lima Bamba, haut de la page"><img class="logo-sceau" src="img/logo-sceau.png" width="320" height="320" alt=""><img class="logo-ecriture" src="img/logo-ecriture.png" width="900" height="210" alt="LIMART Galerie"></a>
+    <a class="logo" href="#accueil" aria-label="LIMART Galerie, Lima Bamba, haut de la page"><img class="logo-sceau" src="img/logo-sceau.png" width="320" height="320" alt=""><img class="logo-ecriture" src="img/logo-ecriture.png" width="900" height="210" alt="LIMART Galerie"></a>
     <button type="button" class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="menu"><span class="menu-mot">Menu</span><i aria-hidden="true"></i></button>
   </div>
 </header>
 <nav id="menu" class="menu" aria-label="Menu principal">
   <div class="menu-scene">
     <div class="menu-liens">
-      <a href="#artiste"><small>01</small><span>L'artiste</span></a>
-      <a href="#accueil"><small>02</small><span>Les œuvres</span></a>
-      <a href="#collection"><small>03</small><span>Collection</span></a>
+      <a href="#accueil"><small>01</small><span>Les œuvres</span></a>
+      <a href="#collection"><small>02</small><span>Collection</span></a>
+      <a href="#artiste"><small>03</small><span>L'artiste</span></a>
       <a href="#contact"><small>04</small><span>Contact</span></a>
     </div>
     <div class="menu-pied">
@@ -430,45 +455,6 @@ dialog.visionneuse[open]{animation:ouvre .6s var(--doux)}
     </div>
   </div>
 </nav>
-
-<section id="artiste" aria-labelledby="artiste-titre">
-  <div class="wrap">
-    <div class="art">
-      <figure class="portrait">
-        <img src="img/artiste.jpg" alt="Portrait de Lima Bamba, artiste peintre contemporaine" width="832" height="1015" fetchpriority="high">
-        <figcaption><span>Lima Bamba</span><span>Peintre contemporaine</span></figcaption>
-      </figure>
-      <div class="art-texte">
-        <p class="etiquette">LIMART Galerie · Galerie d'art en ligne</p>
-        <h1 id="artiste-titre">Lima Bamba<span class="h1-sous">Artiste peintre contemporaine</span></h1>
-        <p class="lead">Lima Bamba est une artiste peintre contemporaine dont l'œuvre est née d'une nécessité intérieure. Hors de toute école et de toute tendance, elle construit une peinture d'abstraction expressive et spirituelle, où chaque toile est le témoin d'un passage : de l'absence à la présence, du vide à la renaissance.</p>
-        <div class="texte colonnes" id="artiste-texte">
-        <h3>Démarche</h3>
-        <p>Je peins pour traduire une transformation intérieure. Mes tableaux naissent d'une longue période de désert : désert affectif, psychologique, social, émotionnel, artistique. Une absence de liens, de regards, de langage, une présence dans le néant, aux frontières de l'inexistence. De ce vide est sortie une individuation : le passage lent et irréversible vers ce que je suis vraiment, hors des formes et des attentes qu'on me donnait.</p>
-        <p>Je ne peins pas d'après un modèle et je ne cherche pas à reproduire quoi que ce soit. Chaque toile est travaillée sur la durée : des jours, des nuits, parfois des mois et des années. Je recouvre, je reprends, je transforme. Un tableau n'est jamais figé tant qu'il n'a pas dit ce qu'il avait à dire.</p>
-
-        <h3>Matière et geste</h3>
-        <p>Ma technique reste brute. Je travaille la matière à vif, par couches, par grattages, par élans. Il n'y a ni règle à respecter ni « juste » à atteindre : il y a un mouvement, une énergie, une nécessité. Les figures qui apparaissent n'ont pas de visage défini. Ce sont des présences, des âmes, des états de conscience plutôt que des portraits.</p>
-
-        <h3>Univers</h3>
-        <p>Mon travail est traversé par la spiritualité, l'introspection et la quête de soi. Les titres que je donne à mes œuvres (<em>Dame Soul</em>, <em>Éjecteur de conscience</em>, <em>Libertas</em>, <em>Trône Kemro</em>, <em>L'Ainsi et l'avant</em>, <em>Les totalités</em>) sont des portes d'entrée, mais pas des explications. Ils nomment des seuils : la renaissance de l'âme, le détachement de la conscience, la liberté arrachée, le silence sacré, le passage entre deux vies, la réconciliation de toutes les parts de soi.</p>
-
-        <h3>Pièces uniques</h3>
-        <p>Chaque œuvre est une pièce unique. Je ne la reproduis pas, je ne la décline pas : ce qui a été vécu dans la toile ne peut être vécu qu'une fois. J'espère que chacun de mes tableaux ne trouvera pas simplement un acquéreur, mais une maison où s'installer, vivre et hiberner, comme un foyer pour des ondes d'énergie puissantes et éternelles.</p>
-
-        <h3>Cadre et positionnement</h3>
-        <p>Mes peintures s'inscrivent dans une démarche d'abstraction expressive et spirituelle, proche par l'esprit de l'art brut : un art né d'une nécessité intérieure plutôt que d'un cadre académique ou d'une tendance. Je ne me rattache à aucune école. Mon travail est autonome, sincère et personnel, et il s'adresse à celles et ceux qui reconnaissent dans une toile un passage, une métamorphose, une renaissance.</p>
-
-        <h3>Galerie d'art en ligne</h3>
-        <p>LIMART est la galerie d'art en ligne de l'artiste peintre Lima Bamba. On y découvre ses peintures originales : des tableaux abstraits et une peinture contemporaine sur toile, dans une abstraction expressive proche de l'art brut. Chaque tableau est une œuvre d'art unique, enregistrée au registre LIMART avec son matricule et son certificat d'authenticité.</p>
-        <p>Pour acheter un tableau en ligne, réserver une peinture originale ou commander une œuvre sur mesure, écrivez directement à la galerie : par le formulaire, par e-mail, par téléphone ou par WhatsApp. Chaque acquisition se fait sur demande privée, en lien personnel avec l'artiste.</p>
-        </div>
-        <button type="button" class="lire-suite" id="lire-suite" aria-expanded="false" aria-controls="artiste-texte">Lire toute la présentation</button>
-        <div class="art-actions"><a class="btn plein" href="#accueil">Découvrir les œuvres</a><a class="btn" href="#contact">Contacter la galerie</a></div>
-      </div>
-    </div>
-  </div>
-</section>
 
 <section id="accueil" aria-label="Les œuvres de Lima Bamba">
   <div class="wrap scene-cadre">
@@ -498,8 +484,6 @@ dialog.visionneuse[open]{animation:ouvre .6s var(--doux)}
   </div>
 </section>
 
-<div class="wrap"><aside id="pub" class="affiche" aria-label="À l'affiche" hidden></aside></div>
-
 <section id="collection">
   <div class="wrap">
     <div class="titre-section">
@@ -509,6 +493,54 @@ dialog.visionneuse[open]{animation:ouvre .6s var(--doux)}
       <span class="filet"></span>
     </div>
     <div id="works"></div>
+  </div>
+</section>
+
+<section id="artiste" aria-labelledby="artiste-titre">
+  <div class="wrap">
+    <div class="art">
+      <div class="art-gauche">
+<figure class="portrait">
+        <img src="img/artiste.jpg" alt="Portrait de Lima Bamba, artiste peintre contemporaine" width="832" height="1015" fetchpriority="high">
+        <figcaption><span>Lima Bamba</span><span>Peintre contemporaine</span></figcaption>
+      </figure>
+        <dl class="art-fiche">
+          <div><dt>Démarche</dt><dd>Abstraction expressive et spirituelle</dd></div>
+          <div><dt>Technique</dt><dd>Peinture sur toile, matière travaillée par couches</dd></div>
+          <div><dt>Œuvres</dt><dd>Pièces uniques, jamais reproduites</dd></div>
+          <div><dt>Authenticité</dt><dd>Matricule et certificat LIMART</dd></div>
+          <div><dt>Commandes</dt><dd>Œuvres sur mesure, sans délai imposé</dd></div>
+        </dl>
+        <div class="art-actions"><a class="btn plein" href="#accueil">Découvrir les œuvres</a><a class="btn" href="#contact">Contacter la galerie</a></div>
+      </div>
+      <div class="art-texte">
+        <p class="etiquette">LIMART Galerie · Galerie d'art en ligne</p>
+        <h1 id="artiste-titre">Lima Bamba<span class="h1-sous">Artiste peintre contemporaine</span></h1>
+        <p class="lead">Lima Bamba est une artiste peintre contemporaine dont l'œuvre est née d'une nécessité intérieure. Hors de toute école et de toute tendance, elle construit une peinture d'abstraction expressive et spirituelle, où chaque toile est le témoin d'un passage : de l'absence à la présence, du vide à la renaissance.</p>
+        <div class="texte colonnes" id="artiste-texte">
+        <h3>Démarche</h3>
+        <p>Je peins pour traduire une transformation intérieure. Mes tableaux naissent d'une longue période de désert : désert affectif, psychologique, social, émotionnel, artistique. Une absence de liens, de regards, de langage, une présence dans le néant, aux frontières de l'inexistence. De ce vide est sortie une individuation : le passage lent et irréversible vers ce que je suis vraiment, hors des formes et des attentes qu'on me donnait.</p>
+        <p>Je ne peins pas d'après un modèle et je ne cherche pas à reproduire quoi que ce soit. Chaque toile est travaillée sur la durée : des jours, des nuits, parfois des mois et des années. Je recouvre, je reprends, je transforme. Un tableau n'est jamais figé tant qu'il n'a pas dit ce qu'il avait à dire.</p>
+
+        <h3>Matière et geste</h3>
+        <p>Ma technique reste brute. Je travaille la matière à vif, par couches, par grattages, par élans. Il n'y a ni règle à respecter ni « juste » à atteindre : il y a un mouvement, une énergie, une nécessité. Les figures qui apparaissent n'ont pas de visage défini. Ce sont des présences, des âmes, des états de conscience plutôt que des portraits.</p>
+
+        <h3>Univers</h3>
+        <p>Mon travail est traversé par la spiritualité, l'introspection et la quête de soi. Les titres que je donne à mes œuvres (<em>Dame Soul</em>, <em>Éjecteur de conscience</em>, <em>Libertas</em>, <em>Trône Kemro</em>, <em>L'Ainsi et l'avant</em>, <em>Les totalités</em>) sont des portes d'entrée, mais pas des explications. Ils nomment des seuils : la renaissance de l'âme, le détachement de la conscience, la liberté arrachée, le silence sacré, le passage entre deux vies, la réconciliation de toutes les parts de soi.</p>
+
+        <h3>Pièces uniques</h3>
+        <p>Chaque œuvre est une pièce unique. Je ne la reproduis pas, je ne la décline pas : ce qui a été vécu dans la toile ne peut être vécu qu'une fois. J'espère que chacun de mes tableaux ne trouvera pas simplement un acquéreur, mais une maison où s'installer, vivre et hiberner, comme un foyer pour des ondes d'énergie puissantes et éternelles.</p>
+
+        <h3>Cadre et positionnement</h3>
+        <p>Mes peintures s'inscrivent dans une démarche d'abstraction expressive et spirituelle, proche par l'esprit de l'art brut : un art né d'une nécessité intérieure plutôt que d'un cadre académique ou d'une tendance. Je ne me rattache à aucune école. Mon travail est autonome, sincère et personnel, et il s'adresse à celles et ceux qui reconnaissent dans une toile un passage, une métamorphose, une renaissance.</p>
+
+        <h3>Galerie d'art en ligne</h3>
+        <p>LIMART est la galerie d'art en ligne de l'artiste peintre Lima Bamba. On y découvre ses peintures originales : des tableaux abstraits et une peinture contemporaine sur toile, dans une abstraction expressive proche de l'art brut. Chaque tableau est une œuvre d'art unique, enregistrée au registre LIMART avec son matricule et son certificat d'authenticité.</p>
+        <p>Pour acheter un tableau en ligne, réserver une peinture originale ou commander une œuvre sur mesure, écrivez directement à la galerie : par le formulaire, par e-mail, par téléphone ou par WhatsApp. Chaque acquisition se fait sur demande privée, en lien personnel avec l'artiste.</p>
+        </div>
+        <button type="button" class="lire-suite" id="lire-suite" aria-expanded="false" aria-controls="artiste-texte">Lire toute la présentation</button>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -562,7 +594,7 @@ dialog.visionneuse[open]{animation:ouvre .6s var(--doux)}
 <a class="bouton-message" id="bouton-message" href="#contact" data-oeuvre="Simple message" title="Laisser un message"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H8l-4 4V6a2 2 0 0 1 2-2zm2 4v2h12V8zm0 4v2h8v-2z"/></svg><span class="libelle">Laisser un message</span></a>
 
 <footer>
-  <div class="wrap"><span class="pied-logo"><img class="sceau" src="img/logo-sceau.png" width="320" height="320" alt="" loading="lazy"><img class="ecriture" src="img/logo-ecriture.png" width="900" height="210" alt="LIMART Galerie" loading="lazy"></span><span>Œuvres de Lima Bamba · Pièces uniques</span><span>06 17 86 02 12 · contactlimart@gmail.com · © 2026</span><span class="liens-bas"><a class="admin-link" href="verifier.php">Vérifier une œuvre</a><a class="admin-link" href="admin/">Espace artiste</a></span></div>
+  <div class="wrap"><span class="pied-gauche"><img src="img/logo-sceau.png" width="320" height="320" alt="" loading="lazy"><b>LIMART</b><span>Œuvres de Lima Bamba · Pièces uniques</span></span><span class="pied-centre">06 17 86 02 12 · contactlimart@gmail.com · © 2026</span><span class="liens-bas"><a class="admin-link" href="verifier.php">Vérifier une œuvre</a><a class="admin-link" href="admin/">Espace artiste</a></span></div>
 </footer>
 
 <dialog id="lb" class="visionneuse" aria-label="Œuvre en grand" closedby="any">
@@ -766,10 +798,11 @@ async function media(i,anime,liste){
   const m=ML[mi], cadre=$('media-cadre'), tx=$('media-texte');
   cadre.querySelector('video')?.pause();
   if(anime&&!calme.matches&&cadre.firstElementChild){cadre.firstElementChild.style.opacity=0;await attendre(320)}
-  cadre.innerHTML=m.type==='video'?`<video src="${esc(m.src)}" controls autoplay playsinline></video>`:`<img src="${esc(m.src)}" alt="${esc(m.titre||"Photo de l'univers de Lima Bamba")}">`;
+  cadre.innerHTML=m.type==='texte'?'':m.type==='video'?`<video src="${esc(m.src)}" controls autoplay playsinline></video>`:`<img src="${esc(m.src)}" alt="${esc(m.titre||"Photo de l'univers de Lima Bamba")}">`;
   const el=cadre.firstElementChild;
-  if(!calme.matches){el.style.opacity=0;requestAnimationFrame(()=>requestAnimationFrame(()=>el.style.opacity=1))}
+  if(el&&!calme.matches){el.style.opacity=0;requestAnimationFrame(()=>requestAnimationFrame(()=>el.style.opacity=1))}
   const affiche=ML===AFFICHE;
+  md.classList.toggle('seul-texte',m.type==='texte');
   tx.hidden=!(affiche&&(m.titre||m.texte));
   tx.innerHTML=tx.hidden?'':(m.titre?`<h3>${esc(m.titre)}</h3>`:'')+(m.texte?`<p>${esc(m.texte)}</p>`:'');
   $('media-legende').textContent=affiche?`${mi+1} / ${n}`:`${m.titre||(m.type==='video'?'Vidéo':'Photo')} · ${mi+1} / ${n}`;
@@ -853,32 +886,46 @@ document.addEventListener('click',e=>{
   }
 });
 
-// À l'affiche (publicité) : texte, puis petites photos et vidéo ; un clic les agrandit avec leur texte.
+// À l'affiche : une petite bande tout en haut qui défile ; un clic sur une photo ou une vidéo l'agrandit avec son texte.
 let AFFICHE=[];
 if(!STATIQUE)fetch('publicite.php',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(p=>{
   if(!p)return;
-  const box=$('pub'), el=(t,c,txt)=>{const e=document.createElement(t);if(c)e.className=c;if(txt)e.textContent=txt;return e};
+  const box=$('pub'), piste=box.querySelector('.bandeau-piste'), el=(t,c,txt)=>{const e=document.createElement(t);if(c)e.className=c;if(txt)e.textContent=txt;return e};
   AFFICHE=[];
   if(p.actif&&(p.type==='photo'||p.type==='video')&&p.media)AFFICHE.push({type:p.type,src:p.media,titre:p.titre||'',texte:p.texte||'',w:p.w,h:p.h});
-  for(const m of p.photos||[])if(m&&m.src)AFFICHE.push({type:'photo',src:m.src,titre:m.titre||'',texte:m.texte||'',w:m.w,h:m.h});
+  for(const m of p.photos||[])if(m&&(m.src||m.type==='texte'&&(m.titre||m.texte)))AFFICHE.push({type:m.type==='video'||m.type==='texte'?m.type:'photo',src:m.src,titre:m.titre||'',texte:m.texte||'',w:m.w,h:m.h});
+  const groupe=el('div','bandeau-groupe');
   if(p.actif&&(p.titre||p.texte)){
-    const tx=el('div','affiche-texte');
+    const tx=el('span','bandeau-texte');
     if(p.titre)tx.append(el('h2','',p.titre));
     if(p.texte)tx.append(el('p','',p.texte));
-    box.append(tx);
+    groupe.append(tx);
   }
-  if(AFFICHE.length){
-    const v=el('div','affiche-vignettes');
-    AFFICHE.forEach((m,i)=>{
-      const b=el('button','vignette'+(m.type==='video'?' video':''));
-      b.type='button';b.dataset.affiche=i;b.setAttribute('aria-label',(m.type==='video'?'Voir la vidéo':'Agrandir la photo')+(m.titre?' « '+m.titre+' »':''));
-      if(m.type==='video'){const x=el('video','pub-media');Object.assign(x,{src:m.src,muted:true,autoplay:true,loop:true,playsInline:true,preload:'metadata'});x.setAttribute('muted','');x.setAttribute('aria-hidden','true');b.append(x)}
-      else{const x=el('img','pub-media');x.src=m.src;x.alt=m.titre||'Photo de l\'affiche';x.loading='lazy';if(m.w&&m.h){x.width=m.w;x.height=m.h}b.append(x)}
-      v.append(b);
-    });
-    box.append(v);
-  }
-  if(box.childElementCount)box.hidden=false;
+  AFFICHE.forEach((m,i)=>{
+    if(m.type==='texte'){
+      const b=el('button','vignette seul-texte');b.type='button';b.dataset.affiche=i;b.setAttribute('aria-label','Lire'+(m.titre?' « '+m.titre+' »':''));
+      if(m.titre)b.append(el('strong','',m.titre));
+      if(m.texte)b.append(el('span','',m.texte.length>90?m.texte.slice(0,88).trim()+'…':m.texte));
+      groupe.append(b);return;
+    }
+    const b=el('button','vignette'+(m.type==='video'?' video':''));
+    b.type='button';b.dataset.affiche=i;b.setAttribute('aria-label',(m.type==='video'?'Voir la vidéo':'Agrandir la photo')+(m.titre?' « '+m.titre+' »':''));
+    const cadre=el('span','vignette-media');
+    if(m.type==='video'){const x=el('video','pub-media');Object.assign(x,{src:m.src,muted:true,autoplay:true,loop:true,playsInline:true,preload:'metadata'});x.setAttribute('muted','');x.setAttribute('aria-hidden','true');cadre.append(x)}
+    else{const x=el('img','pub-media');x.src=m.src;x.alt='';if(m.w&&m.h){x.width=m.w;x.height=m.h}cadre.append(x)}
+    b.append(cadre);
+    if(m.titre)b.append(el('span','vignette-legende',m.titre));
+    groupe.append(b);
+  });
+  if(!groupe.childElementCount)return;
+  piste.append(groupe);box.hidden=false;
+  // Copies de la bande pour un défilement continu, sans trou.
+  requestAnimationFrame(()=>{
+    const w=groupe.getBoundingClientRect().width; if(!w)return;
+    const n=Math.min(8,Math.max(1,Math.ceil(2*innerWidth/w)));
+    for(let k=0;k<n;k++){const c=groupe.cloneNode(true);c.classList.add('copie');c.setAttribute('aria-hidden','true');c.querySelectorAll('button').forEach(x=>x.tabIndex=-1);piste.append(c)}
+    piste.style.setProperty('--w',w+'px');piste.style.setProperty('--duree',Math.max(16,w/42)+'s');piste.classList.add('roule');
+  });
 }).catch(()=>{});
 
 // Le petit bouton rouge « Laisser un message » se retire quand le formulaire est à l'écran.
@@ -934,7 +981,9 @@ addEventListener('scroll',()=>hd.classList.toggle('defile',scrollY>8),{passive:t
 // Les blocs apparaissent en douceur quand ils arrivent à l'écran.
 const vus='IntersectionObserver' in window&&!calme.matches?new IntersectionObserver(l=>l.forEach(e=>{if(e.isIntersecting){e.target.classList.add('vu');vus.unobserve(e.target)}}),{rootMargin:'0px 0px -6% 0px',threshold:.06}):null;
 function reveler(els){if(!vus)return;els.forEach(el=>{if(el.classList.contains('revele'))return;el.classList.add('revele');vus.observe(el)})}
-reveler(document.querySelectorAll('.titre-section,.affiche,.ct'));
+reveler(document.querySelectorAll('.titre-section,.ct'));
+// La présentation de l'artiste s'anime quand on arrive dessus.
+if(vus)vus.observe($('artiste'));
 
 
 // L'artiste sur un seul écran : on réduit le texte juste ce qu'il faut pour que tout tienne dans la hauteur.
@@ -960,8 +1009,8 @@ reveler(document.querySelectorAll('.titre-section,.affiche,.ct'));
 }
 
 /* ---------- Visite automatique (motion design) ----------
-   À l'arrivée, la présentation de l'artiste s'anime ; puis le site glisse seul vers les œuvres,
-   les tableaux défilent tous un par un, puis l'affiche et la collection.
+   À l'arrivée, les tableaux défilent tous un par un ; puis le site glisse seul vers la collection,
+   puis vers la présentation de l'artiste.
    Le moindre geste du visiteur (molette, toucher, clic, clavier) arrête la visite. */
 {
   const q=new URLSearchParams(location.search), force=q.has('visite'), k=parseFloat(q.get('visite'))||1;
@@ -974,16 +1023,13 @@ reveler(document.querySelectorAll('.titre-section,.affiche,.ct'));
     const parGeste=()=>arreter(true);
     gestes.forEach(g=>addEventListener(g,parGeste,{capture:true,passive:true}));
     document.documentElement.classList.add('visite');
-    const fin=()=>{defiler($('collection'),1600);arreter(false)};
-    plus(6500,()=>{
-      defiler($('accueil'),1800);
+    plus(800,()=>{
       if(S.i!==0)montrer(0);
       relancer();
-      plus(1800+Math.max(1,S.liste.length)*5500,()=>{
-        const pub=$('pub');
-        if(pub.hidden)return fin();
-        defiler(pub,1600);
-        plus(1600+7000,fin);
+      const n=Math.max(1,S.liste.length||W.length);
+      plus(n*5500,()=>{
+        defiler($('collection'),1800);
+        plus(1800+9000,()=>{defiler($('artiste'),1800);arreter(false)});
       });
     });
   }

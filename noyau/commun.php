@@ -116,6 +116,7 @@ function preparer_tables(PDO $db): void
     // Photos de l'affiche (publicité) : petites sur le site, elles s'agrandissent au clic avec leur description.
     $db->exec("CREATE TABLE IF NOT EXISTS publicite_photos (
         id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+        type VARCHAR(10) NOT NULL DEFAULT 'photo',
         fichier VARCHAR(255) NOT NULL,
         titre VARCHAR(120) NOT NULL DEFAULT '',
         description TEXT NOT NULL,
@@ -124,6 +125,10 @@ function preparer_tables(PDO $db): void
         ordre INT NOT NULL DEFAULT 0,
         cree_le DATETIME NOT NULL
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+    // Chaque élément de l'affiche est une photo, une vidéo ou un simple texte (ajouté aux bases déjà installées).
+    if (!$db->query("SHOW COLUMNS FROM publicite_photos LIKE 'type'")->fetchColumn()) {
+        $db->exec("ALTER TABLE publicite_photos ADD COLUMN type VARCHAR(10) NOT NULL DEFAULT 'photo' AFTER id");
+    }
     preparer_registre($db);
     // Double authentification : dernier code de l'application accepté (anti-rejeu) et codes de secours déjà utilisés.
     $db->exec("CREATE TABLE IF NOT EXISTS securite_admin (

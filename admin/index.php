@@ -298,13 +298,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         try {
             if ((int)$db->query('SELECT COUNT(*) FROM publicite_photos')->fetchColumn() >= AFFICHE_MAX) throw new RuntimeException('Vous avez atteint ' . AFFICHE_MAX . ' photos sur l\'affiche : supprimez-en une avant d\'en ajouter.');
             $f = $_FILES['fichier'] ?? [];
-            if (($f['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) throw new RuntimeException('Choisissez une photo.');
-            [$fichier, $l, $h] = enregistrer_photo($f, 'affiche', DOSSIER_PUB);
+            $sansFichier = ($f['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE;
+            if ($sansFichier && $titre === '' && $description === '') throw new RuntimeException('Choisissez une photo ou une vidéo, ou écrivez un texte.');
+            $l = $h = 0;
+            if ($sansFichier) {
+                $type = 'texte'; $fichier = '';
+            } elseif (($f['error'] ?? 1) === UPLOAD_ERR_OK && is_uploaded_file($f['tmp_name'] ?? '') && isset(VIDEO_TYPES[(new finfo(FILEINFO_MIME_TYPE))->file($f['tmp_name'])])) {
+                $type = 'video'; $fichier = enregistrer_video($f, DOSSIER_PUB, 'affiche');
+            } else {
+                $type = 'photo'; [$fichier, $l, $h] = enregistrer_photo($f, 'affiche', DOSSIER_PUB);
+            }
             $ordre = (int)$db->query('SELECT COALESCE(MAX(ordre), 0) + 10 FROM publicite_photos')->fetchColumn();
-            $db->prepare('INSERT INTO publicite_photos (fichier, titre, description, largeur, hauteur, ordre, cree_le) VALUES (?, ?, ?, ?, ?, ?, NOW())')
-               ->execute([$fichier, $titre, $description, $l, $h, $ordre]);
-            journal_admin('Affiche : photo ajoutée', $titre !== '' ? '« ' . mb_substr($titre, 0, 60) . ' »' : '');
-            aller('./?page=publicite#photos-affiche', 'La photo est ajoutée à l\'affiche du site. Un clic dessus l\'agrandit avec sa description.');
+            $db->prepare('INSERT INTO publicite_photos (type, fichier, titre, description, largeur, hauteur, ordre, cree_le) VALUES (?, ?, ?, ?, ?, ?, ?, NOW())')
+               ->execute([$type, $fichier, $titre, $description, $l, $h, $ordre]);
+            journal_admin('Affiche : ' . ['photo' => 'photo', 'video' => 'vidéo', 'texte' => 'texte'][$type] . ' ajouté(e)', $titre !== '' ? '« ' . mb_substr($titre, 0, 60) . ' »' : '');
+            aller('./?page=publicite#photos-affiche', 'C\'est ajouté à l\'affiche du site (la petite barre tout en haut). Un clic dessus l\'agrandit avec sa description.');
         } catch (RuntimeException $e) {
             aller('./?page=publicite#photos-affiche', $e->getMessage(), true);
         }
@@ -604,6 +612,7 @@ main{padding:36px 0 80px}
 .affiche-texte .btn{justify-self:start}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .ligne.affiche-ligne{align-items:start}
+.affiche-seul-texte{width:72px;height:90px;display:grid;place-items:center;background:#f1ede6;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#555}
 .univers-apercu{display:block;max-width:100%;max-height:240px;margin-top:10px;border:1px solid var(--line);background:#fff}
 .ligne h2{font-size:24px;line-height:1.1}
 .ligne .meta{color:var(--soft);font-size:13px}
@@ -836,21 +845,21 @@ header nav a[aria-current=page]{color:var(--ink);font-weight:500;text-decoration
   <form class="carte" method="post" enctype="multipart/form-data" id="form-affiche">
     <input type="hidden" name="jeton" value="<?= $j ?>">
     <input type="hidden" name="action" value="affiche_ajouter">
-    <div class="champ"><label for="affiche-fichier">Photo</label>
-      <input type="file" id="affiche-fichier" name="fichier" accept="image/jpeg,image/png,image/webp" required>
-      <div class="aide">JPEG, PNG ou WebP, 20 Mo au maximum.</div>
-      <img id="affiche-apercu" class="univers-apercu" alt="" hidden></div>
+    <div class="champ"><label for="affiche-fichier">Photo ou vidéo <span class="aide">(facultatif si vous écrivez seulement un texte)</span></label>
+      <input type="file" id="affiche-fichier" name="fichier" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime">
+      <div class="aide">Photo JPEG, PNG ou WebP (20 Mo au maximum) ou vidéo MP4, WebM ou MOV (100 Mo au maximum).</div>
+      <img id="affiche-apercu" class="univers-apercu" alt="" hidden><video id="affiche-apercu-video" class="univers-apercu" muted playsinline hidden></video></div>
     <div class="champ"><label for="affiche-titre">Titre <span class="aide">(facultatif)</span></label>
       <input type="text" id="affiche-titre" name="titre" maxlength="120" placeholder="ex. Vernissage à Paris"></div>
-    <div class="champ"><label for="affiche-description">Description <span class="aide">(affichée quand la photo est agrandie)</span></label>
+    <div class="champ"><label for="affiche-description">Description <span class="aide">(affichée quand on clique dessus)</span></label>
       <textarea id="affiche-description" name="description" maxlength="2000" placeholder="ex. Les nouvelles toiles présentées au public le 10 janvier. Entrée libre."></textarea></div>
-    <div class="boutons"><button class="btn noir" type="submit"<?= count($photosAffiche) >= AFFICHE_MAX ? ' disabled' : '' ?>>Ajouter la photo à l'affiche</button><a class="btn" href="../#pub" target="_blank" rel="noopener">Voir sur le site ↗</a></div>
+    <div class="boutons"><button class="btn noir" type="submit"<?= count($photosAffiche) >= AFFICHE_MAX ? ' disabled' : '' ?>>Ajouter à l'affiche</button><a class="btn" href="../#pub" target="_blank" rel="noopener">Voir sur le site ↗</a></div>
   </form>
   <div class="liste affiche-liste" style="margin-top:24px">
-    <?php if (!$photosAffiche): ?><p class="vide">Aucune photo sur l'affiche pour l'instant.</p><?php endif; ?>
+    <?php if (!$photosAffiche): ?><p class="vide">Rien sur l'affiche pour l'instant.</p><?php endif; ?>
     <?php foreach ($photosAffiche as $k => $m): $mid = (int)$m['id']; ?>
       <div class="ligne affiche-ligne" id="affiche-<?= $mid ?>">
-        <img src="../<?= h($m['fichier']) ?>" alt="">
+        <?php if ($m['type'] === 'video'): ?><video src="../<?= h($m['fichier']) ?>" muted playsinline preload="metadata"></video><?php elseif ($m['type'] === 'texte'): ?><span class="affiche-seul-texte">Texte</span><?php else: ?><img src="../<?= h($m['fichier']) ?>" alt=""><?php endif; ?>
         <form method="post" class="affiche-texte">
           <input type="hidden" name="jeton" value="<?= $j ?>"><input type="hidden" name="id" value="<?= $mid ?>">
           <label class="sr" for="affiche-titre-<?= $mid ?>">Titre</label>
@@ -862,23 +871,24 @@ header nav a[aria-current=page]{color:var(--ink);font-weight:500;text-decoration
         <div class="actions">
           <form method="post"><input type="hidden" name="jeton" value="<?= $j ?>"><input type="hidden" name="id" value="<?= $mid ?>"><button class="btn petit" name="action" value="affiche_monter" aria-label="Monter" <?= $k === 0 ? 'disabled' : '' ?>>↑</button></form>
           <form method="post"><input type="hidden" name="jeton" value="<?= $j ?>"><input type="hidden" name="id" value="<?= $mid ?>"><button class="btn petit" name="action" value="affiche_descendre" aria-label="Descendre" <?= $k === count($photosAffiche) - 1 ? 'disabled' : '' ?>>↓</button></form>
-          <form method="post" onsubmit="return confirm('Retirer cette photo de l\'affiche ? Elle sera effacée.')"><input type="hidden" name="jeton" value="<?= $j ?>"><input type="hidden" name="id" value="<?= $mid ?>"><button class="btn petit danger" name="action" value="affiche_supprimer">Supprimer</button></form>
+          <form method="post" onsubmit="return confirm('Retirer cet élément de l\'affiche ? Il sera effacé.')"><input type="hidden" name="jeton" value="<?= $j ?>"><input type="hidden" name="id" value="<?= $mid ?>"><button class="btn petit danger" name="action" value="affiche_supprimer">Supprimer</button></form>
         </div>
       </div>
     <?php endforeach; ?>
   </div>
   <script>
   (() => {
-    const f = document.getElementById('affiche-fichier'), ap = document.getElementById('affiche-apercu');
+    const f = document.getElementById('affiche-fichier'), ap = document.getElementById('affiche-apercu'), av = document.getElementById('affiche-apercu-video');
     let url = null;
     f.addEventListener('change', () => {
-      ap.hidden = true;
+      ap.hidden = av.hidden = true;
       const x = f.files[0]; if (!x) return;
-      if (x.size > 20 * 1024 * 1024) { alert('Cette photo dépasse 20 Mo.'); f.value = ''; return; }
+      const video = x.type.startsWith('video/'), max = video ? 100 : 20;
+      if (x.size > max * 1024 * 1024) { alert((video ? 'Cette vidéo' : 'Cette photo') + ' dépasse ' + max + ' Mo.'); f.value = ''; return; }
       if (url) URL.revokeObjectURL(url);
-      url = URL.createObjectURL(x); ap.src = url; ap.hidden = false;
+      url = URL.createObjectURL(x); const el = video ? av : ap; el.src = url; el.hidden = false;
     });
-    document.getElementById('form-affiche').addEventListener('submit', e => { const b = e.target.querySelector('button[type=submit]'); b.disabled = true; b.textContent = 'Envoi de la photo…'; });
+    document.getElementById('form-affiche').addEventListener('submit', e => { const b = e.target.querySelector('button[type=submit]'); b.disabled = true; b.textContent = 'Envoi en cours…'; });
   })();
   </script>
   <script>

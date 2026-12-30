@@ -362,10 +362,15 @@ test("référencement Google : titre, description, mots-clés, fiche de l'artist
   await page.close();
 });
 
-test("menu « trois traits » à droite, logo à gauche, sur ordinateur aussi ; ouverture en 3D", async () => {
+test("menu « trois traits » à droite, logo à gauche, sur ordinateur aussi ; ouverture en 3D ; bas de page sur une ligne", async () => {
   const page = await navigateur.newPage({ viewport: { width: 1440, height: 900 } });
   await page.goto(SITE);
   await page.waitForSelector("article.work");
+  assert.ok((await page.locator("header").boundingBox()).height <= 50, "barre de menu fine");
+  const pied = await page.locator("footer").boundingBox();
+  assert.ok(pied.height <= 70, "bas de page sur une seule ligne (" + pied.height + ")");
+  const ea = await page.locator("footer .admin-link[href='admin/']").boundingBox();
+  assert.ok(ea.x > 1100 && Math.abs(ea.y - pied.y) < 50, "« Espace artiste » petit, sur la ligne, à droite");
   const logo = await page.locator("header .logo").boundingBox(), btn = await page.locator("#menu-btn").boundingBox();
   assert.ok(logo.x < 120, "logo à gauche");
   assert.ok(btn.x + btn.width > 1300, "menu à droite");
@@ -373,24 +378,28 @@ test("menu « trois traits » à droite, logo à gauche, sur ordinateur aussi ; 
   await page.click("#menu-btn");
   await page.waitForTimeout(1600);
   assert.equal(await page.locator("#menu .menu-liens a").first().isVisible(), true);
-  assert.equal(await page.evaluate(() => getComputedStyle(document.getElementById("menu")).perspective), "1400px", "scène en 3D");
+  const lien = await page.locator("#menu .menu-liens a").first().boundingBox();
+  assert.ok(lien.x > 900, "le menu s'ouvre à droite");
+  assert.ok(lien.height <= 48, "options du menu petites (" + lien.height + ")");
+  assert.equal(await page.evaluate(() => getComputedStyle(document.getElementById("menu")).perspective), "1600px", "scène en 3D");
   await page.keyboard.press("Escape");
   assert.equal(await page.getAttribute("#menu-btn", "aria-expanded"), "false");
   await page.close();
 });
 
-test("visite automatique : la présentation, puis le site descend seul aux œuvres, puis à l'affiche et à la collection ; un geste l'arrête", async () => {
+test("visite automatique : les tableaux défilent seuls, puis le site descend à la collection, puis à l'artiste ; un geste l'arrête", async () => {
   const page = await navigateur.newPage({ viewport: { width: 1280, height: 800 } });
   await page.route("**/publicite.php", (r) => r.fulfill({ json: { actif: true, type: "texte", titre: "Exposition", texte: "Entrée libre.", media: "", photos: [] } }));
   await page.goto(SITE + "?visite=0.1");
   await page.waitForSelector("article.work");
   assert.ok(await page.evaluate(() => document.documentElement.classList.contains("visite")));
   const haut = (s) => page.evaluate((s) => Math.round(document.querySelector(s).getBoundingClientRect().top), s);
-  await page.waitForFunction(() => Math.abs(document.getElementById("accueil").getBoundingClientRect().top) < 90, null, { timeout: 8000 });
-  await page.waitForFunction(() => Math.abs(document.getElementById("pub").getBoundingClientRect().top) < 140, null, { timeout: 15000 });
+  assert.ok(await haut("#accueil") < 120, "les tableaux qui défilent sont la première page");
+  assert.ok(await haut("#pub") < 5, "l'affiche est la petite barre tout en haut");
   await page.waitForFunction(() => Math.abs(document.getElementById("collection").getBoundingClientRect().top) < 90, null, { timeout: 15000 });
+  await page.waitForFunction(() => Math.abs(document.getElementById("artiste").getBoundingClientRect().top) < 90, null, { timeout: 15000 });
   await page.waitForFunction(() => !document.documentElement.classList.contains("visite"), null, { timeout: 5000 });
-  assert.ok(Math.abs(await haut("#collection")) < 90);
+  assert.ok(Math.abs(await haut("#artiste")) < 90);
   // Un geste arrête tout de suite la visite : le site ne descend plus seul.
   await page.goto(SITE + "?visite=0.5");
   await page.mouse.move(600, 400);
@@ -406,8 +415,11 @@ test("l'artiste tient sur un seul écran d'ordinateur ; sur téléphone, « Lire
     const page = await navigateur.newPage({ viewport: { width: w, height: h } });
     await page.goto(SITE);
     await page.waitForSelector("article.work");
+    await page.evaluate(() => { const a = document.getElementById("artiste"); scrollTo(0, a.getBoundingClientRect().top + scrollY - parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop || 0)); });
     await page.waitForTimeout(300);
-    const bas = await page.evaluate(() => document.getElementById("artiste").getBoundingClientRect().bottom);
+    const { haut, bas } = await page.evaluate(() => { const r = document.getElementById("artiste").getBoundingClientRect(); return { haut: r.top, bas: r.bottom }; });
+    assert.ok(bas - haut <= h - 40, `${w}×${h} : la présentation tient sous l'en-tête (hauteur ${bas - haut})`);
+    assert.ok(await page.locator("#artiste .art-gauche .art-actions a[href='#accueil']").isVisible(), "« Découvrir les œuvres » sous la photo");
     assert.ok(bas <= h + 1, `${w}×${h} : toute la présentation est visible (bas à ${bas})`);
     assert.equal(await page.isVisible("#lire-suite"), false);
     await page.close();
@@ -477,11 +489,11 @@ test("en-tête fin sans barre noire, menu du téléphone ; téléphone et e-mail
   await page.waitForSelector("article.work");
   assert.equal(await page.locator(".contact-haut").count(), 0, "la barre noire du haut est retirée");
   assert.ok((await page.locator("header").boundingBox()).height <= 64, "en-tête fin");
-  // Première page : l'artiste (portrait et texte), puis les œuvres, la collection, et le contact avec les commandes.
-  assert.ok((await page.locator("#artiste").boundingBox()).y < 80, "l'artiste est la première page");
+  // Tout en haut, la petite barre « À l'affiche » ; première page : les tableaux qui défilent, puis la collection, l'artiste, et le contact avec les commandes.
+  assert.ok((await page.locator("#accueil").boundingBox()).y < 120, "les tableaux qui défilent sont la première page");
   assert.match(await page.textContent("h1"), /^Lima Bambas*Artiste peintre/, "titre principal pour Google");
-  assert.deepEqual(await page.$$eval("body > section, body > div.wrap > aside", (l) => l.map((e) => e.id)), ["artiste", "accueil", "pub", "collection", "contact"]);
-  assert.deepEqual(await page.$$eval("#menu .menu-liens a", (l) => l.map((a) => a.getAttribute("href"))), ["#artiste", "#accueil", "#collection", "#contact"]);
+  assert.deepEqual(await page.$$eval("body > aside, body > section", (l) => l.map((e) => e.id)), ["pub", "accueil", "collection", "artiste", "contact"]);
+  assert.deepEqual(await page.$$eval("#menu .menu-liens a", (l) => l.map((a) => a.getAttribute("href"))), ["#accueil", "#collection", "#artiste", "#contact"]);
   assert.equal(await page.locator("#contact #commandes a[data-oeuvre='Commande']").count(), 1, "les commandes sont dans la page contact");
   // Menu du téléphone
   assert.equal(await page.locator("#menu").isVisible(), false);

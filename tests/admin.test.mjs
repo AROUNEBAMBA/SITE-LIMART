@@ -434,14 +434,14 @@ async function pubDuSite() {
   await p.goto(SITE);
   await p.waitForSelector("article.work");
   await p.waitForTimeout(300);
-  const box = p.locator("#pub");
-  // L'affiche est plus bas dans la page : ses petites photos se chargent quand on y arrive.
-  if (await box.isVisible()) {
-    await box.scrollIntoViewIfNeeded();
+  const bande = p.locator("#pub");
+  // L'affiche est la petite barre tout en haut ; elle défile en boucle (des copies suivent le premier groupe).
+  const box = p.locator("#pub .bandeau-groupe:not(.copie)");
+  if (await bande.isVisible()) {
     await p.waitForFunction(() => [...document.querySelectorAll("#pub img")].every((i) => i.complete), null, { timeout: 5000 }).catch(() => {});
   }
   const r = {
-    visible: await box.isVisible(),
+    visible: await bande.isVisible(),
     titre: (await box.locator("h2").count()) ? await box.locator("h2").textContent() : null,
     texte: (await box.locator("p").count()) ? await box.locator("p").textContent() : null,
     img: (await box.locator("img").count()) ? await box.locator("img").evaluate((i) => ({ src: i.getAttribute("src"), ok: i.complete && i.naturalWidth > 0 })) : null,
@@ -449,8 +449,8 @@ async function pubDuSite() {
       const fin = () => ok({ src: v.getAttribute("src"), muted: v.muted, controls: v.controls, lisible: v.readyState >= 1 });
       if (v.readyState >= 1) fin(); else { v.addEventListener("loadedmetadata", fin, { once: true }); v.addEventListener("error", fin, { once: true }); setTimeout(fin, 5000); }
     })) : null,
-    // La publicité se place juste sous la scène d'accueil (les œuvres qui défilent).
-    apresSousTitre: await p.evaluate(() => document.querySelector("#accueil").nextElementSibling?.firstElementChild?.id === "pub"),
+    // La publicité est la petite barre tout en haut du site, au-dessus du menu.
+    apresSousTitre: await p.evaluate(() => document.body.firstElementChild?.id === "pub" || document.querySelector("#pub").getBoundingClientRect().top === 0),
     erreurs,
   };
   await p.close();
@@ -543,8 +543,9 @@ test("publicité vidéo : la vidéo s'affiche et se lit sur le site ; l'ancienne
   {
     const p = await ctx.newPage();
     await p.goto(SITE);
-    await p.waitForSelector("#pub .vignette.video");
-    await p.click("#pub .vignette.video");
+    await p.waitForSelector("#pub .bandeau-groupe:not(.copie) .vignette.video");
+    await p.hover("#pub .bandeau-titre");
+    await p.click("#pub .bandeau-groupe:not(.copie) .vignette.video");
     await p.waitForSelector("#media[open] video");
     assert.equal(await p.getAttribute("#media video", "src"), r.video.src);
     assert.equal(await p.locator("#media video").evaluate((v) => v.controls), true, "le visiteur peut mettre le son");
@@ -577,7 +578,7 @@ test("affiche : plusieurs photos avec leur description, petites sur le site et a
   const faux = join(tmp, "piege.jpg");
   writeFileSync(faux, "<?php echo 'pirate'; ?>");
   await page.setInputFiles("#affiche-fichier", faux);
-  await page.click("text=Ajouter la photo à l'affiche");
+  await page.click("text=Ajouter à l'affiche");
   assert.ok(await page.locator(".flash.err").isVisible(), "faux fichier refusé");
   assert.deepEqual(fichiersAffiche(), []);
   // Deux photos, chacune avec son titre et sa description
@@ -587,8 +588,8 @@ test("affiche : plusieurs photos avec leur description, petites sur le site et a
     assert.ok(await page.isVisible("#affiche-apercu"), "aperçu avant envoi");
     await page.fill("#affiche-titre", titre);
     await page.fill("#affiche-description", texte);
-    await page.click("text=Ajouter la photo à l'affiche");
-    assert.match(await flash(), /ajoutée à l'affiche/);
+    await page.click("text=Ajouter à l'affiche");
+    assert.match(await flash(), /ajouté à l'affiche/);
   }
   assert.equal(fichiersAffiche().length, 2);
   // Modifier le texte d'une photo, puis la faire monter en premier
@@ -606,14 +607,15 @@ test("affiche : plusieurs photos avec leur description, petites sur le site et a
   const erreurs = [];
   p.on("pageerror", (e) => erreurs.push(e.message));
   await p.goto(SITE);
-  await p.waitForSelector("#pub .vignette");
-  const v = p.locator("#pub .vignette img");
+  await p.waitForSelector("#pub .bandeau-groupe:not(.copie) .vignette");
+  await p.hover("#pub .bandeau-titre");
+  const v = p.locator("#pub .bandeau-groupe:not(.copie) .vignette img");
   assert.ok((await v.count()) >= 2);
   const taille = await v.last().boundingBox();
-  assert.ok(taille.width <= 120 && taille.height <= 150, "photo petite sur l'affiche");
+  assert.ok(taille.width <= 40 && taille.height <= 40, "photo petite dans la barre de l'affiche");
   // Les deux dernières vignettes sont les photos de l'affiche (la première est la publicité principale).
-  const n = await p.locator("#pub .vignette").count();
-  await p.locator("#pub .vignette").nth(n - 2).click();
+  const n = await p.locator("#pub .bandeau-groupe:not(.copie) .vignette").count();
+  await p.locator("#pub .bandeau-groupe:not(.copie) .vignette").nth(n - 2).click();
   await p.waitForSelector("#media[open]");
   assert.equal(await p.textContent("#media-texte h3"), "À l'atelier");
   assert.equal(await p.textContent("#media-texte p"), "Lima Bamba au travail, à l'atelier.");
@@ -626,6 +628,36 @@ test("affiche : plusieurs photos avec leur description, petites sur le site et a
   await p.close();
 
   // Supprimer les deux photos efface les fichiers
+  for (let i = 0; i < 2; i++) {
+    await page.locator(".affiche-ligne").first().locator("button", { hasText: "Supprimer" }).click();
+    assert.match(await flash(), /retirée de l'affiche/);
+  }
+  assert.deepEqual(fichiersAffiche(), []);
+
+  // Un simple texte (sans photo), puis une vidéo : eux aussi passent dans la barre et s'agrandissent au clic.
+  await page.goto(ADMIN + "?page=publicite");
+  await page.fill("#affiche-titre", "Atelier ouvert");
+  await page.fill("#affiche-description", "Visites sur rendez-vous.");
+  await page.click("text=Ajouter à l'affiche");
+  assert.match(await flash(), /ajouté à l'affiche/);
+  await page.setInputFiles("#affiche-fichier", await videoDeTest());
+  assert.ok(await page.isVisible("#affiche-apercu-video"), "aperçu de la vidéo avant envoi");
+  await page.fill("#affiche-titre", "En vidéo");
+  await page.click("text=Ajouter à l'affiche");
+  assert.match(await flash(), /ajouté à l'affiche/);
+  const j2 = await (await fetch(SITE + "publicite.php")).json();
+  assert.deepEqual(j2.photos.map((m) => [m.type, m.titre, m.src === "" ]), [["texte", "Atelier ouvert", true], ["video", "En vidéo", false]]);
+  assert.match(j2.photos[1].src, /^img\/pub\/affiche-[a-f0-9]{12}\.webm$/);
+  const p2 = await ctx.newPage();
+  await p2.goto(SITE);
+  await p2.waitForSelector("#pub .bandeau-groupe:not(.copie) .vignette.seul-texte");
+  await p2.hover("#pub .bandeau-titre");
+  await p2.click("#pub .bandeau-groupe:not(.copie) .vignette.seul-texte");
+  await p2.waitForSelector("#media[open].seul-texte");
+  assert.equal(await p2.textContent("#media-texte h3"), "Atelier ouvert");
+  await p2.click("#media-suiv");
+  await p2.waitForSelector("#media[open] #media-cadre video");
+  await p2.close();
   for (let i = 0; i < 2; i++) {
     await page.locator(".affiche-ligne").first().locator("button", { hasText: "Supprimer" }).click();
     assert.match(await flash(), /retirée de l'affiche/);

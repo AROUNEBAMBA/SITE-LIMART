@@ -13,12 +13,13 @@ try {
     $db = db();
     $p = $db->query('SELECT type, titre, texte, fichier, largeur, hauteur FROM publicite WHERE id = 1 AND actif = 1')->fetch();
     $photos = array_map(fn($m) => [
-        'src' => $m['fichier'],
+        'type' => in_array($m['type'], ['photo', 'video', 'texte'], true) ? $m['type'] : 'photo',
+        'src' => $m['type'] === 'texte' ? '' : $m['fichier'],
         'titre' => $m['titre'],
         'texte' => $m['description'],
         'w' => (int)$m['largeur'],
         'h' => (int)$m['hauteur'],
-    ], $db->query('SELECT fichier, titre, description, largeur, hauteur FROM publicite_photos ORDER BY ordre, id')->fetchAll());
+    ], $db->query('SELECT type, fichier, titre, description, largeur, hauteur FROM publicite_photos ORDER BY ordre, id')->fetchAll());
 
     if (!$p && !$photos) {
         echo json_encode(['actif' => false]);
