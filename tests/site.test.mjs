@@ -390,34 +390,30 @@ test("menu « trois traits » à droite, logo à gauche, sur ordinateur aussi ; 
   await page.close();
 });
 
-test("visite automatique : les tableaux défilent seuls, puis le site descend à la collection, puis à l'artiste ; un geste l'arrête", async () => {
-  let page = await navigateur.newPage({ viewport: { width: 1280, height: 800 }, reducedMotion: "reduce" });
-  await page.route("**/publicite.php", (r) => r.fulfill({ json: { actif: true, type: "texte", titre: "Exposition", texte: "Entrée libre.", media: "", photos: [] } }));
-  // On note chaque partie qui passe en haut de l'écran pendant la visite (elle va vite : ?visite=0.1).
-  await page.addInitScript(() => {
-    window.__parcours = [];
-    const noter = () => { for (const id of ["collection", "artiste"]) { const e = document.getElementById(id); if (e && Math.abs(e.getBoundingClientRect().top) < 90 && window.__parcours.at(-1) !== id) window.__parcours.push(id); } };
-    setInterval(noter, 40);
-  });
-  await page.goto(SITE + "?visite=0.5");
+test("première page : elle reste à l'écran ; on parcourt toutes les œuvres en glissant ou avec les flèches ; la visite avance seule", async () => {
+  let page = await navigateur.newPage({ viewport: { width: 1280, height: 800 } });
+  await page.route("**/publicite.php", (r) => r.fulfill({ json: { actif: false } }));
+  await page.goto(SITE + "?visite=0.3");
   await page.waitForSelector("article.work");
-  // (La visite a pu commencer avant que la collection soit chargée : on regarde le parcours enregistré.)
-  const haut = (s) => page.evaluate((s) => Math.round(document.querySelector(s).getBoundingClientRect().top), s);
-  assert.ok(await haut("#accueil") < 120 || (await page.evaluate(() => window.__parcours.length)) > 0, "la salle 3D est la première page");
-  assert.ok(await page.evaluate(() => !!document.getElementById("pub").closest("header")), "l'affiche est dans la barre du menu");
-  await page.waitForFunction(() => window.__parcours.includes("artiste"), null, { timeout: 20000 });
-  assert.deepEqual(await page.evaluate(() => window.__parcours), ["collection", "artiste"], "la collection, puis l'artiste : " + JSON.stringify(await page.evaluate(() => [window.__parcours, scrollY, document.getElementById("collection").offsetTop, document.documentElement.scrollHeight])));
-  await page.waitForFunction(() => !document.documentElement.classList.contains("visite"), null, { timeout: 5000 });
-  assert.ok(Math.abs(await haut("#artiste")) < 90);
-  // Un geste arrête tout de suite la visite : le site ne descend plus seul.
+  assert.equal(await page.locator("#couloir img.toile").count(), 8, "toutes les œuvres sont accrochées dans la salle");
+  // Sans geste, la salle se visite seule, et la page ne descend pas.
+  await page.waitForFunction(() => /\d+ \/ 8/.test(document.getElementById("salle-indice").textContent), null, { timeout: 20000 });
+  assert.equal(await page.evaluate(() => scrollY), 0, "la première page reste à l'écran");
+  const t = await page.$$eval("#couloir img.toile", (l) => l.map((i) => i.style.transform));
+  await page.waitForTimeout(1500);
+  assert.deepEqual(await page.$$eval("#couloir img.toile", (l) => l.map((i) => i.style.transform)), t, "les tableaux restent immobiles au mur");
   await page.close();
-  page = await navigateur.newPage({ viewport: { width: 1280, height: 800 }, reducedMotion: "reduce" });
-  await page.goto(SITE + "?visite=3");
-  await page.mouse.move(600, 400);
-  await page.mouse.wheel(0, 10);
-  await page.waitForFunction(() => !document.documentElement.classList.contains("visite"), null, { timeout: 15000 });
-  await page.waitForTimeout(4500);
-  { const y = await page.evaluate(() => scrollY); assert.ok(y < 200, "le site ne descend plus seul : " + y); }
+  // Glisser vers la gauche : on va d'œuvre en œuvre ; ce glissé n'ouvre pas la salle 3D.
+  page = await navigateur.newPage({ viewport: { width: 1280, height: 800 } });
+  await page.goto(SITE + "?visite=100"); // (la visite seule attend longtemps : elle ne gêne pas)
+  await page.waitForSelector("article.work");
+  await page.mouse.move(900, 400); await page.mouse.down(); await page.mouse.move(400, 410, { steps: 10 }); await page.mouse.up();
+  await page.waitForFunction(() => /\d+ \/ 8/.test(document.getElementById("salle-indice").textContent), null, { timeout: 30000 });
+  assert.equal(await page.evaluate(() => document.getElementById("salle3d").open), false, "un glissé n'ouvre pas la salle 3D");
+  // Les flèches mènent jusqu'à la dernière œuvre.
+  for (let k = 0; k < 10; k++) { await page.evaluate(() => document.getElementById("hero-suiv").click()); await page.waitForTimeout(120); }
+  await page.waitForFunction(() => /8 \/ 8/.test(document.getElementById("salle-indice").textContent), null, { timeout: 30000 });
+  assert.match(await page.textContent("#salle-indice"), /Solide gloire/);
   await page.close();
 });
 

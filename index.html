@@ -270,25 +270,30 @@ html.menu-ouvert .menu-btn{color:var(--ink)}
 @media(max-width:991.98px){#works{grid-template-columns:repeat(2,minmax(0,1fr));gap:56px 24px}}
 /* ============ Première page : la galerie en 3D sur tout l'écran, les textes sur des panneaux de verre ============ */
 #accueil.salle-hero{position:relative;height:calc(100svh - 46px);min-height:560px;overflow:hidden;background:#e9e3d9;isolation:isolate}
-.salle-apercu{position:absolute;inset:0;z-index:0;display:block;width:100%;height:100%;padding:0;border:0;background:#e9e3d9;cursor:pointer;overflow:hidden;perspective:calc(620px * var(--echelle,1));perspective-origin:66% 44%}
-@media(max-width:991.98px){.salle-apercu{perspective-origin:50% 52%}}
+.salle-apercu{position:absolute;inset:0;z-index:0;display:block;width:100%;height:100%;padding:0;border:0;background:#e9e3d9;cursor:pointer;overflow:hidden;perspective:calc(620px * var(--echelle,1));perspective-origin:50% 50%}
+
 .salle-apercu::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 90% at 50% 45%,transparent 55%,rgba(40,32,26,.28));z-index:2}
-.couloir-avance{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d;transform:translateZ(calc((var(--avance,0px) + var(--marche,0px)) * var(--echelle,1)));transition:transform .45s var(--doux)}
-/* Le visiteur tourne la tête : la rotation se fait autour de ses yeux, pas autour de l'entrée. */
-.couloir-mouv{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d;transform:translateZ(calc(620px * var(--echelle,1))) rotateY(var(--regard,0deg)) translateZ(calc(-620px * var(--echelle,1)));transition:transform .45s var(--doux)}
+.couloir-avance{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d;transform:translateZ(calc(var(--avance,0px) * var(--echelle,1)));transition:transform .45s var(--doux)}
+/* La caméra du visiteur : placée par le script (elle va d'une œuvre à l'autre, face au mur). */
+.couloir-mouv{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d}
 .salle-apercu{touch-action:pan-y;cursor:grab}
 .salle-apercu.glisse{cursor:grabbing}
-.salle-apercu.glisse .couloir-avance,.salle-apercu.glisse .couloir-mouv{transition-duration:.12s}
 .salle-indice{position:absolute;left:50%;top:clamp(14px,3svh,28px);z-index:3;transform:translateX(-50%);margin:0;padding:7px 14px;background:rgba(22,17,13,.34);color:#fff;font:400 8.5px/1.2 var(--sans);letter-spacing:.22em;text-transform:uppercase;white-space:nowrap;pointer-events:none;transition:opacity 1s var(--doux)}
 .salle-indice.cachee{opacity:0}
-.couloir{position:absolute;left:-280px;top:-160px;scale:var(--echelle,1) var(--echelle,1) var(--echelle,1);width:560px;height:320px;transform-style:preserve-3d;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform 1.1s var(--glisse)}
+.salle-indice b{font-weight:500}
+.salle-fleche{position:absolute;top:50%;z-index:3;width:46px;height:46px;margin-top:-23px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.7);border-radius:50%;background:rgba(255,253,249,.62);color:var(--ink);font:300 22px/1 var(--sans);cursor:pointer;box-shadow:0 10px 24px -14px rgba(0,0,0,.45);transition:background .4s var(--doux),transform .5s var(--glisse)}
+.salle-fleche:hover{background:#fff;transform:scale(1.08)}
+.salle-fleche.prec{left:clamp(10px,2vw,28px)}.salle-fleche.suiv{right:clamp(10px,2vw,28px)}
+.salle-fleche:disabled{opacity:.35;cursor:default;transform:none}
+@media(max-width:575.98px){.salle-fleche{width:38px;height:38px;margin-top:-19px;font-size:18px}}
+.couloir{position:absolute;left:-280px;top:-160px;scale:var(--echelle,1) var(--echelle,1) var(--echelle,1);width:560px;height:320px;transform-style:preserve-3d;transition:transform 1.1s var(--glisse)}
 .couloir > span{display:block;position:absolute;transform-style:preserve-3d;backface-visibility:hidden}
-.c-fond{inset:0;transform:translateZ(-760px);background:radial-gradient(ellipse at 50% 30%,#fdfbf7,#dcd5c9)}
-.c-gauche,.c-droite{top:0;width:760px;height:320px;background:linear-gradient(90deg,#f3eee6,#c9c1b4)}
+.c-fond{inset:0;transform:translateZ(calc(var(--P,760px) * -1));background:radial-gradient(ellipse at 50% 30%,#fdfbf7,#dcd5c9)}
+.c-gauche,.c-droite{top:0;width:var(--P,760px);height:320px;background:linear-gradient(90deg,#f3eee6,#c9c1b4)}
 .c-gauche{left:0;transform-origin:0 50%;transform:rotateY(90deg)}
 .c-droite{right:0;transform-origin:100% 50%;transform:rotateY(-90deg);background:linear-gradient(270deg,#f3eee6,#c9c1b4)}
-.c-sol{left:0;bottom:0;width:560px;height:760px;transform-origin:50% 100%;transform:rotateX(90deg);background:repeating-linear-gradient(90deg,#4a3c33 0 56px,#3d3129 56px 112px),#3d3129;box-shadow:inset 0 -260px 200px -60px rgba(0,0,0,.45)}
-.c-plafond{left:0;top:0;width:560px;height:760px;transform-origin:50% 0;transform:rotateX(-90deg);background:linear-gradient(#faf7f1,#e2dbcf)}
+.c-sol{left:0;bottom:0;width:560px;height:var(--P,760px);transform-origin:50% 100%;transform:rotateX(90deg);background:repeating-linear-gradient(90deg,#4a3c33 0 56px,#3d3129 56px 112px),#3d3129;box-shadow:inset 0 -260px 200px -60px rgba(0,0,0,.45)}
+.c-plafond{left:0;top:0;width:560px;height:var(--P,760px);transform-origin:50% 0;transform:rotateX(-90deg);background:linear-gradient(#faf7f1,#e2dbcf)}
 .c-plafond::after{content:"";position:absolute;left:50%;top:8%;width:4px;height:84%;margin-left:-2px;background:#fff7e6;box-shadow:0 0 24px 6px rgba(255,240,210,.8)}
 .couloir img{position:absolute;object-fit:cover;box-shadow:0 14px 22px -10px rgba(0,0,0,.5);outline:3px solid #151413}
 .couloir .toile{position:absolute;left:0;top:0;width:96px;height:120px;transform-origin:50% 50%;backface-visibility:hidden}
@@ -547,7 +552,9 @@ dialog.visionneuse[open]{animation:ouvre .6s var(--doux)}
 
 <section id="accueil" class="salle-hero" aria-labelledby="salle-titre">
   <button type="button" class="salle-apercu" data-salle aria-label="Entrer dans la salle d'exposition en 3D"><span class="couloir-avance" id="couloir-avance"><span class="couloir-mouv"><span class="couloir attente" id="couloir"><span class="c-sol"></span><span class="c-plafond"></span><span class="c-gauche"></span><span class="c-droite"></span><span class="c-fond"></span></span></span></span></button>
-  <p class="salle-indice" id="salle-indice" aria-hidden="true">Glissez pour vous déplacer dans la salle</p>
+  <p class="salle-indice" id="salle-indice" aria-live="polite">Glissez pour découvrir les œuvres</p>
+  <button type="button" class="salle-fleche prec" id="hero-prec" aria-label="Œuvre précédente">‹</button>
+  <button type="button" class="salle-fleche suiv" id="hero-suiv" aria-label="Œuvre suivante">›</button>
   <div class="wrap hero-calques">
     <div class="verre hero-texte" data-salle title="Entrer dans la salle d'exposition">
       <p class="etiquette">LIMART Galerie · Visite virtuelle</p>
@@ -804,40 +811,44 @@ document.addEventListener('click',e=>{
 });
 
 /* ---------- Salle d'exposition 3D ---------- */
-// L'entrée : une vraie salle de galerie en relief (CSS). Toutes les œuvres de la collection y sont accrochées,
-// immobiles : le mur de gauche, le mur du fond, puis le mur de droite. Une œuvre ajoutée y prend sa place.
-const COULOIR={L:560,P:760,H:320,toiles:[]};
+// L'entrée : une grande salle de galerie en relief (CSS). Toutes les œuvres y sont accrochées, immobiles,
+// dans l'ordre de la collection : le mur de gauche, le mur du fond, puis le mur de droite.
+// Une œuvre ajoutée prend sa place à la suite des autres ; la salle s'allonge s'il le faut.
+const COULOIR={L:560,P:760,H:320,w:96,h:120,pas:190,toiles:[],murs:[],oeuvres:[],visible:true};
 function couloir(liste){
   const c=$('couloir'); if(!c||!liste.length)return;
   c.querySelectorAll('.toile').forEach(x=>x.remove());
   // Chaque tableau est une petite vignette préparée hors de l'affichage : la salle reste fluide.
   const vues={};
+  COULOIR.oeuvres=liste;
   COULOIR.toiles=liste.map(o=>{const im=document.createElement('img');im.className='toile';im.alt=o.t||'';im.decoding='async';const s=photo(o);(vues[s]||=vignette(s)).then(u=>{im.src=u});c.append(im);return im});
   placerToiles();
   Promise.race([Promise.all(Object.values(vues)),new Promise(r=>setTimeout(r,2500))]).then(()=>requestAnimationFrame(()=>c.classList.remove('attente')));
+  document.dispatchEvent(new Event('salle-prete'));
 }
 function vignette(src){
   const im=new Image(); im.decoding='async'; im.src=src;
   return (im.decode?im.decode():new Promise((r,e)=>{im.onload=r;im.onerror=e})).then(()=>{
-    const W=320,H=400, cv=document.createElement('canvas'); cv.width=W; cv.height=H;
+    const W=480,H=600, cv=document.createElement('canvas'); cv.width=W; cv.height=H;
     const k=Math.max(W/im.naturalWidth,H/im.naturalHeight), w=im.naturalWidth*k, h=im.naturalHeight*k;
     cv.getContext('2d').drawImage(im,(W-w)/2,(H-h)/2,w,h);
     return new Promise(r=>cv.toBlob(b=>r(b?URL.createObjectURL(b):src),'image/jpeg',.86));
   }).catch(()=>src);
 }
 function placerToiles(){
-  const {L,P,H,toiles}=COULOIR, n=toiles.length, bord=3, marge=70;
-  // Répartition sur les trois murs, selon leur longueur ; le fond reçoit au moins une œuvre.
-  const utileC=P-marge-40, utileF=L-2*marge;
-  let nF=Math.max(1,Math.round(n*utileF/(utileF+2*utileC))), nC=n-nF, nG=Math.ceil(nC/2), nD=nC-nG;
-  // Plus il y a d'œuvres, plus elles sont petites, pour que chacune garde sa place au mur.
-  const plus=Math.max(nG,nD,1), w=Math.min(96,utileC/plus*.62,utileF/nF*.62), h=w*1.25, y=H*.5-h/2;
-  const poser=(im,x,z,a)=>{im.style.width=w.toFixed(1)+'px';im.style.height=h.toFixed(1)+'px';im.style.transform=`translate3d(${(x-w/2).toFixed(1)}px,${y.toFixed(1)}px,${z.toFixed(1)}px) rotateY(${a}deg)`};
+  const C=COULOIR,{L,H,w,h,pas,toiles}=C, n=toiles.length, bord=3;
+  const nF=n===1?1:n<4?0:Math.min(3,Math.max(1,Math.round(n/5))), nC=n-nF, nG=Math.ceil(nC/2), nD=nC-nG;
+  const P=C.P=Math.max(760,Math.max(nG,nD)*pas+260), deb=170, fin=P-120;
+  $('couloir').style.setProperty('--P',P+'px');
+  const y=H*.5-h/2; C.murs=[];
+  const poser=(im,x,z,a,nx,nz)=>{im.style.transform=`translate3d(${(x-w/2).toFixed(1)}px,${y.toFixed(1)}px,${z.toFixed(1)}px) rotateY(${a}deg)`;C.murs.push({x,z,a,nx,nz})};
+  const le=(i,m)=>m>1?i/(m-1):.5;
   let k=0;
-  for(let i=0;i<nG;i++,k++)poser(toiles[k],bord,-(40+utileC*(i+.5)/nG),90);                // mur de gauche, de l'entrée vers le fond
-  for(let i=0;i<nF;i++,k++)poser(toiles[k],marge+utileF*(i+.5)/nF,-P+bord,0);              // mur du fond, de gauche à droite
-  for(let i=0;i<nD;i++,k++)poser(toiles[k],L-bord,-(P-marge-utileC*(i+.5)/nD),-90);         // mur de droite, du fond vers l'entrée
+  for(let i=0;i<nG;i++,k++)poser(toiles[k],bord,-(deb+(fin-deb)*le(i,nG)),90,1,0);        // mur de gauche, de l'entrée vers le fond
+  for(let i=0;i<nF;i++,k++)poser(toiles[k],L*(i+1)/(nF+1),-P+bord,0,0,1);                // mur du fond, de gauche à droite
+  for(let i=0;i<nD;i++,k++)poser(toiles[k],L-bord,-(fin-(fin-deb)*le(i,nD)),-90,-1,0);    // mur de droite, du fond vers l'entrée
 }
+if('IntersectionObserver' in window)new IntersectionObserver(([e])=>{COULOIR.visible=e.isIntersecting}).observe($('accueil'));
 // La visite : la bibliothèque 3D se charge seulement quand le visiteur entre.
 const salleD=$('salle3d');let salle=null,salleListe=null,salleModule=null;
 function salleInfo(o,k,n){
@@ -866,35 +877,79 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-salle]')&&!e.ta
   const hero=$('accueil'), c=$('couloir'), av=$('couloir-avance');
   // Le couloir remplit son cadre, à toutes les tailles d'écran.
   new ResizeObserver(([e])=>{const r=e.contentRect;hero.style.setProperty('--echelle',(Math.max(r.width/560,r.height/320)*1.02).toFixed(3))}).observe(hero.querySelector('.salle-apercu'));
-  // Se déplacer dans la salle : glisser vers le haut pour avancer, sur le côté pour tourner la tête ;
-  // au clavier, les flèches. Un simple clic, lui, fait entrer dans la salle 3D.
-  const ap=hero.querySelector('.salle-apercu'), indice=$('salle-indice');
-  const pos={marche:0,regard:0};
-  const appliquer=()=>{av.style.setProperty('--marche',pos.marche.toFixed(0)+'px');hero.querySelector('.couloir-mouv').style.setProperty('--regard',pos.regard.toFixed(1)+'deg');indice.classList.add('cachee')};
-  const bouger=(dm,dr)=>{pos.marche=Math.min(560,Math.max(0,pos.marche+dm));pos.regard=Math.min(40,Math.max(-40,pos.regard+dr));appliquer()};
-  let depart=null, aGlisse=false;
-  ap.addEventListener('pointerdown',e=>{if(e.button)return;depart={x:e.clientX,y:e.clientY,m:pos.marche,r:pos.regard,id:e.pointerId};aGlisse=false});
+  // Parcourir la salle : on glisse (doigt ou souris) pour aller d'une œuvre à l'autre ; la caméra marche
+  // jusqu'au tableau et se place face à lui. Flèches à l'écran et au clavier. Un simple clic fait entrer
+  // dans la salle 3D. Sans geste du visiteur, la visite avance seule, doucement, d'œuvre en œuvre.
+  const ap=hero.querySelector('.salle-apercu'), mouv=hero.querySelector('.couloir-mouv'), indice=$('salle-indice');
+  const q=new URLSearchParams(location.search), kv=parseFloat(q.get('visite'))||1;
+  const cam={s:-1,cible:-1,anim:0,rx:0,ry:0};
+  const echelle=()=>parseFloat(hero.style.getPropertyValue('--echelle'))||1;
+  const VUE={x:280,y:0,z:620,phi:0};
+  const pose=k=>{
+    const m=COULOIR.murs[k]; if(k<0||!m)return VUE;
+    const r=ap.getBoundingClientRect(), D=620*echelle();
+    // Le tableau occupe un bon tiers de l'écran, un peu au-dessus du milieu (le cadre du bas reste libre).
+    let d=Math.max(COULOIR.h*D/(.38*r.height),COULOIR.w*D/(.55*r.width));
+    d=Math.min(d,m.nz?COULOIR.P-140:COULOIR.L-60);
+    return {x:m.x+m.nx*d,y:COULOIR.h*.34,z:m.z+m.nz*d,phi:-m.a};
+  };
+  const ecrire=k=>{
+    const n=COULOIR.murs.length, o=COULOIR.oeuvres[k];
+    indice.innerHTML=k<0||!o?`${n} œuvre${n>1?'s':''} · Glissez pour les découvrir`:`<b>${esc(o.t)}</b> · ${k+1} / ${n}`;
+    $('hero-prec').disabled=k<0; $('hero-suiv').disabled=k>=n-1;
+  };
+  let affiche=null;
+  const dessiner=()=>{
+    const n=COULOIR.murs.length, s=Math.min(n-1,Math.max(-1,cam.s)), i=Math.floor(s), f=s-i, a=pose(i), b=f>1e-4?pose(i+1):a;
+    const x=a.x+(b.x-a.x)*f, y=a.y+(b.y-a.y)*f, z=a.z+(b.z-a.z)*f, phi=a.phi+(b.phi-a.phi)*f, e=echelle(), D=620*e;
+    mouv.style.transform=`translateZ(${D.toFixed(1)}px) rotateX(${cam.rx.toFixed(2)}deg) rotateY(${(phi+cam.ry).toFixed(2)}deg) translate3d(${(-(x-280)*e).toFixed(1)}px,${(-y*e).toFixed(1)}px,${(-z*e).toFixed(1)}px)`;
+    const k=Math.round(s); if(k!==affiche){affiche=k;ecrire(k)}
+  };
+  // La marche d'une œuvre à l'autre dure à peu près une seconde, quelle que soit la vitesse de l'appareil.
+  let tPrec=0;
+  const animer=t=>{
+    cam.anim=0; const d=cam.cible-cam.s, dt=Math.min(1000,tPrec?t-tPrec:16); tPrec=t;
+    if(Math.abs(d)<.002||calme.matches){cam.s=cam.cible;tPrec=0;dessiner();return}
+    cam.s+=d*(1-Math.exp(-dt/230)); dessiner(); cam.anim=requestAnimationFrame(animer);
+  };
+  const aller=t=>{const n=COULOIR.murs.length;cam.cible=Math.min(n-1,Math.max(-1,t));if(!cam.anim)cam.anim=requestAnimationFrame(animer)};
+  let derniere=performance.now()-5000;
+  const geste=()=>{derniere=performance.now()};
+  document.addEventListener('salle-prete',()=>{affiche=null;cam.s=Math.min(cam.s,COULOIR.murs.length-1);cam.cible=Math.min(cam.cible,COULOIR.murs.length-1);dessiner()});
+  new ResizeObserver(()=>dessiner()).observe(ap);
+  $('hero-prec').addEventListener('click',()=>{geste();aller(Math.round(cam.cible)-1)});
+  $('hero-suiv').addEventListener('click',()=>{geste();aller(Math.round(cam.cible)+1)});
+  let depart=null, aGlisse=false, vitesse=0, avant=null;
+  ap.addEventListener('pointerdown',e=>{if(e.button)return;geste();depart={x:e.clientX,y:e.clientY,s:cam.s,id:e.pointerId};avant={x:e.clientX,t:performance.now()};vitesse=0;aGlisse=false});
   ap.addEventListener('pointermove',e=>{
     if(!depart||e.pointerId!==depart.id)return;
     const dx=e.clientX-depart.x, dy=e.clientY-depart.y;
-    if(!aGlisse&&Math.hypot(dx,dy)<7)return;
-    if(!aGlisse){aGlisse=true;ap.classList.add('glisse');try{ap.setPointerCapture(e.pointerId)}catch{}}
-    const r=ap.getBoundingClientRect();
-    pos.marche=depart.m;pos.regard=depart.r;
-    bouger(e.pointerType==='touch'?0:-dy/r.height*900, dx/r.width*70);
+    if(!aGlisse){if(Math.hypot(dx,dy)<7)return;if(Math.abs(dy)>Math.abs(dx)*1.2){depart=null;return}aGlisse=true;ap.classList.add('glisse');try{ap.setPointerCapture(e.pointerId)}catch{}}
+    geste();
+    const r=ap.getBoundingClientRect(), t=performance.now(), u=r.width*.3;
+    if(t>avant.t)vitesse=-(e.clientX-avant.x)/u/(t-avant.t); avant={x:e.clientX,t};
+    cancelAnimationFrame(cam.anim);cam.anim=0;
+    cam.s=cam.cible=Math.min(COULOIR.murs.length-1,Math.max(-1,depart.s-dx/u)); dessiner();
   });
-  const fin=()=>{depart=null;ap.classList.remove('glisse')};
-  ap.addEventListener('pointerup',fin);ap.addEventListener('pointercancel',()=>{fin();aGlisse=false});
+  const lacher=()=>{if(depart&&aGlisse)aller(Math.round(cam.s+Math.max(-1.5,Math.min(1.5,vitesse*220))));depart=null;ap.classList.remove('glisse')};
+  ap.addEventListener('pointerup',lacher);ap.addEventListener('pointercancel',()=>{lacher();aGlisse=false});
   // Après un glissé, le clic qui suit n'ouvre pas la salle 3D.
   ap.addEventListener('click',e=>{if(aGlisse){e.stopPropagation();e.preventDefault();aGlisse=false}},true);
-  ap.addEventListener('keydown',e=>{
-    const t={ArrowUp:[60,0],ArrowDown:[-60,0],ArrowLeft:[0,-8],ArrowRight:[0,8]}[e.key];
-    if(t){e.preventDefault();bouger(...t)}
+  hero.addEventListener('keydown',e=>{
+    if(!e.target.closest('.salle-apercu,.salle-fleche'))return;
+    const t={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];
+    if(t){e.preventDefault();geste();aller(Math.round(cam.cible)+t)}
   });
-  if(!calme.matches)setTimeout(()=>indice.classList.add('cachee'),6000);else indice.classList.add('cachee');
+  // La visite seule : une œuvre toutes les 5 secondes quand personne ne touche à rien, puis on revient à l'entrée.
+  if(!calme.matches)setInterval(()=>{
+    const n=COULOIR.murs.length;
+    if(!n||document.hidden||!COULOIR.visible||depart||salleD.open||performance.now()-derniere<9000*kv)return;
+    aller(cam.cible>=n-1?-1:Math.round(cam.cible)+1);
+  },5000*kv);
+  dessiner();
   if(!calme.matches){
-    hero.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||depart)return;const r=hero.getBoundingClientRect();c.style.setProperty('--ry',(((e.clientX-r.left)/r.width-.5)*14).toFixed(2)+'deg');c.style.setProperty('--rx',((.5-(e.clientY-r.top)/r.height)*8).toFixed(2)+'deg')},{passive:true});
-    hero.addEventListener('pointerleave',()=>{c.style.removeProperty('--rx');c.style.removeProperty('--ry')});
+    hero.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||depart)return;const r=hero.getBoundingClientRect(),ry=((e.clientX-r.left)/r.width-.5)*8,rx=(.5-(e.clientY-r.top)/r.height)*5;c.style.setProperty('--ry',ry.toFixed(2)+'deg');c.style.setProperty('--rx',rx.toFixed(2)+'deg');cam.ry=ry*.6;cam.rx=-rx*.5;if(!cam.anim)dessiner()},{passive:true});
+    hero.addEventListener('pointerleave',()=>{c.style.removeProperty('--rx');c.style.removeProperty('--ry');cam.rx=cam.ry=0;if(!cam.anim)dessiner()});
     let prevu=0;
     addEventListener('scroll',()=>{if(prevu)return;prevu=requestAnimationFrame(()=>{prevu=0;const p=Math.min(1,Math.max(0,scrollY/(hero.offsetHeight||1)));av.style.setProperty('--avance',(p*520).toFixed(0)+'px')})},{passive:true});
   }
@@ -1157,28 +1212,7 @@ if(vus)vus.observe($('artiste'));
   $('lire-suite').addEventListener('click',e=>{art.classList.add('deplie');e.currentTarget.setAttribute('aria-expanded','true')});
 }
 
-/* ---------- Visite automatique (motion design) ----------
-   À l'arrivée, la salle d'exposition 3D (le couloir avance) ; puis le site glisse seul vers la collection,
-   puis vers la présentation de l'artiste.
-   Le moindre geste du visiteur (molette, toucher, clic, clavier) arrête la visite. */
-{
-  const q=new URLSearchParams(location.search), force=q.has('visite'), k=parseFloat(q.get('visite'))||1;
-  if(force||(!calme.matches&&!navigator.webdriver&&!location.hash&&scrollY<40)){
-    const minuteurs=[], gestes=['wheel','touchstart','keydown','pointerdown'];
-    let finie=false;
-    const plus=(ms,f)=>minuteurs.push(setTimeout(()=>{if(!finie)f()},ms*k));
-    // Arrêt : par un geste du visiteur (le défilement en cours s'arrête aussi), ou à la fin de la visite.
-    const arreter=geste=>{if(finie)return;finie=true;minuteurs.forEach(clearTimeout);if(geste)defJeton++;document.documentElement.classList.remove('visite');gestes.forEach(g=>removeEventListener(g,parGeste,true))};
-    const parGeste=()=>arreter(true);
-    gestes.forEach(g=>addEventListener(g,parGeste,{capture:true,passive:true}));
-    document.documentElement.classList.add('visite');
-    plus(6500,()=>{
-      defiler($('collection'),1800);
-      plus(1800+9000,()=>{defiler($('artiste'),1800);arreter(false)});
-    });
-  }
-}
-
+/* La première page reste à l'écran : le site ne descend plus seul ; c'est la salle qui se visite seule. */
 }
 </script>
 
