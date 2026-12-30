@@ -32,7 +32,8 @@ before(async () => {
   env = await demarrer({ config: "config.test.php" });
   reinitialiserCollection();
   const exe = ["C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe", "C:/Program Files/Google/Chrome/Application/chrome.exe"].find(existsSync);
-  navigateur = await chromium.launch({ executablePath: exe, headless: true });
+  // WebGL logiciel : la salle d'exposition 3D s'affiche aussi sans carte graphique.
+  navigateur = await chromium.launch({ executablePath: exe, headless: true, args: ["--enable-unsafe-swiftshader", "--use-angle=swiftshader"] });
 });
 
 after(async () => {
@@ -390,14 +391,20 @@ test("menu « trois traits » à droite, logo à gauche, sur ordinateur aussi ; 
 test("visite automatique : les tableaux défilent seuls, puis le site descend à la collection, puis à l'artiste ; un geste l'arrête", async () => {
   const page = await navigateur.newPage({ viewport: { width: 1280, height: 800 } });
   await page.route("**/publicite.php", (r) => r.fulfill({ json: { actif: true, type: "texte", titre: "Exposition", texte: "Entrée libre.", media: "", photos: [] } }));
+  // On note chaque partie qui passe en haut de l'écran pendant la visite (elle va vite : ?visite=0.1).
+  await page.addInitScript(() => {
+    window.__parcours = [];
+    const noter = () => { for (const id of ["collection", "artiste"]) { const e = document.getElementById(id); if (e && Math.abs(e.getBoundingClientRect().top) < 90 && window.__parcours.at(-1) !== id) window.__parcours.push(id); } requestAnimationFrame(noter); };
+    requestAnimationFrame(noter);
+  });
   await page.goto(SITE + "?visite=0.1");
   await page.waitForSelector("article.work");
   assert.ok(await page.evaluate(() => document.documentElement.classList.contains("visite")));
   const haut = (s) => page.evaluate((s) => Math.round(document.querySelector(s).getBoundingClientRect().top), s);
   assert.ok(await haut("#accueil") < 120, "les tableaux qui défilent sont la première page");
   assert.ok(await haut("#pub") < 5, "l'affiche est la petite barre tout en haut");
-  await page.waitForFunction(() => Math.abs(document.getElementById("collection").getBoundingClientRect().top) < 90, null, { timeout: 15000 });
-  await page.waitForFunction(() => Math.abs(document.getElementById("artiste").getBoundingClientRect().top) < 90, null, { timeout: 15000 });
+  await page.waitForFunction(() => window.__parcours.includes("artiste"), null, { timeout: 20000 });
+  assert.deepEqual(await page.evaluate(() => window.__parcours), ["collection", "artiste"], "la collection, puis l'artiste");
   await page.waitForFunction(() => !document.documentElement.classList.contains("visite"), null, { timeout: 5000 });
   assert.ok(Math.abs(await haut("#artiste")) < 90);
   // Un geste arrête tout de suite la visite : le site ne descend plus seul.
@@ -431,6 +438,66 @@ test("l'artiste tient sur un seul écran d'ordinateur ; sur téléphone, « Lire
   const apres = await page.locator("#artiste-texte").evaluate((e) => e.getBoundingClientRect().height);
   assert.ok(apres > avant * 3, "le texte se déplie");
   assert.equal(await page.isVisible("#lire-suite"), false);
+  await page.close();
+});
+
+test("salle d'exposition 3D : on entre, on passe d'un tableau à l'autre, on ouvre sa fiche, on ressort", async () => {
+  const page = await navigateur.newPage({ viewport: { width: 1280, height: 800 } });
+  const erreurs = [];
+  page.on("pageerror", (e) => erreurs.push(e.message));
+  await page.goto(SITE);
+  await page.waitForSelector("article.work");
+  // L'entrée : un couloir en relief avec les premières œuvres aux murs.
+  assert.equal(await page.locator("#couloir img").count(), 5);
+  await page.click("#salle-entrer");
+  await page.waitForSelector("#salle3d[open] canvas.salle-canvas");
+  assert.equal(await page.isVisible("#salle-erreur"), false, "la 3D s'affiche");
+  const titres = await page.$$eval("#works article h3", (l) => l.map((h) => h.textContent));
+  const n = titres.length;
+  assert.ok(n >= 2);
+  assert.ok((await page.textContent("#salle-info")).startsWith("Vue de la salle" + n + " œuvre"));
+  // L'image n'est pas vide : la salle est dessinée.
+  await page.waitForTimeout(1500);
+  const couleurs = await page.locator("canvas.salle-canvas").screenshot().then((b) => new Set(b.subarray(0, 4000)).size);
+  assert.ok(couleurs > 20, "la salle est dessinée");
+  await page.click("#salle-suiv");
+  const info = () => page.textContent("#salle-info");
+  assert.ok((await info()).startsWith(titres[0]) && (await info()).endsWith("1 / " + n), JSON.stringify([titres[0], await info()]));
+  await page.keyboard.press("ArrowRight");
+  assert.ok((await info()).startsWith(titres[1]) && (await info()).endsWith("2 / " + n), await info());
+  await page.click("#salle-prec");
+  await page.click("#salle-prec");
+  assert.ok((await info()).startsWith(titres[n - 1]) && (await info()).endsWith(n + " / " + n), "on fait le tour de la salle : " + (await info()));
+  await page.click("#salle-voir");
+  await page.waitForSelector("#lb[open]");
+  assert.equal(await page.textContent("#lb-panneau h2"), titres[n - 1]);
+  const choix = await page.getAttribute("#lb-panneau a[data-choix]", "data-choix");
+  // « Acquérir » ferme la fiche et la salle, et mène au formulaire.
+  await page.click("#lb-panneau a[data-choix]");
+  await page.waitForFunction(() => !document.getElementById("salle3d").open && !document.getElementById("lb").open);
+  assert.equal(await page.inputValue("#oeuvre"), choix);
+  // On revient, puis on ressort par la croix.
+  await page.click("#salle-entrer");
+  await page.waitForSelector("#salle3d[open]");
+  await page.click("#salle-fermer");
+  assert.equal(await page.evaluate(() => document.getElementById("salle3d").open), false);
+  assert.deepEqual(erreurs, []);
+  await page.close();
+});
+
+test("relief 3D : sous la souris, un tableau de la collection s'incline", async () => {
+  const page = await navigateur.newPage({ viewport: { width: 1280, height: 800 } });
+  await page.goto(SITE);
+  await page.waitForSelector("article.work");
+  const cadre = page.locator("#works .cadre").first();
+  await cadre.scrollIntoViewIfNeeded();
+  const b = await cadre.boundingBox();
+  await page.mouse.move(b.x + b.width * 0.9, b.y + b.height * 0.2);
+  await page.mouse.move(b.x + b.width * 0.92, b.y + b.height * 0.15);
+  await page.waitForTimeout(400);
+  const t = await cadre.evaluate((e) => ({ ry: e.style.getPropertyValue("--ry"), m: getComputedStyle(e).transform }));
+  assert.ok(parseFloat(t.ry) > 2, "rotation vers la souris : " + t.ry);
+  assert.match(t.m, /^matrix3d/, "transformation en 3D");
   await page.close();
 });
 
@@ -492,8 +559,8 @@ test("en-tête fin sans barre noire, menu du téléphone ; téléphone et e-mail
   // Tout en haut, la petite barre « À l'affiche » ; première page : les tableaux qui défilent, puis la collection, l'artiste, et le contact avec les commandes.
   assert.ok((await page.locator("#accueil").boundingBox()).y < 120, "les tableaux qui défilent sont la première page");
   assert.match(await page.textContent("h1"), /^Lima Bambas*Artiste peintre/, "titre principal pour Google");
-  assert.deepEqual(await page.$$eval("body > aside, body > section", (l) => l.map((e) => e.id)), ["pub", "accueil", "collection", "artiste", "contact"]);
-  assert.deepEqual(await page.$$eval("#menu .menu-liens a", (l) => l.map((a) => a.getAttribute("href"))), ["#accueil", "#collection", "#artiste", "#contact"]);
+  assert.deepEqual(await page.$$eval("body > aside, body > section", (l) => l.map((e) => e.id)), ["pub", "accueil", "collection", "salle", "artiste", "contact"]);
+  assert.deepEqual(await page.$$eval("#menu .menu-liens a", (l) => l.map((a) => a.getAttribute("href"))), ["#accueil", "#collection", "#salle", "#artiste", "#contact"]);
   assert.equal(await page.locator("#contact #commandes a[data-oeuvre='Commande']").count(), 1, "les commandes sont dans la page contact");
   // Menu du téléphone
   assert.equal(await page.locator("#menu").isVisible(), false);

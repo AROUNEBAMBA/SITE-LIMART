@@ -3,7 +3,7 @@
 // Lien du site : https://<compte>.github.io/<dépôt>/
 // Utilisation : npm run publier-vitrine
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, mkdirSync, copyFileSync, readdirSync, writeFileSync, rmSync } from "node:fs";
+import { mkdtempSync, mkdirSync, copyFileSync, cpSync, readdirSync, writeFileSync, rmSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
@@ -51,6 +51,8 @@ p{color:#555;margin:0 0 14px}
 const dossier = mkdtempSync(join(tmpdir(), "limart-vitrine-"));
 try {
   copyFileSync(join(RACINE, "index.html"), join(dossier, "index.html"));
+  // La salle d'exposition 3D (bibliothèque libre Three.js, licence MIT).
+  cpSync(join(RACINE, "js"), join(dossier, "js"), { recursive: true });
   mkdirSync(join(dossier, "img"));
   // Seulement les photos du dossier img/ (pas les sous-dossiers : envois de l'espace artiste, registre).
   for (const f of readdirSync(join(RACINE, "img"), { withFileTypes: true })) {
