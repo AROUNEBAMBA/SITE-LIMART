@@ -450,7 +450,7 @@ async function pubDuSite() {
       if (v.readyState >= 1) fin(); else { v.addEventListener("loadedmetadata", fin, { once: true }); v.addEventListener("error", fin, { once: true }); setTimeout(fin, 5000); }
     })) : null,
     // La publicité est la petite barre tout en haut du site, au-dessus du menu.
-    apresSousTitre: await p.evaluate(() => document.body.firstElementChild?.id === "pub" || document.querySelector("#pub").getBoundingClientRect().top === 0),
+    apresSousTitre: await p.evaluate(() => !!document.querySelector("#pub").closest("header")),
     erreurs,
   };
   await p.close();
@@ -544,8 +544,8 @@ test("publicité vidéo : la vidéo s'affiche et se lit sur le site ; l'ancienne
     const p = await ctx.newPage();
     await p.goto(SITE);
     await p.waitForSelector("#pub .bandeau-groupe:not(.copie) .vignette.video");
-    await p.hover("#pub .bandeau-titre");
-    await p.click("#pub .bandeau-groupe:not(.copie) .vignette.video");
+    // La bande défile : on clique l'élément, même s'il est à ce moment hors de la petite fenêtre.
+    await p.locator("#pub .bandeau-groupe:not(.copie) .vignette.video").evaluate((e) => e.click());
     await p.waitForSelector("#media[open] video");
     assert.equal(await p.getAttribute("#media video", "src"), r.video.src);
     assert.equal(await p.locator("#media video").evaluate((v) => v.controls), true, "le visiteur peut mettre le son");
@@ -615,7 +615,7 @@ test("affiche : plusieurs photos avec leur description, petites sur le site et a
   assert.ok(taille.width <= 40 && taille.height <= 40, "photo petite dans la barre de l'affiche");
   // Les deux dernières vignettes sont les photos de l'affiche (la première est la publicité principale).
   const n = await p.locator("#pub .bandeau-groupe:not(.copie) .vignette").count();
-  await p.locator("#pub .bandeau-groupe:not(.copie) .vignette").nth(n - 2).click();
+  await p.locator("#pub .bandeau-groupe:not(.copie) .vignette").nth(n - 2).evaluate((e) => e.click());
   await p.waitForSelector("#media[open]");
   assert.equal(await p.textContent("#media-texte h3"), "À l'atelier");
   assert.equal(await p.textContent("#media-texte p"), "Lima Bamba au travail, à l'atelier.");
@@ -651,8 +651,7 @@ test("affiche : plusieurs photos avec leur description, petites sur le site et a
   const p2 = await ctx.newPage();
   await p2.goto(SITE);
   await p2.waitForSelector("#pub .bandeau-groupe:not(.copie) .vignette.seul-texte");
-  await p2.hover("#pub .bandeau-titre");
-  await p2.click("#pub .bandeau-groupe:not(.copie) .vignette.seul-texte");
+  await p2.locator("#pub .bandeau-groupe:not(.copie) .vignette.seul-texte").evaluate((e) => e.click());
   await p2.waitForSelector("#media[open].seul-texte");
   assert.equal(await p2.textContent("#media-texte h3"), "Atelier ouvert");
   await p2.click("#media-suiv");
@@ -695,7 +694,8 @@ test("univers : sans ajout, seul le portrait de l'artiste est en miniature ; un 
   sql("DELETE FROM univers");
   const { p, minis, erreurs } = await universDuSite();
   assert.deepEqual(minis.map((m) => m.src), ["img/artiste.jpg"]);
-  await p.click("#h-univers .mini");
+  assert.equal(await p.locator("#art-univers").isVisible(), false, "rien d'autre que le portrait : pas de vignettes en plus");
+  await p.locator("#h-univers .mini").evaluate((e) => e.click());
   assert.equal(await p.locator("#media[open]").count(), 1, "la photo s'ouvre en grand");
   assert.equal(await p.getAttribute("#media-cadre img", "src"), "img/artiste.jpg");
   await p.keyboard.press("Escape");
