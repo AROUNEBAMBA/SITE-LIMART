@@ -490,10 +490,8 @@ test("sans publicité, rien ne s'affiche sous le titre", async () => {
 
 test("publicité texte : refusée vide, puis affichée juste sous « Œuvres de Lima Bamba »", async () => {
   await page.goto(ADMIN + "?page=publicite");
-  await page.check("input[name=type][value=texte]");
-  assert.equal(await page.isVisible("#fichier"), false, "pas de fichier pour un texte");
   await page.click("text=Enregistrer la publicité");
-  assert.match(await page.textContent(".flash.err"), /au moins un titre ou un texte/);
+  assert.match(await page.textContent(".flash.err"), /au moins un titre, un texte, une photo ou une vidéo/);
   await page.fill("#pub-titre", "Exposition à Paris");
   await page.fill("#pub-texte", "Du 10 au 20 janvier.\nEntrée libre.");
   await page.click("text=Enregistrer la publicité");
@@ -509,9 +507,6 @@ test("publicité texte : refusée vide, puis affichée juste sous « Œuvres de 
 
 test("publicité photo : la photo s'affiche sur le site", async () => {
   await page.goto(ADMIN + "?page=publicite");
-  await page.check("input[name=type][value=photo]");
-  await page.click("text=Enregistrer la publicité");
-  assert.match(await page.textContent(".flash.err"), /Choisissez la photo/);
   await page.setInputFiles("#fichier", PHOTO);
   assert.ok(await page.isVisible("#apercu-pub"), "aperçu avant envoi");
   await page.fill("#pub-titre", "Nouvelle toile");
@@ -526,12 +521,11 @@ test("publicité photo : la photo s'affiche sur le site", async () => {
   assert.equal(fichiersPub().length, 1);
 });
 
-test("publicité vidéo : la vidéo s'affiche et se lit sur le site ; l'ancienne photo est effacée", async () => {
+test("publicité vidéo : la vidéo s'ajoute à la photo (les deux ensemble) et se lit sur le site", async () => {
   const video = await videoDeTest();
   await page.goto(ADMIN + "?page=publicite");
-  await page.check("input[name=type][value=video]");
-  assert.match(await page.getAttribute("#fichier", "accept"), /video\/mp4/);
-  await page.setInputFiles("#fichier", video);
+  assert.match(await page.getAttribute("#pub-video", "accept"), /video\/mp4/);
+  await page.setInputFiles("#pub-video", video);
   assert.ok(await page.isVisible("#apercu-video"), "aperçu avant envoi");
   await page.fill("#pub-titre", "Lima Bamba à l'atelier");
   await page.click("text=Enregistrer la publicité");
@@ -553,7 +547,8 @@ test("publicité vidéo : la vidéo s'affiche et se lit sur le site ; l'ancienne
   }
   assert.equal(r.video.lisible, true, "le navigateur lit la vidéo");
   assert.equal(r.titre, "Lima Bamba à l'atelier");
-  assert.deepEqual(fichiersPub(), [r.video.src.split("/").pop()], "ancienne photo effacée");
+  assert.ok(r.img?.ok, "la photo reste, avec la vidéo");
+  assert.deepEqual(fichiersPub().sort(), [r.img.src, r.video.src].map((s) => s.split("/").pop()).sort());
   assert.deepEqual(r.erreurs, []);
 });
 
@@ -562,7 +557,7 @@ test("refus : faux fichier vidéo (script caché) — la vidéo actuelle est gar
   const faux = join(tmp, "piege.mp4");
   writeFileSync(faux, "<?php echo 'pirate'; ?>");
   await page.goto(ADMIN + "?page=publicite");
-  await page.setInputFiles("#fichier", faux);
+  await page.setInputFiles("#pub-video", faux);
   await page.click("text=Enregistrer la publicité");
   assert.match(await page.textContent(".flash.err"), /Format non accepté/);
   assert.deepEqual(fichiersPub(), avant);
@@ -646,8 +641,8 @@ test("affiche : plusieurs photos avec leur description, petites sur le site et a
   await page.click("text=Ajouter à l'affiche");
   assert.match(await flash(), /ajouté à l'affiche/);
   const j2 = await (await fetch(SITE + "publicite.php")).json();
-  assert.deepEqual(j2.photos.map((m) => [m.type, m.titre, m.src === "" ]), [["texte", "Atelier ouvert", true], ["video", "En vidéo", false]]);
-  assert.match(j2.photos[1].src, /^img\/pub\/affiche-[a-f0-9]{12}\.webm$/);
+  assert.deepEqual(j2.photos.map((m) => [m.titre, m.photo === "", m.video === ""]), [["Atelier ouvert", true, true], ["En vidéo", true, false]]);
+  assert.match(j2.photos[1].video, /^img\/pub\/affiche-[a-f0-9]{12}\.webm$/);
   const p2 = await ctx.newPage();
   await p2.goto(SITE);
   await p2.waitForSelector("#pub .bandeau-groupe:not(.copie) .vignette.seul-texte");
@@ -664,7 +659,61 @@ test("affiche : plusieurs photos avec leur description, petites sur le site et a
   assert.deepEqual(fichiersAffiche(), []);
 });
 
-test("masquer la publicité la retire du site, puis supprimer efface aussi la vidéo", async () => {
+test("affiche : photo, vidéo, texte et lien ensemble dans un même élément ; le lien s'ouvre au clic", async () => {
+  await page.goto(ADMIN + "?page=publicite");
+  // Un lien qui n'est pas une adresse web est refusé.
+  await page.fill("#affiche-titre", "Piège");
+  await page.fill("#affiche-lien", "javascript:alert(1)");
+  await page.evaluate(() => document.getElementById("form-affiche").noValidate = true);
+  await page.click("text=Ajouter à l'affiche");
+  assert.match(await page.textContent(".flash.err"), /lien n'est pas valable/);
+  assert.equal(sql("SELECT COUNT(*) FROM publicite_photos").trim(), "0");
+  await page.goto(ADMIN + "?page=publicite");
+  await page.setInputFiles("#affiche-fichier", PHOTO);
+  await page.setInputFiles("#affiche-video", await videoDeTest());
+  await page.fill("#affiche-titre", "Vernissage");
+  await page.fill("#affiche-description", "Photos et film de la soirée.");
+  await page.fill("#affiche-lien", "www.exemple.com/vernissage");
+  await page.click("text=Ajouter à l'affiche");
+  assert.match(await flash(), /ajouté à l'affiche/);
+  const j = await (await fetch(SITE + "publicite.php")).json();
+  const m = j.photos[0];
+  assert.match(m.photo, /^img\/pub\/affiche-[a-f0-9]{8}\.jpg$/);
+  assert.match(m.video, /^img\/pub\/affiche-[a-f0-9]{12}\.webm$/);
+  assert.deepEqual([m.titre, m.texte, m.lien], ["Vernissage", "Photos et film de la soirée.", "https://www.exemple.com/vernissage"]);
+  // Le lien se modifie dans la liste.
+  const ligne = page.locator(".affiche-ligne").first();
+  await ligne.locator("input[name=lien]").fill("https://www.exemple.com/soiree");
+  await ligne.locator("button", { hasText: "Enregistrer le texte" }).click();
+  assert.match(await flash(), /enregistré/);
+  // Sur le site : la photo, la vidéo (avec son badge qui clignote) et le lien, ensemble.
+  const p = await ctx.newPage();
+  const erreurs = [];
+  p.on("pageerror", (e) => erreurs.push(e.message));
+  await p.goto(SITE);
+  const g = "#pub .bandeau-groupe:not(.copie)";
+  await p.waitForSelector(g + " .vignette-badge");
+  const b = p.locator(g + " .vignette").last();
+  assert.equal(await b.locator("img").count(), 1, "la photo");
+  assert.equal(await b.locator("video").count(), 1, "la vidéo");
+  assert.notEqual(await p.locator(g + " .vignette-badge").first().evaluate((e) => getComputedStyle(e).animationName), "none", "le badge Vidéo clignote");
+  assert.notEqual(await p.locator("#pub .bandeau-titre").evaluate((e) => getComputedStyle(e).animationName), "none", "« À l'affiche » clignote");
+  const a = p.locator(g + " a.bandeau-lien").last();
+  assert.equal(await a.getAttribute("href"), "https://www.exemple.com/soiree");
+  assert.equal(await a.getAttribute("target"), "_blank");
+  await b.evaluate((e) => e.click());
+  await p.waitForSelector("#media[open] #media-cadre.double video");
+  assert.equal(await p.locator("#media-cadre img").count(), 1);
+  assert.equal(await p.getAttribute("#media-texte a.media-lien", "href"), "https://www.exemple.com/soiree");
+  assert.deepEqual(erreurs, []);
+  await p.close();
+  await page.goto(ADMIN + "?page=publicite");
+  await page.locator(".affiche-ligne").first().locator("button", { hasText: "Supprimer" }).click();
+  assert.match(await flash(), /retirée de l'affiche/);
+  assert.deepEqual(fichiersAffiche(), [], "photo et vidéo effacées");
+});
+
+test("masquer la publicité la retire du site, puis supprimer efface aussi la photo et la vidéo", async () => {
   await page.goto(ADMIN + "?page=publicite");
   await page.uncheck("input[name=actif]");
   await page.click("text=Enregistrer la publicité");

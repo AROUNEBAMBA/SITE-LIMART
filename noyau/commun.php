@@ -129,6 +129,16 @@ function preparer_tables(PDO $db): void
     if (!$db->query("SHOW COLUMNS FROM publicite_photos LIKE 'type'")->fetchColumn()) {
         $db->exec("ALTER TABLE publicite_photos ADD COLUMN type VARCHAR(10) NOT NULL DEFAULT 'photo' AFTER id");
     }
+    // Photo, vidéo, texte et lien peuvent aller ensemble : « fichier » garde la photo, « video » la vidéo.
+    foreach (['publicite', 'publicite_photos'] as $t) {
+        if (!$db->query("SHOW COLUMNS FROM $t LIKE 'video'")->fetchColumn()) {
+            $db->exec("ALTER TABLE $t ADD COLUMN video VARCHAR(255) NOT NULL DEFAULT '' AFTER fichier");
+            $db->exec("UPDATE $t SET video = fichier, fichier = '', largeur = 0, hauteur = 0 WHERE type = 'video'");
+        }
+        if (!$db->query("SHOW COLUMNS FROM $t LIKE 'lien'")->fetchColumn()) {
+            $db->exec("ALTER TABLE $t ADD COLUMN lien VARCHAR(500) NOT NULL DEFAULT '' AFTER video");
+        }
+    }
     preparer_registre($db);
     // Double authentification : dernier code de l'application accepté (anti-rejeu) et codes de secours déjà utilisés.
     $db->exec("CREATE TABLE IF NOT EXISTS securite_admin (

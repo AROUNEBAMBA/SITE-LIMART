@@ -79,6 +79,45 @@ function champ(string $nom, int $max): string
     return mb_substr($v, 0, $max);
 }
 
+// Lien d'une affiche : vide, ou une adresse web (https://…). « www.exemple.com » reçoit https:// devant.
+function lien_web(): string
+{
+    $v = champ('lien', 500);
+    if ($v === '') return '';
+    if (!preg_match('#^[a-z][a-z0-9+.-]*://#i', $v)) $v = 'https://' . $v;
+    $s = strtolower((string)parse_url($v, PHP_URL_SCHEME));
+    if (!filter_var($v, FILTER_VALIDATE_URL) || !in_array($s, ['http', 'https'], true) || !parse_url($v, PHP_URL_HOST)) {
+        throw new RuntimeException('Le lien n\'est pas valable : écrivez une adresse web, par exemple https://www.exemple.com');
+    }
+    return $v;
+}
+
+// Photo et vidéo envoyées ensemble (champs du formulaire) : chaque fichier est reconnu à son contenu.
+// Rend ['photo' => [fichier, largeur, hauteur] ou null, 'video' => fichier ou null] ; en cas d'erreur, rien n'est gardé.
+function medias_envoyes(array $champs, string $prefixe): array
+{
+    $r = ['photo' => null, 'video' => null];
+    try {
+        foreach ($champs as $nom => $parDefaut) {
+            $f = $_FILES[$nom] ?? [];
+            if (($f['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) continue;
+            $sorte = $parDefaut;
+            if (($f['error'] ?? 1) === UPLOAD_ERR_OK && is_uploaded_file($f['tmp_name'] ?? '')) {
+                $mime = (new finfo(FILEINFO_MIME_TYPE))->file($f['tmp_name']);
+                if (isset(VIDEO_TYPES[$mime])) $sorte = 'video';
+                elseif (in_array($mime, ['image/jpeg', 'image/png', 'image/webp'], true)) $sorte = 'photo';
+            }
+            if ($r[$sorte] !== null) throw new RuntimeException($sorte === 'video' ? 'Une seule vidéo à la fois : mettez la photo dans « Photo ».' : 'Une seule photo à la fois : mettez la vidéo dans « Vidéo ».');
+            $r[$sorte] = $sorte === 'video' ? enregistrer_video($f, DOSSIER_PUB, $prefixe) : enregistrer_photo($f, $prefixe, DOSSIER_PUB);
+        }
+    } catch (RuntimeException $e) {
+        if ($r['photo']) supprimer_photo($r['photo'][0]);
+        if ($r['video']) supprimer_photo($r['video']);
+        throw $e;
+    }
+    return $r;
+}
+
 function ip_bloquee(PDO $db): bool
 {
     $q = $db->prepare('SELECT COUNT(*) FROM connexions_admin WHERE ip_hash = ? AND quand > ?');
@@ -244,48 +283,46 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($action === 'pub_enregistrer') {
         $q = $db->query('SELECT * FROM publicite WHERE id = 1');
         $avant = $q->fetch() ?: null;
-        $type = in_array($_POST['type'] ?? '', ['texte', 'photo', 'video'], true) ? $_POST['type'] : 'texte';
+        // Photo, vidéo, titre, texte et lien vont ensemble : chacun est facultatif, il en faut au moins un.
         $titre = champ('titre', 120);
         $texte = mb_substr(str_replace("\r\n", "\n", champ('texte', 1000)), 0, 1000);
         $actif = isset($_POST['actif']) ? 1 : 0;
-        $envoi = ($_FILES['fichier']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE;
-        $memeType = $avant && $avant['type'] === $type && $avant['fichier'] !== '';
-        $fichier = $memeType ? $avant['fichier'] : '';
-        $largeur = $memeType ? (int)$avant['largeur'] : 0;
-        $hauteur = $memeType ? (int)$avant['hauteur'] : 0;
+        $fichier = $avant && !isset($_POST['retirer_photo']) ? $avant['fichier'] : '';
+        $largeur = $fichier !== '' ? (int)$avant['largeur'] : 0;
+        $hauteur = $fichier !== '' ? (int)$avant['hauteur'] : 0;
+        $video = $avant && !isset($_POST['retirer_video']) ? $avant['video'] : '';
+        $lien = '';
         try {
-            if ($type === 'texte' && $titre === '' && $texte === '') throw new RuntimeException('Écrivez au moins un titre ou un texte pour la publicité.');
-            if ($type !== 'texte' && !$envoi && $fichier === '') throw new RuntimeException($type === 'photo' ? 'Choisissez la photo de la publicité.' : 'Choisissez la vidéo de la publicité.');
-            if ($type !== 'texte' && $envoi) {
-                if ($type === 'photo') {
-                    [$fichier, $largeur, $hauteur] = enregistrer_photo($_FILES['fichier'], 'pub', DOSSIER_PUB);
-                } else {
-                    $fichier = enregistrer_video($_FILES['fichier']);
-                    $largeur = $hauteur = 0;
-                }
-            }
+            $lien = lien_web();
+            $m = medias_envoyes(['fichier' => 'photo', 'video' => 'video'], 'pub');
+            if ($m['photo']) [$fichier, $largeur, $hauteur] = $m['photo'];
+            if ($m['video']) $video = $m['video'];
+            if ($fichier === '' && $video === '' && $titre === '' && $texte === '') throw new RuntimeException('Ajoutez au moins un titre, un texte, une photo ou une vidéo.');
         } catch (RuntimeException $e) {
             $erreurForm = $e->getMessage();
             $page = 'publicite';
-            $valeursPub = ['type' => $type, 'titre' => $titre, 'texte' => $texte, 'actif' => $actif, 'fichier' => $avant['fichier'] ?? '', 'type_enregistre' => $avant['type'] ?? ''];
+            $valeursPub = ['titre' => $titre, 'texte' => $texte, 'lien' => champ('lien', 500), 'actif' => $actif, 'fichier' => $avant['fichier'] ?? '', 'video' => $avant['video'] ?? ''];
         }
         if (!$erreurForm) {
-            if ($type === 'texte') { $fichier = ''; $largeur = $hauteur = 0; }
-            $db->prepare('INSERT INTO publicite (id, type, titre, texte, fichier, largeur, hauteur, actif, modifie_le) VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?)
-                          ON DUPLICATE KEY UPDATE type = VALUES(type), titre = VALUES(titre), texte = VALUES(texte), fichier = VALUES(fichier),
+            $type = $video !== '' ? 'video' : ($fichier !== '' ? 'photo' : 'texte');
+            $db->prepare('INSERT INTO publicite (id, type, titre, texte, fichier, video, lien, largeur, hauteur, actif, modifie_le) VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                          ON DUPLICATE KEY UPDATE type = VALUES(type), titre = VALUES(titre), texte = VALUES(texte), fichier = VALUES(fichier), video = VALUES(video), lien = VALUES(lien),
                           largeur = VALUES(largeur), hauteur = VALUES(hauteur), actif = VALUES(actif), modifie_le = VALUES(modifie_le)')
-               ->execute([$type, $titre, $texte, $fichier, $largeur, $hauteur, $actif, date('Y-m-d H:i:s')]);
+               ->execute([$type, $titre, $texte, $fichier, $video, $lien, $largeur, $hauteur, $actif, date('Y-m-d H:i:s')]);
             if ($avant && $avant['fichier'] !== '' && $avant['fichier'] !== $fichier) supprimer_photo($avant['fichier']);
-            journal_admin('Publicité enregistrée', ['texte' => 'Texte', 'photo' => 'Photo', 'video' => 'Vidéo'][$type] . ($actif ? ', affichée' : ', masquée'));
+            if ($avant && $avant['video'] !== '' && $avant['video'] !== $video) supprimer_photo($avant['video']);
+            $contenu = array_filter([$fichier !== '' ? 'photo' : '', $video !== '' ? 'vidéo' : '', $titre !== '' || $texte !== '' ? 'texte' : '', $lien !== '' ? 'lien' : '']);
+            journal_admin('Publicité enregistrée', ucfirst(implode(' + ', $contenu)) . ($actif ? ', affichée' : ', masquée'));
             aller('./?page=publicite', $actif ? 'La publicité est enregistrée et affichée sur le site.' : 'La publicité est enregistrée (masquée : elle n\'apparaît pas sur le site).');
         }
     }
 
     if ($action === 'pub_supprimer') {
-        $avant = $db->query('SELECT fichier FROM publicite WHERE id = 1')->fetch();
+        $avant = $db->query('SELECT fichier, video FROM publicite WHERE id = 1')->fetch();
         if ($avant) {
             $db->exec('DELETE FROM publicite WHERE id = 1');
             if ($avant['fichier'] !== '') supprimer_photo($avant['fichier']);
+            if ($avant['video'] !== '') supprimer_photo($avant['video']);
             journal_admin('Publicité supprimée');
         }
         aller('./?page=publicite', 'La publicité a été supprimée du site.');
@@ -297,21 +334,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $description = str_replace("\r\n", "\n", champ('description', 2000));
         try {
             if ((int)$db->query('SELECT COUNT(*) FROM publicite_photos')->fetchColumn() >= AFFICHE_MAX) throw new RuntimeException('Vous avez atteint ' . AFFICHE_MAX . ' photos sur l\'affiche : supprimez-en une avant d\'en ajouter.');
-            $f = $_FILES['fichier'] ?? [];
-            $sansFichier = ($f['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE;
-            if ($sansFichier && $titre === '' && $description === '') throw new RuntimeException('Choisissez une photo ou une vidéo, ou écrivez un texte.');
-            $l = $h = 0;
-            if ($sansFichier) {
-                $type = 'texte'; $fichier = '';
-            } elseif (($f['error'] ?? 1) === UPLOAD_ERR_OK && is_uploaded_file($f['tmp_name'] ?? '') && isset(VIDEO_TYPES[(new finfo(FILEINFO_MIME_TYPE))->file($f['tmp_name'])])) {
-                $type = 'video'; $fichier = enregistrer_video($f, DOSSIER_PUB, 'affiche');
-            } else {
-                $type = 'photo'; [$fichier, $l, $h] = enregistrer_photo($f, 'affiche', DOSSIER_PUB);
-            }
+            // Photo, vidéo, texte et lien ensemble dans un même élément : chacun est facultatif.
+            $lien = lien_web();
+            $vide = fn($n) => ($_FILES[$n]['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE;
+            if ($vide('fichier') && $vide('video') && $titre === '' && $description === '') throw new RuntimeException('Choisissez une photo ou une vidéo, ou écrivez un texte.');
+            $m = medias_envoyes(['fichier' => 'photo', 'video' => 'video'], 'affiche');
+            [$fichier, $l, $h] = $m['photo'] ?? ['', 0, 0];
+            $video = $m['video'] ?? '';
+            $type = $video !== '' ? 'video' : ($fichier !== '' ? 'photo' : 'texte');
             $ordre = (int)$db->query('SELECT COALESCE(MAX(ordre), 0) + 10 FROM publicite_photos')->fetchColumn();
-            $db->prepare('INSERT INTO publicite_photos (type, fichier, titre, description, largeur, hauteur, ordre, cree_le) VALUES (?, ?, ?, ?, ?, ?, ?, NOW())')
-               ->execute([$type, $fichier, $titre, $description, $l, $h, $ordre]);
-            journal_admin('Affiche : ' . ['photo' => 'photo', 'video' => 'vidéo', 'texte' => 'texte'][$type] . ' ajouté(e)', $titre !== '' ? '« ' . mb_substr($titre, 0, 60) . ' »' : '');
+            $db->prepare('INSERT INTO publicite_photos (type, fichier, video, lien, titre, description, largeur, hauteur, ordre, cree_le) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())')
+               ->execute([$type, $fichier, $video, $lien, $titre, $description, $l, $h, $ordre]);
+            $contenu = array_filter([$fichier !== '' ? 'photo' : '', $video !== '' ? 'vidéo' : '', $titre !== '' || $description !== '' ? 'texte' : '', $lien !== '' ? 'lien' : '']);
+            journal_admin('Affiche : ' . implode(' + ', $contenu) . ' ajouté', $titre !== '' ? '« ' . mb_substr($titre, 0, 60) . ' »' : '');
             aller('./?page=publicite#photos-affiche', 'C\'est ajouté à l\'affiche du site (la petite barre tout en haut). Un clic dessus l\'agrandit avec sa description.');
         } catch (RuntimeException $e) {
             aller('./?page=publicite#photos-affiche', $e->getMessage(), true);
@@ -319,18 +354,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     if ($action === 'affiche_modifier' && $id) {
-        $db->prepare('UPDATE publicite_photos SET titre = ?, description = ? WHERE id = ?')
-           ->execute([champ('titre', 120), str_replace("\r\n", "\n", champ('description', 2000)), $id]);
+        try { $lien = lien_web(); } catch (RuntimeException $e) { aller('./?page=publicite#affiche-' . $id, $e->getMessage(), true); }
+        $db->prepare('UPDATE publicite_photos SET titre = ?, description = ?, lien = ? WHERE id = ?')
+           ->execute([champ('titre', 120), str_replace("\r\n", "\n", champ('description', 2000)), $lien, $id]);
         journal_admin('Affiche : description modifiée', '#' . $id);
         aller('./?page=publicite#affiche-' . $id, 'Le texte de la photo est enregistré.');
     }
 
     if ($action === 'affiche_supprimer' && $id) {
-        $q = $db->prepare('SELECT fichier FROM publicite_photos WHERE id = ?');
+        $q = $db->prepare('SELECT fichier, video FROM publicite_photos WHERE id = ?');
         $q->execute([$id]);
         if ($m = $q->fetch()) {
             $db->prepare('DELETE FROM publicite_photos WHERE id = ?')->execute([$id]);
-            supprimer_photo($m['fichier']);
+            if ($m['fichier'] !== '') supprimer_photo($m['fichier']);
+            if ($m['video'] !== '') supprimer_photo($m['video']);
             journal_admin('Affiche : photo supprimée', '#' . $id);
         }
         aller('./?page=publicite#photos-affiche', 'La photo a été retirée de l\'affiche et effacée.');
@@ -549,8 +586,8 @@ if ($adminActif && connecte()) {
         if ($page === 'publicite') {
             $pub = $db->query('SELECT * FROM publicite WHERE id = 1')->fetch() ?: null;
             $valeursPub ??= $pub
-                ? ['type' => $pub['type'], 'titre' => $pub['titre'], 'texte' => $pub['texte'], 'actif' => (int)$pub['actif'], 'fichier' => $pub['fichier'], 'type_enregistre' => $pub['type']]
-                : ['type' => 'texte', 'titre' => '', 'texte' => '', 'actif' => 1, 'fichier' => '', 'type_enregistre' => ''];
+                ? ['titre' => $pub['titre'], 'texte' => $pub['texte'], 'lien' => $pub['lien'], 'actif' => (int)$pub['actif'], 'fichier' => $pub['fichier'], 'video' => $pub['video']]
+                : ['titre' => '', 'texte' => '', 'lien' => '', 'actif' => 1, 'fichier' => '', 'video' => ''];
         }
         if ($page === 'publicite') $photosAffiche = $db->query('SELECT * FROM publicite_photos ORDER BY ordre, id')->fetchAll();
     if ($page === 'univers') {
@@ -612,6 +649,8 @@ main{padding:36px 0 80px}
 .affiche-texte .btn{justify-self:start}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .ligne.affiche-ligne{align-items:start}
+.affiche-medias{display:grid;gap:6px}
+.affiche-texte input[name=lien]{margin-top:6px}
 .affiche-seul-texte{width:72px;height:90px;display:grid;place-items:center;background:#f1ede6;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#555}
 .univers-apercu{display:block;max-width:100%;max-height:240px;margin-top:10px;border:1px solid var(--line);background:#fff}
 .ligne h2{font-size:24px;line-height:1.1}
@@ -627,7 +666,7 @@ main{padding:36px 0 80px}
 .full{grid-column:1/-1}
 .champ{margin-bottom:18px}
 label{display:block;font-size:13px;color:var(--soft);margin-bottom:6px}
-input[type=text],input[type=email],input[type=password],select,textarea{width:100%;font:400 15px Inter,sans-serif;color:var(--ink);background:#fff;border:1px solid #cfcfcf;padding:10px 12px;border-radius:0}
+input[type=text],input[type=email],input[type=url],input[type=password],select,textarea{width:100%;font:400 15px Inter,sans-serif;color:var(--ink);background:#fff;border:1px solid #cfcfcf;padding:10px 12px;border-radius:0}
 input[type=text].code-2fa{font-family:"Cormorant Garamond",Georgia,serif;font-size:32px;letter-spacing:.28em;text-align:center;padding:12px}
 input:focus,select:focus,textarea:focus{outline:2px solid var(--ink);outline-offset:-1px}
 textarea{min-height:160px;resize:vertical;line-height:1.5}
@@ -795,35 +834,38 @@ header nav a[aria-current=page]{color:var(--ink);font-weight:500;text-decoration
 <?php elseif ($page === 'publicite'): $vp = $valeursPub; ?>
   <div class="tete">
     <div><h1>Publicité</h1>
-    <p>Une affiche visible sur le site juste sous « LIMART · Œuvres de Lima Bamba » : un texte, une photo ou une vidéo.</p></div>
+    <p>L'affiche visible dans la barre du menu du site : une photo, une vidéo, un texte et un lien, ensemble ou séparément.</p></div>
     <?php if ($pub): ?><span class="badge <?= $pub['actif'] ? 'sec' : '' ?>"><?= $pub['actif'] ? 'Affichée sur le site' : 'Masquée' ?></span><?php endif; ?>
   </div>
   <?php if ($erreurForm): ?><div class="flash err" role="alert"><?= h($erreurForm) ?></div><?php endif; ?>
   <form class="carte" method="post" enctype="multipart/form-data" id="form-pub">
     <input type="hidden" name="jeton" value="<?= $j ?>">
     <input type="hidden" name="action" value="pub_enregistrer">
-    <fieldset class="choix-type">
-      <legend>Type de publicité</legend>
-      <?php foreach (['texte' => ['Texte', 'Un titre et un message'], 'photo' => ['Photo', 'Une image (JPEG, PNG, WebP)'], 'video' => ['Vidéo', 'MP4, WebM ou MOV, 100 Mo max.']] as $t => [$nomType, $aideType]): ?>
-        <label class="type-carte"><input type="radio" name="type" value="<?= $t ?>" <?= $vp['type'] === $t ? 'checked' : '' ?>><span><strong><?= $nomType ?></strong><small><?= $aideType ?></small></span></label>
-      <?php endforeach; ?>
-    </fieldset>
-    <div class="champ" id="zone-fichier">
-      <label for="fichier" id="label-fichier">Fichier</label>
-      <?php if ($vp['fichier'] !== '' && $vp['type_enregistre'] !== 'texte'): ?>
-        <div class="pub-actuel" data-type="<?= h($vp['type_enregistre']) ?>">
-          <?php if ($vp['type_enregistre'] === 'photo'): ?><img src="../<?= h($vp['fichier']) ?>" alt="Photo actuelle de la publicité"><?php else: ?><video src="../<?= h($vp['fichier']) ?>" controls muted playsinline preload="metadata"></video><?php endif; ?>
-          <div class="aide">Fichier actuel. Choisissez un nouveau fichier pour le remplacer, ou laissez vide pour le garder.</div>
-        </div>
-      <?php endif; ?>
-      <input type="file" id="fichier" name="fichier">
-      <div class="aide" id="aide-fichier"></div>
-      <img id="apercu-pub" alt="" hidden><video id="apercu-video" controls muted playsinline hidden></video>
+    <p class="aide" style="margin:0 0 18px">Tout peut aller ensemble : une photo, une vidéo, un titre, un texte et un lien. Chaque partie est facultative.</p>
+    <div class="grille">
+      <div class="champ"><label for="fichier">Photo <span class="aide">(facultatif)</span></label>
+        <?php if ($vp['fichier'] !== ''): ?>
+          <div class="pub-actuel"><img src="../<?= h($vp['fichier']) ?>" alt="Photo actuelle de la publicité">
+            <label class="case"><input type="checkbox" name="retirer_photo" value="1"> Retirer cette photo</label></div>
+        <?php endif; ?>
+        <input type="file" id="fichier" name="fichier" accept="image/jpeg,image/png,image/webp">
+        <div class="aide">JPEG, PNG ou WebP, 20 Mo au maximum.<?= $vp['fichier'] !== '' ? ' Un nouveau fichier remplace la photo actuelle.' : '' ?></div>
+        <img id="apercu-pub" alt="" hidden></div>
+      <div class="champ"><label for="pub-video">Vidéo <span class="aide">(facultatif)</span></label>
+        <?php if ($vp['video'] !== ''): ?>
+          <div class="pub-actuel"><video src="../<?= h($vp['video']) ?>" controls muted playsinline preload="metadata"></video>
+            <label class="case"><input type="checkbox" name="retirer_video" value="1"> Retirer cette vidéo</label></div>
+        <?php endif; ?>
+        <input type="file" id="pub-video" name="video" accept="video/mp4,video/webm,video/quicktime,.mov">
+        <div class="aide">MP4, WebM ou MOV, 100 Mo au maximum. Elle se lance sans le son ; le visiteur peut activer le son.</div>
+        <video id="apercu-video" controls muted playsinline hidden></video></div>
     </div>
-    <div class="champ"><label for="pub-titre">Titre <span class="aide">(facultatif pour une photo ou une vidéo)</span></label>
+    <div class="champ"><label for="pub-titre">Titre <span class="aide">(facultatif)</span></label>
       <input type="text" id="pub-titre" name="titre" maxlength="120" placeholder="ex. Exposition à Paris du 10 au 20 janvier" value="<?= h($vp['titre']) ?>"></div>
-    <div class="champ"><label for="pub-texte">Texte <span class="aide">(facultatif pour une photo ou une vidéo)</span></label>
+    <div class="champ"><label for="pub-texte">Texte <span class="aide">(facultatif)</span></label>
       <textarea id="pub-texte" name="texte" maxlength="1000" placeholder="ex. Venez découvrir les nouvelles toiles. Entrée libre."><?= h($vp['texte']) ?></textarea></div>
+    <div class="champ"><label for="pub-lien">Lien <span class="aide">(facultatif : une adresse web que le visiteur peut ouvrir)</span></label>
+      <input type="text" id="pub-lien" name="lien" maxlength="500" inputmode="url" placeholder="ex. https://www.exemple.com/exposition" value="<?= h($vp['lien']) ?>"></div>
     <label class="case"><input type="checkbox" name="actif" value="1" <?= $vp['actif'] ? 'checked' : '' ?>> Afficher sur le site</label>
     <div class="boutons">
       <button class="btn noir" type="submit">Enregistrer la publicité</button>
@@ -839,33 +881,43 @@ header nav a[aria-current=page]{color:var(--ink);font-weight:500;text-decoration
 
   <div class="tete" id="photos-affiche" style="margin-top:40px">
     <div><h2>Photos de l'affiche</h2>
-    <p>Plusieurs photos, chacune avec son texte. Sur le site, elles sont petites sous l'affiche ; un clic sur une photo l'agrandit avec sa description.</p></div>
+    <p>Plusieurs éléments, chacun avec sa photo, sa vidéo, son texte et son lien (tout est facultatif). Sur le site, ils défilent dans la barre du menu ; un clic les agrandit avec leur description.</p></div>
     <span class="badge"><?= count($photosAffiche) ?> / <?= AFFICHE_MAX ?></span>
   </div>
   <form class="carte" method="post" enctype="multipart/form-data" id="form-affiche">
     <input type="hidden" name="jeton" value="<?= $j ?>">
     <input type="hidden" name="action" value="affiche_ajouter">
-    <div class="champ"><label for="affiche-fichier">Photo ou vidéo <span class="aide">(facultatif si vous écrivez seulement un texte)</span></label>
-      <input type="file" id="affiche-fichier" name="fichier" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime">
-      <div class="aide">Photo JPEG, PNG ou WebP (20 Mo au maximum) ou vidéo MP4, WebM ou MOV (100 Mo au maximum).</div>
-      <img id="affiche-apercu" class="univers-apercu" alt="" hidden><video id="affiche-apercu-video" class="univers-apercu" muted playsinline hidden></video></div>
+    <div class="grille">
+      <div class="champ"><label for="affiche-fichier">Photo <span class="aide">(facultatif)</span></label>
+        <input type="file" id="affiche-fichier" name="fichier" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime">
+        <div class="aide">JPEG, PNG ou WebP, 20 Mo au maximum.</div>
+        <img id="affiche-apercu" class="univers-apercu" alt="" hidden></div>
+      <div class="champ"><label for="affiche-video">Vidéo <span class="aide">(facultatif)</span></label>
+        <input type="file" id="affiche-video" name="video" accept="video/mp4,video/webm,video/quicktime,.mov">
+        <div class="aide">MP4, WebM ou MOV, 100 Mo au maximum.</div>
+        <video id="affiche-apercu-video" class="univers-apercu" muted playsinline hidden></video></div>
+    </div>
     <div class="champ"><label for="affiche-titre">Titre <span class="aide">(facultatif)</span></label>
       <input type="text" id="affiche-titre" name="titre" maxlength="120" placeholder="ex. Vernissage à Paris"></div>
     <div class="champ"><label for="affiche-description">Description <span class="aide">(affichée quand on clique dessus)</span></label>
       <textarea id="affiche-description" name="description" maxlength="2000" placeholder="ex. Les nouvelles toiles présentées au public le 10 janvier. Entrée libre."></textarea></div>
+    <div class="champ"><label for="affiche-lien">Lien <span class="aide">(facultatif : une adresse web que le visiteur peut ouvrir)</span></label>
+      <input type="text" id="affiche-lien" name="lien" maxlength="500" inputmode="url" placeholder="ex. https://www.exemple.com/vernissage"></div>
     <div class="boutons"><button class="btn noir" type="submit"<?= count($photosAffiche) >= AFFICHE_MAX ? ' disabled' : '' ?>>Ajouter à l'affiche</button><a class="btn" href="../#pub" target="_blank" rel="noopener">Voir sur le site ↗</a></div>
   </form>
   <div class="liste affiche-liste" style="margin-top:24px">
     <?php if (!$photosAffiche): ?><p class="vide">Rien sur l'affiche pour l'instant.</p><?php endif; ?>
     <?php foreach ($photosAffiche as $k => $m): $mid = (int)$m['id']; ?>
       <div class="ligne affiche-ligne" id="affiche-<?= $mid ?>">
-        <?php if ($m['type'] === 'video'): ?><video src="../<?= h($m['fichier']) ?>" muted playsinline preload="metadata"></video><?php elseif ($m['type'] === 'texte'): ?><span class="affiche-seul-texte">Texte</span><?php else: ?><img src="../<?= h($m['fichier']) ?>" alt=""><?php endif; ?>
+        <span class="affiche-medias"><?php if ($m['fichier'] !== ''): ?><img src="../<?= h($m['fichier']) ?>" alt=""><?php endif; ?><?php if ($m['video'] !== ''): ?><video src="../<?= h($m['video']) ?>" muted playsinline preload="metadata"></video><?php endif; ?><?php if ($m['fichier'] === '' && $m['video'] === ''): ?><span class="affiche-seul-texte">Texte</span><?php endif; ?></span>
         <form method="post" class="affiche-texte">
           <input type="hidden" name="jeton" value="<?= $j ?>"><input type="hidden" name="id" value="<?= $mid ?>">
           <label class="sr" for="affiche-titre-<?= $mid ?>">Titre</label>
           <input type="text" id="affiche-titre-<?= $mid ?>" name="titre" maxlength="120" value="<?= h($m['titre']) ?>" placeholder="Titre (facultatif)">
           <label class="sr" for="affiche-description-<?= $mid ?>">Description</label>
           <textarea id="affiche-description-<?= $mid ?>" name="description" maxlength="2000" rows="3" placeholder="Description"><?= h($m['description']) ?></textarea>
+          <label class="sr" for="affiche-lien-<?= $mid ?>">Lien</label>
+          <input type="text" id="affiche-lien-<?= $mid ?>" name="lien" maxlength="500" inputmode="url" value="<?= h($m['lien']) ?>" placeholder="Lien (facultatif) : https://…">
           <button class="btn petit" name="action" value="affiche_modifier">Enregistrer le texte</button>
         </form>
         <div class="actions">
@@ -878,47 +930,38 @@ header nav a[aria-current=page]{color:var(--ink);font-weight:500;text-decoration
   </div>
   <script>
   (() => {
-    const f = document.getElementById('affiche-fichier'), ap = document.getElementById('affiche-apercu'), av = document.getElementById('affiche-apercu-video');
-    let url = null;
-    f.addEventListener('change', () => {
-      ap.hidden = av.hidden = true;
-      const x = f.files[0]; if (!x) return;
-      const video = x.type.startsWith('video/'), max = video ? 100 : 20;
-      if (x.size > max * 1024 * 1024) { alert((video ? 'Cette vidéo' : 'Cette photo') + ' dépasse ' + max + ' Mo.'); f.value = ''; return; }
-      if (url) URL.revokeObjectURL(url);
-      url = URL.createObjectURL(x); const el = video ? av : ap; el.src = url; el.hidden = false;
-    });
+    const ap = document.getElementById('affiche-apercu'), av = document.getElementById('affiche-apercu-video');
+    for (const f of [document.getElementById('affiche-fichier'), document.getElementById('affiche-video')]) {
+      let url = null, el = null;
+      f.addEventListener('change', () => {
+        if (el) el.hidden = true;
+        const x = f.files[0]; if (!x) return;
+        const video = x.type.startsWith('video/'), max = video ? 100 : 20;
+        if (x.size > max * 1024 * 1024) { alert((video ? 'Cette vidéo' : 'Cette photo') + ' dépasse ' + max + ' Mo.'); f.value = ''; return; }
+        if (url) URL.revokeObjectURL(url);
+        url = URL.createObjectURL(x); el = video ? av : ap; el.src = url; el.hidden = false;
+      });
+    }
     document.getElementById('form-affiche').addEventListener('submit', e => { const b = e.target.querySelector('button[type=submit]'); b.disabled = true; b.textContent = 'Envoi en cours…'; });
   })();
   </script>
   <script>
   (() => {
-    const f = document.getElementById('form-pub'), fichier = document.getElementById('fichier'), zone = document.getElementById('zone-fichier');
-    const label = document.getElementById('label-fichier'), aide = document.getElementById('aide-fichier');
-    const img = document.getElementById('apercu-pub'), vid = document.getElementById('apercu-video'), actuel = zone.querySelector('.pub-actuel');
-    const types = { photo: ['image/jpeg,image/png,image/webp', 'Photo de la publicité', 'JPEG, PNG ou WebP, 20 Mo au maximum.', 20], video: ['video/mp4,video/webm,video/quicktime,.mov', 'Vidéo de la publicité', 'MP4, WebM ou MOV, 100 Mo au maximum. Elle se lance sans le son ; le visiteur peut activer le son.', 100] };
-    let url = null;
-    const type = () => f.querySelector('input[name=type]:checked').value;
-    function maj() {
-      const t = type(), c = types[t];
-      zone.hidden = !c;
-      if (!c) return;
-      if (fichier.dataset.type !== t) { fichier.value = ''; img.hidden = vid.hidden = true; fichier.dataset.type = t; }
-      fichier.accept = c[0]; label.textContent = c[1]; aide.textContent = c[2];
-      if (actuel) actuel.hidden = actuel.dataset.type !== t;
-    }
-    f.addEventListener('change', e => { if (e.target.name === 'type') maj(); });
-    fichier.addEventListener('change', () => {
-      const x = fichier.files[0], c = types[type()];
-      img.hidden = vid.hidden = true;
-      if (!x) return;
-      if (x.size > c[3] * 1024 * 1024) { alert(`Ce fichier dépasse ${c[3]} Mo.`); fichier.value = ''; return; }
-      if (url) URL.revokeObjectURL(url);
-      url = URL.createObjectURL(x);
-      if (type() === 'photo') { img.src = url; img.hidden = false; } else { vid.src = url; vid.hidden = false; }
-    });
-    f.addEventListener('submit', () => { const b = f.querySelector('button[type=submit]'); b.disabled = true; b.textContent = fichier.files.length ? 'Envoi du fichier…' : 'Enregistrement…'; });
-    maj();
+    // Aperçu de la photo et de la vidéo avant l'envoi (les deux peuvent être choisies ensemble).
+    const f = document.getElementById('form-pub');
+    const apercu = (champ, el, max, nom) => {
+      let url = null;
+      champ.addEventListener('change', () => {
+        el.hidden = true;
+        const x = champ.files[0]; if (!x) return;
+        if (x.size > max * 1024 * 1024) { alert(`${nom} dépasse ${max} Mo.`); champ.value = ''; return; }
+        if (url) URL.revokeObjectURL(url);
+        url = URL.createObjectURL(x); el.src = url; el.hidden = false;
+      });
+    };
+    apercu(document.getElementById('fichier'), document.getElementById('apercu-pub'), 20, 'Cette photo');
+    apercu(document.getElementById('pub-video'), document.getElementById('apercu-video'), 100, 'Cette vidéo');
+    f.addEventListener('submit', () => { const b = f.querySelector('button[type=submit]'); b.disabled = true; b.textContent = [...f.querySelectorAll('input[type=file]')].some(i => i.files.length) ? 'Envoi du fichier…' : 'Enregistrement…'; });
   })();
   </script>
 

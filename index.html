@@ -60,6 +60,8 @@ html{scroll-padding-top:46px}
 header{position:sticky;top:0;z-index:50;background:rgba(245,244,240,.97);transition:box-shadow .4s}
 header.defile{box-shadow:0 1px 0 var(--line)}
 header > .wrap{display:flex;align-items:center;justify-content:space-between;min-height:46px;gap:16px}
+/* La barre du menu est plus large que le reste de la page : le logo recule vers le bord, l'affiche a plus de place. */
+@media(min-width:992px){header > .wrap{max-width:none;padding:0 clamp(18px,2.2vw,40px)}}
 .logo{display:inline-flex;align-items:center;gap:10px;text-decoration:none;padding:4px 0}
 .logo-sceau{width:30px;height:30px;transition:transform 1.2s var(--glisse)}
 .logo:hover .logo-sceau{transform:rotate(60deg)}
@@ -113,11 +115,15 @@ html.menu-ouvert .menu-btn{color:var(--ink)}
 @keyframes fondu{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 
 /* ============ À l'affiche : dans la barre du menu, entre le logo et le menu (une seule barre) ============ */
-.bandeau{flex:1;min-width:0;display:flex;align-items:center;height:30px;margin:0 clamp(10px,2.4vw,36px);color:var(--ink);overflow:hidden;font:400 11px/1 var(--sans);border-left:1px solid var(--line);border-right:1px solid var(--line)}
+.bandeau{flex:1;min-width:0;display:flex;align-items:center;height:34px;margin:0 clamp(8px,1.6vw,28px);color:var(--ink);overflow:hidden;font:400 11px/1 var(--sans);border-left:1px solid var(--line);border-right:1px solid var(--line)}
 .bandeau[hidden]{display:none}
 .bandeau-titre{flex:none;display:flex;align-items:center;gap:8px;height:100%;padding:0 14px;font-size:8.5px;letter-spacing:.26em;text-transform:uppercase;color:var(--ink);white-space:nowrap}
-.bandeau-titre::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--rouge);animation:pouls 2s ease-in-out infinite}
-@keyframes pouls{50%{opacity:.3}}
+.bandeau-titre::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--rouge);animation:pouls 1.2s ease-in-out infinite}
+@keyframes pouls{50%{opacity:.25;transform:scale(1.6)}}
+/* « À l'affiche » clignote doucement (noir ↔ rouge) pour dire qu'il y a quelque chose à voir. */
+.bandeau-titre{animation:clignote 1.4s ease-in-out infinite}
+@keyframes clignote{0%,100%{color:var(--ink)}50%{color:var(--rouge)}}
+.bandeau:hover .bandeau-titre,.bandeau:focus-within .bandeau-titre{animation-play-state:paused}
 .bandeau-fenetre{flex:1;height:100%;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}
 .bandeau-piste{display:flex;width:max-content;height:100%}
 .bandeau-piste.roule{animation:bandeau var(--duree,30s) linear infinite}
@@ -128,15 +134,22 @@ html.menu-ouvert .menu-btn{color:var(--ink)}
 .bandeau-texte{display:inline-flex;align-items:baseline;gap:12px}
 .bandeau h2{display:inline;font:italic 500 15px/1 var(--serif);letter-spacing:0;color:var(--ink)}
 .bandeau p{display:inline;margin:0;color:var(--soft);letter-spacing:.03em;white-space:nowrap}
-.vignette{display:inline-flex;align-items:center;gap:8px;height:24px;padding:0;border:0;background:none;color:var(--ink);font:inherit;letter-spacing:.04em;cursor:zoom-in}
-.vignette-media{position:relative;display:block;width:24px;height:24px;flex:none;overflow:hidden;background:#e6e2da}
+.vignette{display:inline-flex;align-items:center;gap:8px;height:28px;padding:0;border:0;background:none;color:var(--ink);font:inherit;letter-spacing:.04em;cursor:zoom-in}
+.vignette-media{position:relative;display:block;width:28px;height:28px;flex:none;overflow:hidden;background:#e6e2da}
 .vignette img,.vignette video{width:100%;height:100%;object-fit:cover;transition:transform .5s var(--glisse)}
 .vignette:hover img,.vignette:hover video,.vignette:focus-visible img,.vignette:focus-visible video{transform:scale(1.18)}
 .vignette.video .vignette-media::after{content:"";position:absolute;left:50%;top:50%;margin:-4px 0 0 -2px;border-style:solid;border-width:4px 0 4px 7px;border-color:transparent transparent transparent #fff}
+/* Une vidéo : un petit badge rouge « Vidéo » qui clignote. */
+.vignette-badge{flex:none;display:inline-flex;align-items:center;gap:4px;height:16px;padding:0 6px;background:var(--rouge);color:#fff;font-size:7.5px;letter-spacing:.18em;text-transform:uppercase;animation:clignote-badge 1s ease-in-out infinite}
+.vignette-badge::before{content:"";border-style:solid;border-width:3px 0 3px 5px;border-color:transparent transparent transparent #fff}
+@keyframes clignote-badge{50%{opacity:.35}}
+/* Le lien d'une affiche : cliquable dans la barre et dans la grande vue. */
+.bandeau-lien{display:inline-flex;align-items:center;height:20px;padding:0 8px;border:1px solid var(--ink);color:var(--ink);text-decoration:none;font-size:8.5px;letter-spacing:.16em;text-transform:uppercase;transition:background .3s,color .3s}
+.bandeau-lien:hover,.bandeau-lien:focus-visible{background:var(--ink);color:#fff}
 .vignette:hover .vignette-legende,.vignette:focus-visible .vignette-legende{text-decoration:underline;text-underline-offset:3px}
 .vignette.seul-texte{gap:10px;cursor:pointer}.vignette.seul-texte strong{font:italic 500 14px/1 var(--serif);color:var(--ink)}.vignette.seul-texte span{color:var(--soft)}
 .vignette.seul-texte:hover span,.vignette.seul-texte:focus-visible span{color:var(--ink)}
-@media(max-width:575.98px){.bandeau{margin:0 8px}.bandeau-titre{padding:0 8px;font-size:0;gap:0}.bandeau h2{font-size:13px}}
+@media(max-width:575.98px){.menu-mot{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.menu-btn{padding-left:8px}.bandeau{margin:0 8px}.bandeau-titre{padding:0 8px;font-size:0;gap:0}.bandeau h2{font-size:13px}}
 
 /* L'univers de l'artiste : petites photos et vidéos sous le portrait (agrandies au clic) */
 .art-univers{position:absolute;left:8px;right:8px;top:8px;z-index:3;display:flex;flex-direction:column;align-items:flex-start;gap:6px;pointer-events:none}
@@ -521,6 +534,11 @@ dialog.visionneuse[open]{animation:ouvre .6s var(--doux)}
 .media-texte{width:100%;max-width:680px;padding:4px 24px 0;text-align:center;max-height:28vh;overflow:auto}
 .media-texte h3{font:500 clamp(22px,2.4vw,30px)/1.2 var(--serif);color:#fff;margin:0 0 6px}
 .media-texte p{margin:0;font-size:14.5px;line-height:1.7;color:#d9d5cc;white-space:pre-line}
+/* Photo et vidéo ensemble : côte à côte (l'une sous l'autre sur un téléphone). */
+.media-cadre.double{gap:16px}.media-cadre.double > *{max-width:calc(50% - 8px)}
+@media(max-width:767.98px){.media-cadre.double{flex-direction:column}.media-cadre.double > *{max-width:100%;max-height:calc(50% - 8px)}}
+.media-lien{display:inline-flex;align-items:center;gap:8px;margin-top:14px;padding:10px 18px;background:#c1121f;color:#fff;text-decoration:none;font:500 10px/1 var(--sans);letter-spacing:.2em;text-transform:uppercase;transition:background .3s}
+.media-lien:hover,.media-lien:focus-visible{background:#9b0e18}
 #media.seul-texte .media-cadre{flex:1 1 0;padding:0}
 #media.seul-texte .media-texte{max-width:760px;max-height:60vh}
 #media.seul-texte .media-texte h3{font-size:clamp(30px,3.6vw,48px);margin-bottom:18px}
@@ -1020,13 +1038,15 @@ async function media(i,anime,liste){
   const m=ML[mi], cadre=$('media-cadre'), tx=$('media-texte');
   cadre.querySelector('video')?.pause();
   if(anime&&!calme.matches&&cadre.firstElementChild){cadre.firstElementChild.style.opacity=0;await attendre(320)}
-  cadre.innerHTML=m.type==='texte'?'':m.type==='video'?`<video src="${esc(m.src)}" controls autoplay playsinline></video>`:`<img src="${esc(m.src)}" alt="${esc(m.titre||"Photo de l'univers de Lima Bamba")}">`;
-  const el=cadre.firstElementChild;
-  if(el&&!calme.matches){el.style.opacity=0;requestAnimationFrame(()=>requestAnimationFrame(()=>el.style.opacity=1))}
+  // Une affiche peut avoir sa photo et sa vidéo ensemble ; l'univers a l'une ou l'autre.
+  const ph=m.photo??(m.type==='photo'?m.src:''), vd=m.video??(m.type==='video'?m.src:'');
+  cadre.innerHTML=(vd?`<video src="${esc(vd)}" controls autoplay playsinline></video>`:'')+(ph?`<img src="${esc(ph)}" alt="${esc(m.titre||"Photo de l'univers de Lima Bamba")}">`:'');
+  cadre.classList.toggle('double',!!(ph&&vd));
+  if(!calme.matches)for(const el of cadre.children){el.style.opacity=0;requestAnimationFrame(()=>requestAnimationFrame(()=>el.style.opacity=1))}
   const affiche=ML===AFFICHE;
-  md.classList.toggle('seul-texte',m.type==='texte');
-  tx.hidden=!(affiche&&(m.titre||m.texte));
-  tx.innerHTML=tx.hidden?'':(m.titre?`<h3>${esc(m.titre)}</h3>`:'')+(m.texte?`<p>${esc(m.texte)}</p>`:'');
+  md.classList.toggle('seul-texte',!ph&&!vd);
+  tx.hidden=!(affiche&&(m.titre||m.texte||m.lien));
+  tx.innerHTML=tx.hidden?'':(m.titre?`<h3>${esc(m.titre)}</h3>`:'')+(m.texte?`<p>${esc(m.texte)}</p>`:'')+(m.lien?`<a class="media-lien" href="${esc(m.lien)}" target="_blank" rel="noopener">Ouvrir le lien ↗</a>`:'');
   $('media-legende').textContent=affiche?`${mi+1} / ${n}`:`${m.titre||(m.type==='video'?'Vidéo':'Photo')} · ${mi+1} / ${n}`;
   $('media-prec').hidden=$('media-suiv').hidden=n<2;
 }
@@ -1115,31 +1135,35 @@ let AFFICHE=[];
 if(!STATIQUE)fetch('publicite.php',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(p=>{
   if(!p)return;
   const box=$('pub'), piste=box.querySelector('.bandeau-piste'), el=(t,c,txt)=>{const e=document.createElement(t);if(c)e.className=c;if(txt)e.textContent=txt;return e};
+  // Chaque élément peut avoir ensemble sa photo, sa vidéo, son texte et son lien.
+  const lienSur=u=>{try{const x=new URL(u);return /^https?:$/.test(x.protocol)?x.href:''}catch{return ''}};
+  const lienDe=(m,titre)=>{const u=lienSur(m.lien);if(!u)return null;const a=el('a','bandeau-lien','Lien ↗');a.href=u;a.target='_blank';a.rel='noopener';a.setAttribute('aria-label','Ouvrir le lien'+(titre?' « '+titre+' »':'')+' (nouvel onglet)');return a};
+  const item=m=>({photo:m.photo||'',video:m.video||'',titre:m.titre||'',texte:m.texte||'',lien:lienSur(m.lien||''),w:m.w,h:m.h});
   AFFICHE=[];
-  if(p.actif&&(p.type==='photo'||p.type==='video')&&p.media)AFFICHE.push({type:p.type,src:p.media,titre:p.titre||'',texte:p.texte||'',w:p.w,h:p.h});
-  for(const m of p.photos||[])if(m&&(m.src||m.type==='texte'&&(m.titre||m.texte)))AFFICHE.push({type:m.type==='video'||m.type==='texte'?m.type:'photo',src:m.src,titre:m.titre||'',texte:m.texte||'',w:m.w,h:m.h});
+  if(p.actif&&(p.photo||p.video))AFFICHE.push(item(p));
+  for(const m of p.photos||[])if(m&&(m.photo||m.video||m.titre||m.texte))AFFICHE.push(item(m));
   const groupe=el('div','bandeau-groupe');
   if(p.actif&&(p.titre||p.texte)){
     const tx=el('span','bandeau-texte');
     if(p.titre)tx.append(el('h2','',p.titre));
     if(p.texte)tx.append(el('p','',p.texte));
     groupe.append(tx);
+    if(!p.photo&&!p.video){const a=lienDe(p,p.titre);if(a)groupe.append(a)}
   }
   AFFICHE.forEach((m,i)=>{
-    if(m.type==='texte'){
+    const lien=lienDe(m,m.titre);
+    if(!m.photo&&!m.video){
       const b=el('button','vignette seul-texte');b.type='button';b.dataset.affiche=i;b.setAttribute('aria-label','Lire'+(m.titre?' « '+m.titre+' »':''));
       if(m.titre)b.append(el('strong','',m.titre));
       if(m.texte)b.append(el('span','',m.texte.length>90?m.texte.slice(0,88).trim()+'…':m.texte));
-      groupe.append(b);return;
+      groupe.append(b);if(lien)groupe.append(lien);return;
     }
-    const b=el('button','vignette'+(m.type==='video'?' video':''));
-    b.type='button';b.dataset.affiche=i;b.setAttribute('aria-label',(m.type==='video'?'Voir la vidéo':'Agrandir la photo')+(m.titre?' « '+m.titre+' »':''));
-    const cadre=el('span','vignette-media');
-    if(m.type==='video'){const x=el('video','pub-media');Object.assign(x,{src:m.src,muted:true,autoplay:true,loop:true,playsInline:true,preload:'metadata'});x.setAttribute('muted','');x.setAttribute('aria-hidden','true');cadre.append(x)}
-    else{const x=el('img','pub-media');x.src=m.src;x.alt='';if(m.w&&m.h){x.width=m.w;x.height=m.h}cadre.append(x)}
-    b.append(cadre);
+    const b=el('button','vignette'+(m.video?' video':''));
+    b.type='button';b.dataset.affiche=i;b.setAttribute('aria-label',(m.video?'Voir la vidéo':'Agrandir la photo')+(m.titre?' « '+m.titre+' »':''));
+    if(m.video){const cadre=el('span','vignette-media'),x=el('video','pub-media');Object.assign(x,{src:m.video,muted:true,autoplay:true,loop:true,playsInline:true,preload:'metadata'});x.setAttribute('muted','');x.setAttribute('aria-hidden','true');cadre.append(x);b.append(cadre,el('span','vignette-badge','Vidéo'))}
+    if(m.photo){const cadre=el('span','vignette-media'),x=el('img','pub-media');x.src=m.photo;x.alt='';if(m.w&&m.h){x.width=m.w;x.height=m.h}cadre.append(x);b.append(cadre)}
     if(m.titre)b.append(el('span','vignette-legende',m.titre));
-    groupe.append(b);
+    groupe.append(b);if(lien)groupe.append(lien);
   });
   if(!groupe.childElementCount)return;
   piste.append(groupe);box.hidden=false;
@@ -1147,7 +1171,7 @@ if(!STATIQUE)fetch('publicite.php',{cache:'no-cache'}).then(r=>r.ok?r.json():nul
   requestAnimationFrame(()=>{
     const w=groupe.getBoundingClientRect().width; if(!w)return;
     const n=Math.min(8,Math.max(1,Math.ceil(2*innerWidth/w)));
-    for(let k=0;k<n;k++){const c=groupe.cloneNode(true);c.classList.add('copie');c.setAttribute('aria-hidden','true');c.querySelectorAll('button').forEach(x=>x.tabIndex=-1);piste.append(c)}
+    for(let k=0;k<n;k++){const c=groupe.cloneNode(true);c.classList.add('copie');c.setAttribute('aria-hidden','true');c.querySelectorAll('button,a').forEach(x=>x.tabIndex=-1);piste.append(c)}
     piste.style.setProperty('--w',w+'px');piste.style.setProperty('--duree',Math.max(16,w/42)+'s');piste.classList.add('roule');
   });
 }).catch(()=>{});
