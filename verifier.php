@@ -12,6 +12,82 @@ header('X-Frame-Options: DENY');
 header('Cache-Control: no-store');
 header("Content-Security-Policy: default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; script-src 'none'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'");
 
+// Langue de la page : anglais (principal), français ou espagnol.
+$L = langue_visiteur();
+$TR = [
+    'Trop de vérifications depuis votre connexion. Réessayez dans quelques minutes.' => ['Too many verifications from your connection. Please try again in a few minutes.', 'Demasiadas verificaciones desde su conexión. Vuelva a intentarlo en unos minutos.'],
+    'Choisissez le fichier PDF du certificat (15 Mo au maximum).' => ['Choose the certificate PDF file (15 MB maximum).', 'Elija el archivo PDF del certificado (15 MB como máximo).'],
+    'Ce fichier n\'est pas un PDF.' => ['This file is not a PDF.', 'Este archivo no es un PDF.'],
+    'La vérification est momentanément indisponible. Contactez LIMART au 06 17 86 02 12.' => ['Verification is temporarily unavailable. Contact LIMART on +33 6 17 86 02 12.', 'La verificación no está disponible por el momento. Contacte con LIMART en el +33 6 17 86 02 12.'],
+    'Œuvre authentique' => ['Authentic work', 'Obra auténtica'],
+    'Cette œuvre est inscrite au registre officiel LIMART et son certificat d\'authenticité est en vigueur.' => ['This work is recorded in the official LIMART register and its certificate of authenticity is valid.', 'Esta obra está inscrita en el registro oficial LIMART y su certificado de autenticidad está vigente.'],
+    'Œuvre enregistrée' => ['Registered work', 'Obra registrada'],
+    'Cette œuvre est inscrite au registre officiel LIMART. Aucun certificat d\'authenticité n\'a encore été émis.' => ['This work is recorded in the official LIMART register. No certificate of authenticity has been issued yet.', 'Esta obra está inscrita en el registro oficial LIMART. Aún no se ha emitido ningún certificado de autenticidad.'],
+    'Certificat révoqué' => ['Certificate revoked', 'Certificado revocado'],
+    'Cette œuvre est inscrite au registre, mais son certificat n\'est plus valide. Contactez LIMART avant toute transaction.' => ['This work is recorded in the register, but its certificate is no longer valid. Contact LIMART before any transaction.', 'Esta obra está inscrita en el registro, pero su certificado ya no es válido. Contacte con LIMART antes de cualquier transacción.'],
+    'Œuvre signalée' => ['Work flagged', 'Obra señalada'],
+    'Cette œuvre fait l\'objet d\'un signalement. Contactez LIMART avant toute transaction.' => ['This work has been flagged. Contact LIMART before any transaction.', 'Esta obra ha sido objeto de una alerta. Contacte con LIMART antes de cualquier transacción.'],
+    'Inscription révoquée' => ['Registration revoked', 'Inscripción revocada'],
+    'L\'inscription de cette œuvre au registre LIMART a été révoquée.' => ['This work\'s entry in the LIMART register has been revoked.', 'La inscripción de esta obra en el registro LIMART ha sido revocada.'],
+    'Matricule inconnu' => ['Unknown registration number', 'Matrícula desconocida'],
+    'Aucune œuvre n\'est enregistrée sous ce matricule au registre LIMART. Vérifiez la saisie.' => ['No work is registered under this number in the LIMART register. Please check what you entered.', 'Ninguna obra está registrada con esta matrícula en el registro LIMART. Compruebe lo que ha escrito.'],
+    'Format invalide' => ['Invalid format', 'Formato no válido'],
+    'Un matricule LIMART s\'écrit LIM-AAAA-MM-DD-NNN, par exemple LIM-2026-09-03-001.' => ['A LIMART registration number is written LIM-YYYY-MM-DD-NNN, for example LIM-2026-09-03-001.', 'Una matrícula LIMART se escribe LIM-AAAA-MM-DD-NNN, por ejemplo LIM-2026-09-03-001.'],
+    'en vigueur' => ['valid', 'vigente'],
+    'remplacé par une version plus récente' => ['replaced by a more recent version', 'sustituido por una versión más reciente'],
+    'révoqué' => ['revoked', 'revocado'],
+    'Vérification d\'authenticité' => ['Authenticity verification', 'Verificación de autenticidad'],
+    'Vérifiez l\'authenticité d\'une œuvre de Lima Bamba : matricule officiel LIMART, certificat d\'authenticité et QR code.' => ['Verify the authenticity of a work by Lima Bamba: official LIMART registration number, certificate of authenticity and QR code.', 'Verifique la autenticidad de una obra de Lima Bamba: matrícula oficial LIMART, certificado de autenticidad y código QR.'],
+    '← La collection' => ['← The collection', '← La colección'],
+    'Saisissez le matricule officiel inscrit sur le certificat (ou scannez son QR code) pour consulter la fiche de l\'œuvre au registre LIMART.' => ['Enter the official registration number shown on the certificate (or scan its QR code) to view the work\'s record in the LIMART register.', 'Introduzca la matrícula oficial que figura en el certificado (o escanee su código QR) para consultar la ficha de la obra en el registro LIMART.'],
+    'Matricule de l\'œuvre' => ['Work registration number', 'Matrícula de la obra'],
+    'Vérifier' => ['Verify', 'Verificar'],
+    'Fichier authentique et en vigueur' => ['Authentic and valid file', 'Archivo auténtico y vigente'],
+    'Fichier authentique, mais plus en vigueur' => ['Authentic file, but no longer valid', 'Archivo auténtico, pero ya no vigente'],
+    'Fichier non reconnu' => ['File not recognised', 'Archivo no reconocido'],
+    'Ce fichier ne correspond à aucun certificat émis par LIMART. Il a pu être modifié, même légèrement. Contactez LIMART avant toute transaction.' => ['This file does not match any certificate issued by LIMART. It may have been modified, even slightly. Contact LIMART before any transaction.', 'Este archivo no corresponde a ningún certificado emitido por LIMART. Puede haber sido modificado, aunque sea ligeramente. Contacte con LIMART antes de cualquier transacción.'],
+    'Motif :' => ['Reason:', 'Motivo:'],
+    'œuvre de Lima Bamba' => ['work by Lima Bamba', 'obra de Lima Bamba'],
+    'Année et mois de finition' => ['Completed', 'Finalización'],
+    'Durée de réalisation' => ['Time to create', 'Tiempo de realización'],
+    'Dimensions' => ['Dimensions', 'Dimensiones'],
+    'Technique' => ['Technique', 'Técnica'],
+    'Matériaux' => ['Materials', 'Materiales'],
+    'Inscription au registre' => ['Entered in the register', 'Inscripción en el registro'],
+    'Certificat' => ['Certificate', 'Certificado'],
+    'non émis' => ['not issued', 'no emitido'],
+    'Vérifier un fichier de certificat' => ['Verify a certificate file', 'Verificar un archivo de certificado'],
+    'Déposez le PDF reçu : s\'il a été modifié, même d\'un seul caractère, il ne sera pas reconnu. Le fichier n\'est pas conservé.' => ['Upload the PDF you received: if it has been modified, even by a single character, it will not be recognised. The file is not kept.', 'Suba el PDF recibido: si ha sido modificado, aunque sea en un solo carácter, no será reconocido. El archivo no se conserva.'],
+    'Fichier PDF du certificat' => ['Certificate PDF file', 'Archivo PDF del certificado'],
+    'Vérifier le fichier' => ['Verify the file', 'Verificar el archivo'],
+    'LIMART · Registre officiel des œuvres de Lima Bamba · Les informations des propriétaires et des collectionneurs ne sont jamais publiées.' => ['LIMART · Official register of the works of Lima Bamba · Information about owners and collectors is never published.', 'LIMART · Registro oficial de las obras de Lima Bamba · La información de los propietarios y coleccionistas nunca se publica.'],
+    '06 17 86 02 12' => ['+33 6 17 86 02 12', '+33 6 17 86 02 12'],
+    'Peinture sur toile' => ['Painting on canvas', 'Pintura sobre lienzo'],
+    'Acrylique sur toile' => ['Acrylic on canvas', 'Acrílico sobre lienzo'],
+    'Huile sur toile' => ['Oil on canvas', 'Óleo sobre lienzo'],
+    'Technique mixte sur toile' => ['Mixed media on canvas', 'Técnica mixta sobre lienzo'],
+];
+$t = fn(string $fr): string => $L === 'fr' ? $fr : ($TR[$fr][$L === 'en' ? 0 : 1] ?? $fr);
+// Dates et durées dans la langue de la page.
+$MOIS = ['en' => [1 => 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+         'es' => [1 => 'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']];
+$date = function (string $d) use ($L, $MOIS): string {
+    if ($L === 'fr') return date_fr($d);
+    $x = strtotime($d); if (!$x) return '';
+    $m = $MOIS[$L][(int)date('n', $x)];
+    return $L === 'en' ? date('j', $x) . ' ' . $m . ' ' . date('Y', $x) : date('j', $x) . ' de ' . $m . ' de ' . date('Y', $x);
+};
+$moisAnnee = function (string $s) use ($L, $MOIS): string {
+    if ($L === 'fr' || !preg_match('/^(\S+) (\d{4})$/u', $s, $r) || !($k = array_search(mb_strtolower($r[1]), MOIS_FR, true))) return ucfirst($s);
+    return $L === 'en' ? $MOIS['en'][$k] . ' ' . $r[2] : ucfirst($MOIS['es'][$k]) . ' de ' . $r[2];
+};
+$duree = function (string $s) use ($L): string {
+    if ($L === 'fr' || !preg_match('/^(\d+) mois$/u', $s, $r)) return $s;
+    $n = (int)$r[1];
+    return $L === 'en' ? $n . ' month' . ($n > 1 ? 's' : '') : $n . ' mes' . ($n > 1 ? 'es' : '');
+};
+$q = fn(string $s): string => ['en' => '“' . $s . '”', 'fr' => '« ' . $s . ' »', 'es' => '«' . $s . '»'][$L];
+
 $saisi = strtoupper(trim((string)($_GET['m'] ?? '')));
 $saisi = preg_replace('/[^A-Z0-9-]/', '', $saisi) ?? '';
 $resultat = null;
@@ -23,11 +99,11 @@ try {
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $f = $_FILES['certificat'] ?? null;
         if (!verification_autorisee($db, 10)) {
-            $erreur = 'Trop de vérifications depuis votre connexion. Réessayez dans quelques minutes.';
+            $erreur = $t('Trop de vérifications depuis votre connexion. Réessayez dans quelques minutes.');
         } elseif (!$f || ($f['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK || !is_uploaded_file($f['tmp_name'])) {
-            $erreur = 'Choisissez le fichier PDF du certificat (15 Mo au maximum).';
+            $erreur = $t('Choisissez le fichier PDF du certificat (15 Mo au maximum).');
         } elseif ($f['size'] > 15 * 1024 * 1024 || (new finfo(FILEINFO_MIME_TYPE))->file($f['tmp_name']) !== 'application/pdf') {
-            $erreur = 'Ce fichier n\'est pas un PDF.';
+            $erreur = $t('Ce fichier n\'est pas un PDF.');
         } else {
             // Le fichier n'est jamais conservé : seule son empreinte est comparée au registre.
             $c = certificat_par_empreinte($db, hash_file('sha256', $f['tmp_name']));
@@ -39,7 +115,7 @@ try {
         if (!registre_matricule_valide($saisi)) {
             $resultat = ['etat' => 'format'];
         } elseif ($_SERVER['REQUEST_METHOD'] !== 'POST' && !verification_autorisee($db)) {
-            $erreur = 'Trop de vérifications depuis votre connexion. Réessayez dans quelques minutes.';
+            $erreur = $t('Trop de vérifications depuis votre connexion. Réessayez dans quelques minutes.');
         } else {
             $resultat = registre_etat_public($db, $saisi);
         }
@@ -47,7 +123,7 @@ try {
 } catch (Throwable $e) {
     error_log('[LIMART] verifier.php : ' . $e->getMessage());
     http_response_code(503);
-    $erreur = 'La vérification est momentanément indisponible. Contactez LIMART au 06 17 86 02 12.';
+    $erreur = $t('La vérification est momentanément indisponible. Contactez LIMART au 06 17 86 02 12.');
 }
 
 $etats = [
@@ -59,17 +135,20 @@ $etats = [
     'inconnu' => ['ko', '?', 'Matricule inconnu', 'Aucune œuvre n\'est enregistrée sous ce matricule au registre LIMART. Vérifiez la saisie.'],
     'format' => ['ko', '?', 'Format invalide', 'Un matricule LIMART s\'écrit LIM-AAAA-MM-DD-NNN, par exemple LIM-2026-09-03-001.'],
 ];
-$statutsCertif = ['valide' => 'en vigueur', 'remplace' => 'remplacé par une version plus récente', 'revoque' => 'révoqué'];
+$statutsCertif = ['valide' => $t('en vigueur'), 'remplace' => $t('remplacé par une version plus récente'), 'revoque' => $t('révoqué')];
+$etats = array_map(fn($x) => [$x[0], $x[1], $t($x[2]), $t($x[3])], $etats);
+// Liens vers la même page dans une autre langue.
+$autreLangue = function (string $l) use ($saisi): string { return '?' . http_build_query(array_filter(['m' => $saisi, 'lang' => $l])); };
 $e = fn($s) => h((string)$s);
 ?>
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="<?= $L ?>">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <?php if ($saisi !== ''): ?><meta name="robots" content="noindex"><?php endif; ?>
-<title><?= $resultat && isset($resultat['titre']) ? $e($resultat['titre']) . ' · ' . $e($resultat['matricule']) . ' · ' : '' ?>Vérification d'authenticité · LIMART</title>
-<meta name="description" content="Vérifiez l'authenticité d'une œuvre de Lima Bamba : matricule officiel LIMART, certificat d'authenticité et QR code.">
+<title><?= $resultat && isset($resultat['titre']) ? $e($resultat['titre']) . ' · ' . $e($resultat['matricule']) . ' · ' : '' ?><?= $e($t('Vérification d\'authenticité')) ?> · LIMART</title>
+<meta name="description" content="<?= $e($t('Vérifiez l\'authenticité d\'une œuvre de Lima Bamba : matricule officiel LIMART, certificat d\'authenticité et QR code.')) ?>">
 <link rel="icon" type="image/png" href="img/favicon-32.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
@@ -85,7 +164,10 @@ a{color:inherit}
 header{border-bottom:1px solid var(--line)}
 header .wrap{display:flex;justify-content:space-between;align-items:center;min-height:64px;gap:12px;flex-wrap:wrap}
 .logo{font-family:"Cormorant Garamond",serif;font-size:26px;letter-spacing:.18em;text-decoration:none}
+header nav{display:flex;align-items:center;gap:18px}
 header nav a{font-size:14px;color:var(--soft);text-decoration:none}
+.langues{display:flex;gap:4px}.langues a{font-size:11px;letter-spacing:.12em;border:1px solid var(--line);padding:4px 7px;color:var(--soft)}
+.langues a[aria-current]{background:var(--ink);border-color:var(--ink);color:#fff}
 main{padding:56px 0 80px}
 .intro{text-align:center;margin-bottom:34px}
 .intro h1{font-size:clamp(36px,5vw,54px)}
@@ -122,17 +204,18 @@ footer{border-top:1px solid var(--line);padding:30px 0;font-size:13px;color:var(
 </style>
 </head>
 <body>
-<div class="contact-haut"><a href="tel:+33617860212">06 17 86 02 12</a><a href="mailto:contactlimart@gmail.com">contactlimart@gmail.com</a></div>
-<header><div class="wrap"><a class="logo" href="./">LIMART</a><nav><a href="./#collection">← La collection</a></nav></div></header>
+<div class="contact-haut"><a href="tel:+33617860212"><?= $e($t('06 17 86 02 12')) ?></a><a href="mailto:contactlimart@gmail.com">contactlimart@gmail.com</a></div>
+<header><div class="wrap"><a class="logo" href="./">LIMART</a><nav><a href="./?lang=<?= $L ?>#collection"><?= $e($t('← La collection')) ?></a><span class="langues" role="group" aria-label="Language"><?php foreach (['en' => 'EN', 'fr' => 'FR', 'es' => 'ES'] as $cl => $nomL): ?><a href="<?= $e($autreLangue($cl)) ?>" lang="<?= $cl ?>"<?= $cl === $L ? ' aria-current="true"' : '' ?>><?= $nomL ?></a><?php endforeach; ?></span></nav></div></header>
 <main><div class="wrap">
   <div class="intro">
-    <h1>Vérification d'authenticité</h1>
-    <p>Saisissez le matricule officiel inscrit sur le certificat (ou scannez son QR code) pour consulter la fiche de l'œuvre au registre LIMART.</p>
+    <h1><?= $e($t('Vérification d\'authenticité')) ?></h1>
+    <p><?= $e($t('Saisissez le matricule officiel inscrit sur le certificat (ou scannez son QR code) pour consulter la fiche de l\'œuvre au registre LIMART.')) ?></p>
   </div>
   <form class="recherche" method="get" role="search">
-    <label for="m" style="position:absolute;left:-9999px">Matricule de l'œuvre</label>
+    <label for="m" style="position:absolute;left:-9999px"><?= $e($t('Matricule de l\'œuvre')) ?></label>
     <input id="m" name="m" value="<?= $e($saisi) ?>" placeholder="LIM-2026-09-03-001" maxlength="24" autocomplete="off" spellcheck="false" required>
-    <button type="submit">Vérifier</button>
+    <?php if (isset($_GET['lang'])): ?><input type="hidden" name="lang" value="<?= $L ?>"><?php endif; ?>
+    <button type="submit"><?= $e($t('Vérifier')) ?></button>
   </form>
 
   <?php if ($erreur): ?><div class="erreur" role="alert"><?= $e($erreur) ?></div><?php endif; ?>
@@ -140,13 +223,14 @@ footer{border-top:1px solid var(--line);padding:30px 0;font-size:13px;color:var(
   <?php if ($fichier): ?>
     <?php if ($fichier['trouve']): $fv = $fichier['statut'] === 'valide' && $fichier['statut_oeuvre'] === 'enregistree'; ?>
       <div class="verdict <?= $fv ? 'ok' : 'alerte' ?>" id="verdict-fichier"><span class="icone"><?= $fv ? '✓' : '!' ?></span><div>
-        <h2><?= $fv ? 'Fichier authentique et en vigueur' : 'Fichier authentique, mais plus en vigueur' ?></h2>
-        <p>Ce fichier est exactement le certificat n° <?= (int)$fichier['version'] ?> de l'œuvre « <?= $e($fichier['titre']) ?> » (<?= $e($fichier['matricule']) ?>), émis le <?= $e(date_fr($fichier['emis_le'])) ?>. Statut : <strong><?= $e($statutsCertif[$fichier['statut']] ?? $fichier['statut']) ?></strong>.</p>
+        <h2><?= $e($t($fv ? 'Fichier authentique et en vigueur' : 'Fichier authentique, mais plus en vigueur')) ?></h2>
+        <?php $vF = (int)$fichier['version']; $tF = $e($q($fichier['titre'])); $mF = $e($fichier['matricule']); $dF = $e($date($fichier['emis_le'])); $sF = '<strong>' . $e($statutsCertif[$fichier['statut']] ?? $fichier['statut']) . '</strong>'; ?>
+        <p><?= ['en' => "This file is exactly certificate no. $vF for the work $tF ($mF), issued on $dF. Status: $sF.", 'fr' => "Ce fichier est exactement le certificat n° $vF de l'œuvre $tF ($mF), émis le $dF. Statut : $sF.", 'es' => "Este archivo es exactamente el certificado n.º $vF de la obra $tF ($mF), emitido el $dF. Estado: $sF."][$L] ?></p>
       </div></div>
     <?php else: ?>
       <div class="verdict ko" id="verdict-fichier"><span class="icone">✕</span><div>
-        <h2>Fichier non reconnu</h2>
-        <p>Ce fichier ne correspond à aucun certificat émis par LIMART. Il a pu être modifié, même légèrement. Contactez LIMART avant toute transaction.</p>
+        <h2><?= $e($t('Fichier non reconnu')) ?></h2>
+        <p><?= $e($t('Ce fichier ne correspond à aucun certificat émis par LIMART. Il a pu être modifié, même légèrement. Contactez LIMART avant toute transaction.')) ?></p>
       </div></div>
     <?php endif; ?>
   <?php endif; ?>
@@ -155,23 +239,23 @@ footer{border-top:1px solid var(--line);padding:30px 0;font-size:13px;color:var(
     <div class="verdict <?= $classe ?>" id="verdict" data-etat="<?= $e($resultat['etat']) ?>"><span class="icone" aria-hidden="true"><?= $icone ?></span><div>
       <h2><?= $e($titreEtat) ?></h2>
       <p><?= $e($texteEtat) ?></p>
-      <?php if (!empty($resultat['motif'])): ?><p class="motif">Motif : <?= $e($resultat['motif']) ?></p><?php endif; ?>
+      <?php if (!empty($resultat['motif'])): ?><p class="motif"><?= $e($t('Motif :')) ?> <?= $e($resultat['motif']) ?></p><?php endif; ?>
     </div></div>
     <?php if (isset($resultat['titre'])): $r = $resultat; ?>
       <article class="fiche" id="fiche">
-        <?php if ($r['photo']): ?><img src="<?= $e($r['photo']) ?>" alt="<?= $e($r['titre']) ?>, œuvre de Lima Bamba"><?php endif; ?>
+        <?php if ($r['photo']): ?><img src="<?= $e($r['photo']) ?>" alt="<?= $e($r['titre']) ?>, <?= $e($t('œuvre de Lima Bamba')) ?>"><?php endif; ?>
         <div>
           <span class="mat"><?= $e($r['matricule']) ?></span>
           <h3><?= $e($r['titre']) ?></h3>
           <div class="artiste">Lima Bamba</div>
           <dl>
-            <div><dt>Année et mois de finition</dt><dd><?= $e(ucfirst($r['finition'])) ?></dd></div>
-            <div><dt>Durée de réalisation</dt><dd><?= $e($r['duree']) ?></dd></div>
-            <div><dt>Dimensions</dt><dd><?= $e($r['dimensions']) ?></dd></div>
-            <div><dt>Technique</dt><dd><?= $e($r['technique']) ?></dd></div>
-            <?php if ($r['materiaux'] !== ''): ?><div><dt>Matériaux</dt><dd><?= $e($r['materiaux']) ?></dd></div><?php endif; ?>
-            <div><dt>Inscription au registre</dt><dd><?= $e(date_fr((string)$r['enregistrement'])) ?></dd></div>
-            <div><dt>Certificat</dt><dd><?= $r['certificat'] ? 'n° ' . (int)$r['certificat']['version'] . ', émis le ' . $e(date_fr($r['certificat']['emis_le'])) . ' (' . $e($statutsCertif[$r['certificat']['statut']] ?? '') . ')' : 'non émis' ?></dd></div>
+            <div><dt><?= $e($t('Année et mois de finition')) ?></dt><dd><?= $e($moisAnnee((string)$r['finition'])) ?></dd></div>
+            <div><dt><?= $e($t('Durée de réalisation')) ?></dt><dd><?= $e($duree((string)$r['duree'])) ?></dd></div>
+            <div><dt><?= $e($t('Dimensions')) ?></dt><dd><?= $e($r['dimensions']) ?></dd></div>
+            <div><dt><?= $e($t('Technique')) ?></dt><dd><?= $e($t((string)$r['technique'])) ?></dd></div>
+            <?php if ($r['materiaux'] !== ''): ?><div><dt><?= $e($t('Matériaux')) ?></dt><dd><?= $e($r['materiaux']) ?></dd></div><?php endif; ?>
+            <div><dt><?= $e($t('Inscription au registre')) ?></dt><dd><?= $e($date((string)$r['enregistrement'])) ?></dd></div>
+            <div><dt><?= $e($t('Certificat')) ?></dt><dd><?php if ($r['certificat']): $vC = (int)$r['certificat']['version']; $dC = $e($date($r['certificat']['emis_le'])); $sC = $e($statutsCertif[$r['certificat']['statut']] ?? ''); ?><?= ['en' => "no. $vC, issued on $dC ($sC)", 'fr' => "n° $vC, émis le $dC ($sC)", 'es' => "n.º $vC, emitido el $dC ($sC)"][$L] ?><?php else: ?><?= $e($t('non émis')) ?><?php endif; ?></dd></div>
           </dl>
         </div>
       </article>
@@ -179,14 +263,14 @@ footer{border-top:1px solid var(--line);padding:30px 0;font-size:13px;color:var(
   <?php endif; ?>
 
   <section class="pdf">
-    <h2>Vérifier un fichier de certificat</h2>
-    <p>Déposez le PDF reçu : s'il a été modifié, même d'un seul caractère, il ne sera pas reconnu. Le fichier n'est pas conservé.</p>
+    <h2><?= $e($t('Vérifier un fichier de certificat')) ?></h2>
+    <p><?= $e($t('Déposez le PDF reçu : s\'il a été modifié, même d\'un seul caractère, il ne sera pas reconnu. Le fichier n\'est pas conservé.')) ?></p>
     <form method="post" enctype="multipart/form-data">
-      <input type="file" name="certificat" accept="application/pdf" required aria-label="Fichier PDF du certificat">
-      <button class="btn" type="submit">Vérifier le fichier</button>
+      <input type="file" name="certificat" accept="application/pdf" required aria-label="<?= $e($t('Fichier PDF du certificat')) ?>">
+      <button class="btn" type="submit"><?= $e($t('Vérifier le fichier')) ?></button>
     </form>
   </section>
 </div></main>
-<footer><div class="wrap">LIMART · Registre officiel des œuvres de Lima Bamba · Les informations des propriétaires et des collectionneurs ne sont jamais publiées.</div></footer>
+<footer><div class="wrap"><?= $e($t('LIMART · Registre officiel des œuvres de Lima Bamba · Les informations des propriétaires et des collectionneurs ne sont jamais publiées.')) ?></div></footer>
 </body>
 </html>

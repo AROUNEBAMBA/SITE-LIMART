@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { createHmac } from "node:crypto";
 import { chromium } from "playwright-core";
-import { demarrer, sql, SITE, reinitialiserCollection, RACINE_SITE } from "../outils/environnement.mjs";
+import { navigateurEnFrancais, demarrer, sql, SITE, reinitialiserCollection, RACINE_SITE } from "../outils/environnement.mjs";
 
 const ADMIN = SITE + "admin/";
 const MDP = "admin-local-2026";
@@ -49,7 +49,7 @@ before(async () => {
   reinitialiserCollection();
   await fetch(SITE + "oeuvres.php"); // crée la base avec les 7 œuvres d'origine
   const exe = ["C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe", "C:/Program Files/Google/Chrome/Application/chrome.exe"].find(existsSync);
-  navigateur = await chromium.launch({ executablePath: exe, headless: true });
+  navigateur = navigateurEnFrancais(await chromium.launch({ executablePath: exe, headless: true }));
   ctx = await navigateur.newContext();
   page = await ctx.newPage();
   page.on("dialog", (d) => d.accept());

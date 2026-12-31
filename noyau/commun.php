@@ -418,6 +418,18 @@ function creer_slug(string $titre, ?int $saufId = null): string
  * redressée (photos de téléphone), réduite à 2400 px, enregistrée en JPEG.
  * Retourne [chemin relatif, largeur, hauteur].
  */
+/** Langue du visiteur des pages publiques : ?lang=… (retenu par un cookie), sinon le cookie du site, sinon l'anglais. */
+function langue_visiteur(): string
+{
+    $l = (string)($_GET['lang'] ?? '');
+    if (in_array($l, ['en', 'fr', 'es'], true)) {
+        if (!headers_sent()) setcookie('limart_langue', $l, ['expires' => time() + 31536000, 'path' => '/', 'samesite' => 'Lax']);
+        return $l;
+    }
+    $c = (string)($_COOKIE['limart_langue'] ?? '');
+    return in_array($c, ['en', 'fr', 'es'], true) ? $c : 'en';
+}
+
 function enregistrer_photo(array $f, string $slug, string $dossierRel = DOSSIER_PHOTOS): array
 {
     $err = $f['error'] ?? UPLOAD_ERR_NO_FILE;

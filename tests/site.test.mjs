@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { SMTPServer } from "smtp-server";
 import { simpleParser } from "mailparser";
 import { chromium } from "playwright-core";
-import { demarrer, sql, SITE, reinitialiserCollection, RACINE_SITE } from "../outils/environnement.mjs";
+import { navigateurEnFrancais, demarrer, sql, SITE, reinitialiserCollection, RACINE_SITE } from "../outils/environnement.mjs";
 
 const URL_CONTACT = SITE + "contact.php";
 let env, smtp, navigateur;
@@ -33,7 +33,7 @@ before(async () => {
   reinitialiserCollection();
   const exe = ["C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe", "C:/Program Files/Google/Chrome/Application/chrome.exe"].find(existsSync);
   // WebGL logiciel : la salle d'exposition 3D s'affiche aussi sans carte graphique.
-  navigateur = await chromium.launch({ executablePath: exe, headless: true, args: ["--enable-unsafe-swiftshader", "--use-angle=swiftshader"] });
+  navigateur = navigateurEnFrancais(await chromium.launch({ executablePath: exe, headless: true, args: ["--enable-unsafe-swiftshader", "--use-angle=swiftshader"] }));
 });
 
 after(async () => {
@@ -356,7 +356,9 @@ test("page de partage d'une œuvre : aperçu WhatsApp avec la photo, puis retour
 
 test("référencement Google : titre, description, mots-clés, fiche de l'artiste et de la galerie", async () => {
   const html = readFileSync(join(RACINE_SITE, "index.html"), "utf8");
-  assert.match(html, /<title>Lima Bamba, artiste peintre contemporaine · LIMART, galerie d'art en ligne · Peintures originales<\/title>/);
+  assert.match(html, /<title>Lima Bamba, contemporary painter · LIMART, online art gallery · Original paintings<\/title>/);
+  assert.match(html, /<html lang="en">/, "le site est d'abord en anglais");
+  for (const l of ["fr", "es"]) assert.match(html, new RegExp(`<link rel="alternate" hreflang="${l}" href="https://limabamba-limart.com/\\?lang=${l}">`), "version " + l + " déclarée à Google");
   const mots = html.match(/<meta name="keywords" content="([^"]+)">/)[1];
   for (const m of ["artiste peintre", "peinture en ligne", "galerie d'art en ligne", "acheter un tableau", "peinture contemporaine", "tableau abstrait"]) assert.ok(mots.includes(m), m);
   const ld = JSON.parse(html.match(/<script type="application\/ld\+json">(.+?)<\/script>/)[1]);
@@ -651,4 +653,58 @@ test("site sans serveur (problème réseau) : message de secours avec l'e-mail e
   assert.match(await page.textContent("#note"), /contactlimart@gmail\.com.*06 17 86 02 12/);
   assert.equal(await page.inputValue("#nom"), "Test", "la saisie n'est pas perdue");
   await page.close();
+});
+
+test("langues : le site s'ouvre en anglais ; le menu propose le français et l'espagnol, et le choix est gardé", async () => {
+  const p = await navigateur.newPage();
+  const erreurs = [];
+  p.on("pageerror", (e) => erreurs.push(e.message));
+  await p.goto(SITE + "?visite=100");
+  await p.evaluate(() => localStorage.removeItem("limart-langue"));
+  await p.reload();
+  await p.waitForSelector("article.work");
+  const lire = () => p.evaluate(() => ({
+    lang: document.documentElement.lang,
+    titre: document.querySelector("#salle-titre").textContent,
+    compte: document.querySelector("#col-compte").textContent,
+    bouton: document.querySelector(".work[data-etat=dispo] .actions .btn").textContent,
+    option: [document.querySelector("#oeuvre option").textContent, document.querySelector("#oeuvre option").value],
+    langue: document.querySelector("#f input[name=langue]").value,
+  }));
+  // Par défaut : anglais
+  let r = await lire();
+  assert.equal(r.lang, "en");
+  assert.equal(r.titre, "The exhibition room");
+  assert.equal(r.compte, "Eight original works. Eight unique pieces.");
+  assert.equal(r.bouton, "Acquire this work");
+  assert.deepEqual(r.option, ["Choose a work", "Choisir une œuvre"], "la galerie reçoit toujours la valeur en français");
+  assert.match(await p.title(), /contemporary painter/);
+  // Le choix de la langue est dans le menu
+  await p.click("#menu-btn");
+  await p.waitForSelector(".menu.ouvert [data-langue=es]");
+  assert.deepEqual(await p.$$eval(".menu-langues button", (l) => l.map((b) => b.textContent)), ["English", "Français", "Español"]);
+  await p.click("[data-langue=es]");
+  r = await lire();
+  assert.equal(r.lang, "es");
+  assert.equal(r.titre, "La sala de exposición");
+  assert.equal(r.compte, "Ocho obras originales. Ocho piezas únicas.");
+  assert.equal(r.bouton, "Adquirir esta obra");
+  assert.equal(r.langue, "es", "la langue part avec le formulaire");
+  assert.equal(await p.getAttribute("[data-langue=es]", "aria-pressed"), "true");
+  assert.match(await p.textContent("#artiste-texte"), /Pinto para traducir una transformación interior/);
+  // Gardée au rechargement, puis le français
+  await p.reload();
+  await p.waitForSelector("article.work");
+  assert.equal((await lire()).lang, "es");
+  await p.evaluate(() => document.querySelector("[data-langue=fr]").click());
+  r = await lire();
+  assert.equal(r.titre, "La salle d'exposition");
+  assert.equal(r.bouton, "Acquérir cette œuvre");
+  assert.deepEqual(erreurs, []);
+  await p.close();
+  // Les réponses du formulaire et la page de vérification suivent la langue
+  const f = new FormData(); f.set("langue", "en"); f.set("nom", ""); f.set("email", "");
+  assert.equal((await (await fetch(URL_CONTACT, { method: "POST", body: f })).json()).message, "Please enter your name and email address.");
+  assert.match(await (await fetch(SITE + "verifier.php")).text(), /<h1>Authenticity verification<\/h1>/, "en anglais par défaut");
+  assert.match(await (await fetch(SITE + "verifier.php?lang=es")).text(), /<h1>Verificación de autenticidad<\/h1>/);
 });

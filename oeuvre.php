@@ -21,6 +21,8 @@ function base_site(): string
 }
 
 $base = base_site();
+$L = langue_visiteur();
+$suffixe = $L === 'en' ? '' : '?lang=' . $L;
 $slug = (string)($_GET['id'] ?? '');
 $o = null;
 if (preg_match('/^[a-z0-9-]{1,80}$/', $slug)) {
@@ -35,21 +37,22 @@ if (preg_match('/^[a-z0-9-]{1,80}$/', $slug)) {
 
 if (!$o) {
     http_response_code(404);
-    $cible = $base . '#collection';
-    $titre = 'LIMART Galerie · Œuvres de Lima Bamba';
-    $desc = 'Peintures originales de Lima Bamba. Pièces uniques.';
+    $cible = $base . $suffixe . '#collection';
+    $titre = ['en' => 'LIMART Galerie · Works by Lima Bamba', 'fr' => 'LIMART Galerie · Œuvres de Lima Bamba', 'es' => 'LIMART Galerie · Obras de Lima Bamba'][$L];
+    $desc = ['en' => 'Original paintings by Lima Bamba. Unique pieces.', 'fr' => 'Peintures originales de Lima Bamba. Pièces uniques.', 'es' => 'Pinturas originales de Lima Bamba. Piezas únicas.'][$L];
     $image = $base . 'img/dame-soul.jpg';
     $l = 1050; $hh = 1400;
 } else {
-    $cible = $base . '#' . $o['slug'];
+    $cible = $base . $suffixe . '#' . $o['slug'];
     $titre = $o['titre'] . ' · Lima Bamba · LIMART Galerie';
-    $etat = $o['vente'] === 'vendu' ? 'Vendue' : ($o['prix'] ? $o['prix'] : 'Prix sur demande');
-    $desc = 'Peinture originale de Lima Bamba · ' . $etat . '. ' . mb_strimwidth((string)$o['texte'], 0, 160, '…', 'UTF-8');
+    $etat = $o['vente'] === 'vendu' ? ['en' => 'Sold', 'fr' => 'Vendue', 'es' => 'Vendida'][$L] : ($o['prix'] ? $o['prix'] : ['en' => 'Price on request', 'fr' => 'Prix sur demande', 'es' => 'Precio a consultar'][$L]);
+    // Le texte du tableau est écrit en français : il n'est repris que sur la version française.
+    $desc = ['en' => 'Original painting by Lima Bamba · ', 'fr' => 'Peinture originale de Lima Bamba · ', 'es' => 'Pintura original de Lima Bamba · '][$L] . $etat . '.' . ($L === 'fr' ? ' ' . mb_strimwidth((string)$o['texte'], 0, 160, '…', 'UTF-8') : '');
     $image = $base . ltrim((string)$o['image'], '/');
     $l = (int)$o['largeur'] ?: 1050; $hh = (int)$o['hauteur'] ?: 1400;
 }
 ?><!DOCTYPE html>
-<html lang="fr">
+<html lang="<?= $L ?>">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -60,11 +63,11 @@ if (!$o) {
 <meta property="og:site_name" content="LIMART Galerie">
 <meta property="og:title" content="<?= h($titre) ?>">
 <meta property="og:description" content="<?= h($desc) ?>">
-<meta property="og:url" content="<?= h($base . 'oeuvre.php' . ($o ? '?id=' . rawurlencode($o['slug']) : '')) ?>">
+<meta property="og:url" content="<?= h($base . 'oeuvre.php' . ($o ? '?id=' . rawurlencode($o['slug']) . ($L === 'en' ? '' : '&lang=' . $L) : '')) ?>">
 <meta property="og:image" content="<?= h($image) ?>">
 <meta property="og:image:width" content="<?= $l ?>">
 <meta property="og:image:height" content="<?= $hh ?>">
-<meta property="og:locale" content="fr_FR">
+<meta property="og:locale" content="<?= ['en' => 'en_GB', 'fr' => 'fr_FR', 'es' => 'es_ES'][$L] ?>">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="<?= h($image) ?>">
 <link rel="icon" href="<?= h($base) ?>favicon.ico" sizes="48x48">
@@ -76,7 +79,7 @@ if (!$o) {
 <body>
 <main>
   <img src="<?= h($image) ?>" alt="<?= h($o['titre'] ?? 'LIMART') ?>" width="<?= $l ?>" height="<?= $hh ?>">
-  <p><a href="<?= h($cible) ?>">Voir <?= $o ? '« ' . h($o['titre']) . ' »' : 'la collection' ?> sur le site LIMART</a></p>
+  <p><a href="<?= h($cible) ?>"><?= $L === 'en' ? 'View ' . ($o ? '“' . h($o['titre']) . '”' : 'the collection') . ' on the LIMART website' : ($L === 'es' ? 'Ver ' . ($o ? '«' . h($o['titre']) . '»' : 'la colección') . ' en el sitio web de LIMART' : 'Voir ' . ($o ? '« ' . h($o['titre']) . ' »' : 'la collection') . ' sur le site LIMART') ?></a></p>
 </main>
 <script>location.replace(<?= json_encode($cible, JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>);</script>
 </body>

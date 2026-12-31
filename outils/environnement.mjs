@@ -84,3 +84,15 @@ export function reinitialiserCollection() {
 }
 
 export const RACINE_SITE = RACINE;
+
+// Le site s'ouvre en anglais ; les tests vérifient les textes français : chaque navigateur de test choisit le français.
+export function navigateurEnFrancais(navigateur) {
+  const nouveau = navigateur.newContext.bind(navigateur);
+  navigateur.newContext = async (options) => {
+    const c = await nouveau(options);
+    await c.addInitScript(() => { try { if (!sessionStorage.getItem("test-langue")) { sessionStorage.setItem("test-langue", "1"); if (!localStorage.getItem("limart-langue")) localStorage.setItem("limart-langue", "fr"); } } catch {} });
+    await c.addCookies([{ name: "limart_langue", value: "fr", url: SITE }]);
+    return c;
+  };
+  return navigateur;
+}

@@ -7,7 +7,7 @@ import * as THREE from './three.module.js';
 const calme = matchMedia('(prefers-reduced-motion: reduce)');
 const HAUT_MUR = 4.2, OEIL = 1.6, LARGEUR_MUR = 4.4;
 
-export function creerSalle(conteneur, { oeuvres, photo, ouvrirFiche, auChangement }) {
+export function creerSalle(conteneur, { oeuvres, photo, ouvrirFiche, auChangement, textes = {} }) {
   let rendu;
   try {
     rendu = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
@@ -18,7 +18,7 @@ export function creerSalle(conteneur, { oeuvres, photo, ouvrirFiche, auChangemen
   rendu.toneMapping = THREE.ACESFilmicToneMapping;
   rendu.toneMappingExposure = 1.05;
   rendu.domElement.className = 'salle-canvas';
-  rendu.domElement.setAttribute('aria-label', 'Salle d\'exposition en 3D : glissez pour regarder autour, cliquez sur un tableau pour vous approcher');
+  rendu.domElement.setAttribute('aria-label', textes.aria || 'Salle d\'exposition en 3D : glissez pour regarder autour, cliquez sur un tableau pour vous approcher');
   rendu.domElement.setAttribute('role', 'img');
   conteneur.append(rendu.domElement);
 
@@ -108,10 +108,10 @@ export function creerSalle(conteneur, { oeuvres, photo, ouvrirFiche, auChangemen
     g.fillText(titre, 34, 82);
     g.fillStyle = '#6d6a64'; g.font = '26px Inter, Arial, sans-serif';
     g.fillText('Lima Bamba' + (o.d ? ' · ' + o.d : ''), 34, 132);
-    g.fillText(o.tech || 'Peinture sur toile', 34, 170);
+    g.fillText(textes.technique ? textes.technique(o) : (o.tech || 'Peinture sur toile'), 34, 170);
     g.fillStyle = '#111'; g.font = '500 30px Inter, Arial, sans-serif';
-    g.fillText(o.p || '', 34, 240);
-    if (o.v === 'vendu') { g.fillStyle = '#a3171d'; g.beginPath(); g.arc(352, 230, 8, 0, 7); g.fill(); g.font = '600 22px Inter, Arial, sans-serif'; g.fillText('VENDU', 370, 238); }
+    g.fillText(textes.prix ? textes.prix(o) : (o.p || ''), 34, 240);
+    if (o.v === 'vendu') { g.fillStyle = '#a3171d'; g.beginPath(); g.arc(352, 230, 8, 0, 7); g.fill(); g.font = '600 22px Inter, Arial, sans-serif'; g.fillText(textes.vendu || 'VENDU', 370, 238); }
     const texCartel = new THREE.CanvasTexture(c); texCartel.colorSpace = THREE.SRGBColorSpace;
     const cartel = new THREE.Mesh(new THREE.PlaneGeometry(0.36, 0.21), new THREE.MeshStandardMaterial({ map: texCartel, roughness: 0.9 }));
     cartel.position.set(w / 2 + 0.38, -0.55, 0.01);

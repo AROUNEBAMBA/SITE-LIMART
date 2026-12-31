@@ -16,8 +16,37 @@ header('Cache-Control: no-store');
 
 $CFG = require (getenv('LIMART_CONFIG') ?: __DIR__ . '/config.php');
 
+// Langue du visiteur (anglais, français ou espagnol) : les réponses du formulaire sont écrites dans sa langue.
+$LANGUE = in_array($_POST['langue'] ?? '', ['en', 'fr', 'es'], true) ? $_POST['langue'] : 'fr';
+
+function traduire(string $m): string
+{
+    global $LANGUE;
+    if ($LANGUE === 'fr') return $m;
+    $t = [
+        'Méthode non autorisée.' => ['Method not allowed.', 'Método no permitido.'],
+        'Envoi refusé.' => ['Sending refused.', 'Envío rechazado.'],
+        'Merci, votre demande a bien été envoyée. Nous revenons vers vous personnellement.' => ['Thank you, your enquiry has been sent. We will get back to you personally.', 'Gracias, su solicitud ha sido enviada. Le responderemos personalmente.'],
+        'Merci d\'indiquer votre nom et votre adresse e-mail.' => ['Please enter your name and email address.', 'Indique su nombre y su dirección de correo electrónico.'],
+        'Un des champs est trop long.' => ['One of the fields is too long.', 'Uno de los campos es demasiado largo.'],
+        'Le message est trop long (5 000 caractères au maximum).' => ['The message is too long (5,000 characters maximum).', 'El mensaje es demasiado largo (5000 caracteres como máximo).'],
+        'L\'adresse e-mail ne semble pas valide.' => ['The email address does not seem valid.', 'La dirección de correo electrónico no parece válida.'],
+        'Le numéro de téléphone ne semble pas valide.' => ['The phone number does not seem valid.', 'El número de teléfono no parece válido.'],
+    ];
+    $k = $LANGUE === 'en' ? 0 : 1;
+    if (isset($t[$m])) return $t[$m][$k];
+    if (preg_match('/^Plusieurs demandes viennent déjà d\'être envoyées\. Merci de patienter quelques minutes, ou d\'écrire directement à (.+)\.$/u', $m, $r)) {
+        return $LANGUE === 'en' ? 'Several enquiries have just been sent. Please wait a few minutes, or write directly to ' . $r[1] . '.' : 'Ya se han enviado varias solicitudes. Espere unos minutos o escriba directamente a ' . $r[1] . '.';
+    }
+    if (preg_match('/^L\'envoi n\'a pas pu se faire\. Merci d\'écrire directement à (.+) ou d\'appeler le 06 17 86 02 12\.$/u', $m, $r)) {
+        return $LANGUE === 'en' ? 'The enquiry could not be sent. Please write directly to ' . $r[1] . ' or call +33 6 17 86 02 12.' : 'No se ha podido enviar la solicitud. Escriba directamente a ' . $r[1] . ' o llame al +33 6 17 86 02 12.';
+    }
+    return $m;
+}
+
 function repondre(int $code, bool $ok, string $message): never
 {
+    $message = traduire($message);
     http_response_code($code);
     echo json_encode(['ok' => $ok, 'message' => $message], JSON_UNESCAPED_UNICODE);
     exit;
@@ -141,8 +170,9 @@ $telAffiche = $tel !== '' ? $tel : 'non indiqué';
 $msgAffiche = $msg !== '' ? $msg : '(aucun message)';
 $sujet = "Nouvelle demande LIMART : $oeuvre ($nom)";
 
+$langueAffichee = ['en' => 'anglais (répondre en anglais)', 'fr' => 'français', 'es' => 'espagnol (répondre en espagnol)'][$LANGUE];
 $texte = "Nouvelle demande reçue depuis le site LIMART\n\n"
-    . "Nom : $nom\nE-mail : $email\nTéléphone : $telAffiche\nŒuvre concernée : $oeuvre\nReçue le : $dateLisible\n\n"
+    . "Nom : $nom\nE-mail : $email\nTéléphone : $telAffiche\nŒuvre concernée : $oeuvre\nLangue du visiteur : $langueAffichee\nReçue le : $dateLisible\n\n"
     . "Message :\n$msgAffiche\n\n"
     . "Pour répondre, cliquez sur « Répondre » : la réponse ira directement au client.\nDemande $reference\n";
 
@@ -158,6 +188,7 @@ $html = '<!DOCTYPE html><html lang="fr"><body style="margin:0;background:#f6f6f6
     . $ligne('Nom', h($nom))
     . $ligne('E-mail', '<a href="mailto:' . h($email) . '" style="color:#0a0a0a">' . h($email) . '</a>')
     . $ligne('Téléphone', h($telAffiche))
+    . $ligne('Langue du visiteur', h($langueAffichee))
     . $ligne('Œuvre concernée', h($oeuvre))
     . $ligne('Reçue le', h($dateLisible))
     . '</table>'
