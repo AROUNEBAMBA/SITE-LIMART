@@ -67,7 +67,9 @@ if (!$o) {
 <meta property="og:locale" content="fr_FR">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="<?= h($image) ?>">
-<link rel="icon" type="image/png" href="<?= h($base) ?>img/logo-icone.png">
+<link rel="icon" href="<?= h($base) ?>favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="192x192" href="<?= h($base) ?>img/favicon-192.png">
+<link rel="apple-touch-icon" href="<?= h($base) ?>img/apple-touch-icon.png">
 <meta http-equiv="refresh" content="0; url=<?= h($cible) ?>">
 <style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f5f4f0;color:#111110;font:300 15px/1.6 Inter,Arial,sans-serif;text-align:center}img{max-width:220px;height:auto;display:block;margin:0 auto 18px}a{color:#111110}</style>
 </head>

@@ -70,7 +70,7 @@ $e = fn($s) => h((string)$s);
 <?php if ($saisi !== ''): ?><meta name="robots" content="noindex"><?php endif; ?>
 <title><?= $resultat && isset($resultat['titre']) ? $e($resultat['titre']) . ' · ' . $e($resultat['matricule']) . ' · ' : '' ?>Vérification d'authenticité · LIMART</title>
 <meta name="description" content="Vérifiez l'authenticité d'une œuvre de Lima Bamba : matricule officiel LIMART, certificat d'authenticité et QR code.">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230a0a0a'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23ffffff' font-family='Georgia,serif' font-size='40'%3EL%3C/text%3E%3C/svg%3E">
+<link rel="icon" type="image/png" href="img/favicon-32.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
